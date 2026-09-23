@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * The framework's beats, with the one you should be on circled in ink.
  *
@@ -9,6 +11,7 @@
 
 import type { Framework } from "@/lib/soapbox/frameworks";
 import { InkLoop } from "./ink";
+import { local, useS } from "./strings-context";
 
 interface FrameworkStepsProps {
   framework: Framework;
@@ -22,6 +25,7 @@ export function FrameworkSteps({
   active,
   orientation,
 }: FrameworkStepsProps) {
+  const s = useS();
   return (
     <section
       className="sb-fw"
@@ -30,7 +34,7 @@ export function FrameworkSteps({
     >
       <p className="sb-fw-name">
         <span className="sb-fw-acronym">{framework.name}</span>
-        <span className="sb-fw-title">{framework.title.en}</span>
+        <span className="sb-fw-title">{local(framework.title, s.lang)}</span>
       </p>
       <ol className="sb-fw-beats">
         {framework.beats.map((beat, i) => (
@@ -40,10 +44,10 @@ export function FrameworkSteps({
             aria-current={active === i ? "step" : undefined}
           >
             <span className="sb-fw-label">
-              {beat.label.en}
+              {local(beat.label, s.lang)}
               {active === i && <InkLoop className="sb-fw-loop" />}
             </span>
-            <span className="sb-fw-cue">{beat.cue.en}</span>
+            <span className="sb-fw-cue">{local(beat.cue, s.lang)}</span>
           </li>
         ))}
       </ol>

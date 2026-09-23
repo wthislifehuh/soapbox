@@ -3,24 +3,28 @@
 /**
  * /soapbox — the practice machine.
  *
- * Plan: §5 (the loop), §6–7 (modes); surface brief
- * "one machine, three sheets".
+ * Plan: §5 (the loop), §6–7 (modes), §9 (drills);
+ * surface brief "one machine, three sheets".
  *
- * This component owns state and nothing visual: which mode, which deck, one
- * shuffle bag per deck, the rep clock, the keyboard, share links and
- * announcements. It builds the parts once and hands them to whichever sheet
- * the mode uses.
+ * This component owns state and nothing visual: language, mode, the deck and
+ * one shuffle bag per deck, the rep clock, follow-ups and interruptions, the
+ * panels a rep can grow (research notes, pitch outline, own idea, typed
+ * answer), workouts, the keyboard, share links and announcements. It builds
+ * the parts once and hands them to whichever sheet the mode uses.
  *
- * Everything that touches the browser (storage, the URL, the clock) happens
- * after mount. The server renders the default Random sheet with an empty
- * drum, which is also exactly what a first visit looks like.
+ * Everything that touches the browser (storage, the URL, the clock, speech)
+ * happens after mount. The server renders the default Random sheet with an
+ * empty drum, which is also exactly what a first visit looks like.
  */
 
 import {
+  ALL_CARDS,
   cardById,
   cardText,
   deckKey,
   frameworkFor,
+  pickCurveballs,
+  pickInterruptions,
   resolveDeck,
 } from "@/lib/soapbox/cards";
 import {
@@ -28,16 +32,25 @@ import {
   framework as frameworkById,
 } from "@/lib/soapbox/frameworks";
 import {
+  EMPTY_NOTES,
+  type ResearchNotes,
+  loadNotes,
+  saveNotes,
+} from "@/lib/soapbox/notes";
+import {
   DEFAULT_TIMING,
+  type Filters,
   SHEET_FOR,
   type Timing,
-  clock,
   deckFilterFor,
+  followUpCount,
+  interruptionCount,
+  pitchFramework,
   placeCard,
-  spokenDuration,
   timingKey,
 } from "@/lib/soapbox/session";
 import { type Bag, draw, peek } from "@/lib/soapbox/shuffleBag";
+import { canSpeak, speak, stopSpeaking } from "@/lib/soapbox/speech";
 import {
   DEFAULT_PREFS,
   type Prefs,
@@ -46,14 +59,18 @@ import {
   saveBag,
   savePrefs,
 } from "@/lib/soapbox/storage";
+import { stringsFor } from "@/lib/soapbox/strings";
 import {
   type RepPlan,
+  activeInterruption,
   elapsedMs,
   initialRep,
   lightFor,
   repReducer,
+  scheduleInterruptions,
 } from "@/lib/soapbox/timing";
-import type { Card, Lang, Mode } from "@/lib/soapbox/types";
+import type { Card, Lang, Mode, Scenario } from "@/lib/soapbox/types";
+import type { Workout, WorkoutStep } from "@/lib/soapbox/workouts";
 import { freshSeed } from "@/lib/typewright/rng";
 import {
   useCallback,
@@ -65,12 +82,14 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { CardDetail, CardMeta } from "./CardDetail";
-import { FilterBar, RelaxedNote, TimingPills } from "./Controls";
+import { FilterBar, RelaxedNote, TimingPills, Toggle } from "./Controls";
 import { FrameworkSteps } from "./FrameworkSteps";
 import { Header } from "./Header";
 import { Lever, type LeverSkin } from "./Lever";
 import { PromptReel, type ReelRows, type ReelSpin } from "./PromptReel";
 import { LightsBand, RepClock } from "./RepClock";
+import { FollowUpCard, OwnIdea, PitchOutline, TypeInstead } from "./RepPanels";
+import { ResearchPad } from "./ResearchPad";
 import {
   AgendaSheet,
   NotebookSheet,
@@ -78,12 +97,16 @@ import {
   StageSheet,
   type StageSteps,
 } from "./Sheets";
+import { WorkoutList, WorkoutStrip } from "./Workouts";
 import { IconKeys, IconLink, IconPause, IconPlay } from "./ink";
+import { StringsProvider, useS } from "./strings-context";
 
-const LANG: Lang = "en";
 const TICK_MS = 200;
 const FILLERS = 12;
 const DECOY_MAX_CHARS = 60;
+const CURVEBALL_MS = 20_000;
+/** Show the language switch only once a second language has content. */
+const HAS_MS = ALL_CARDS.some((c) => c.lang === "ms");
 
 interface DeckSlot {
   bag: Bag;
@@ -112,13 +135,14 @@ function decoy(
   return from.length ? from[Math.floor(Math.random() * from.length)].id : null;
 }
 
-function planFor(timing: Timing): RepPlan {
+function planFor(timing: Timing, curveballs: number): RepPlan {
   return {
+    prepMs: timing.prepMs ?? 0,
     thinkMs: timing.thinkMs,
     speakMs: timing.speakMs,
     speakCapMs: null,
-    curveballs: 0,
-    curveballMs: 20_000,
+    curveballs,
+    curveballMs: CURVEBALL_MS,
   };
 }
 
@@ -145,25 +169,71 @@ function textOf(id: string | null): string | null {
   return card ? cardText(card) : null;
 }
 
+function clock(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+/** Merge a workout step's filter patch into the visitor's filters for that mode. */
+function applyStepFilters(filters: Filters, step: WorkoutStep): Filters {
+  if (!step.filters) return filters;
+  return {
+    ...filters,
+    [step.mode]: { ...filters[step.mode], ...step.filters },
+  } as Filters;
+}
+
+interface WorkoutRun {
+  workout: Workout;
+  step: number;
+  finished: boolean;
+}
+
 export function SoapboxApp() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [hydrated, setHydrated] = useState(false);
-  const pendingCard = useRef<string | null>(null);
-  const { mode, filters } = prefs;
+  const { mode, filters, lang } = prefs;
+  const s = stringsFor(lang);
+
+  const [run, setRun] = useState<WorkoutRun | null>(null);
+  const [workoutsOpen, setWorkoutsOpen] = useState(false);
+  const step = run && !run.finished ? run.workout.steps[run.step] : null;
 
   const deckFilter = useMemo(
-    () => deckFilterFor(mode, filters, LANG),
-    [mode, filters],
+    () => deckFilterFor(mode, filters, lang),
+    [mode, filters, lang],
   );
   const deck = useMemo(() => resolveDeck(deckFilter), [deckFilter]);
   const key = deckKey(deckFilter);
   const tKey = timingKey(mode, filters);
-  const timing = prefs.timings[tKey] ?? DEFAULT_TIMING[tKey];
+  const timing: Timing =
+    step?.timing ?? prefs.timings[tKey] ?? DEFAULT_TIMING[tKey];
+  const followUps =
+    step?.followUps ?? followUpCount(tKey, prefs.followUps[tKey]);
+  const interruptions = interruptionCount(mode, filters);
+  const isPitch = mode === "corporate" && filters.corporate.drill === "pitch";
 
   const [slots, setSlots] = useState<Record<string, DeckSlot>>({});
   const slot = slots[key];
+  /**
+   * A card to put on the drum, or a spin to run, once a particular deck is on
+   * screen. It names its deck because mode switches run inside a view
+   * transition, so the old deck is still live for a frame or two after the
+   * request is made, and must not consume it.
+   */
+  const pending = useRef<{ key: string; card?: string; spin?: boolean } | null>(
+    null,
+  );
+  // Bumped with every new pending request, so the effect below runs even when
+  // the deck itself does not change (the second rep of Table Topics).
+  const [pendingTick, setPendingTick] = useState(0);
 
-  const [rep, dispatch] = useReducer(repReducer, planFor(timing), initialRep);
+  const [rep, dispatch] = useReducer(
+    repReducer,
+    planFor(timing, followUps),
+    initialRep,
+  );
+  const [repSeed, setRepSeed] = useState(1);
   const [now, setNow] = useState(0);
   const [spin, setSpin] = useState<ReelSpin | null>(null);
   const [spinning, setSpinning] = useState(false);
@@ -171,18 +241,35 @@ export function SoapboxApp() {
   const [announce, setAnnounce] = useState("");
   const [copied, setCopied] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
+  const [voiceAble, setVoiceAble] = useState(false);
+
+  // Per-rep panels.
+  const [own, setOwn] = useState<string | null>(null);
+  const [outline, setOutline] = useState<string[]>([]);
+  const [typed, setTyped] = useState("");
+  const [notes, setNotes] = useState<ResearchNotes>(EMPTY_NOTES);
 
   // ── mount: stored prefs, then a shared card if the URL names one ──────────
   useEffect(() => {
     let next = loadPrefs();
     const shared = new URLSearchParams(window.location.search).get("p");
     const card = shared ? cardById(shared) : undefined;
-    if (card && card.lang === LANG) {
+    if (card) {
       const placed = placeCard(card, next.filters);
-      next = { ...next, mode: placed.mode, filters: placed.filters };
-      pendingCard.current = card.id;
+      next = {
+        ...next,
+        lang: card.lang,
+        mode: placed.mode,
+        filters: placed.filters,
+      };
+      pending.current = {
+        key: deckKey(deckFilterFor(placed.mode, placed.filters, card.lang)),
+        card: card.id,
+      };
+      setPendingTick((t) => t + 1);
     }
     setPrefs(next);
+    setVoiceAble(canSpeak());
     setHydrated(true);
   }, []);
 
@@ -195,46 +282,58 @@ export function SoapboxApp() {
     if (!hydrated || slots[key] || deck.cards.length === 0) return;
     const ids = deck.cards.map((c) => c.id);
     const bag = loadBag(key, ids, freshSeed());
-    const shared =
-      pendingCard.current && ids.includes(pendingCard.current)
-        ? pendingCard.current
-        : null;
-    pendingCard.current = null;
     const upcoming = peek(bag, 1)[0];
-    const decoyPrev = decoy(deck.cards, [upcoming, shared]);
-    const decoyNext = decoy(deck.cards, [upcoming, shared, decoyPrev]);
-    setSlots((s) => ({
-      ...s,
-      [key]: { bag, current: shared, prev: null, decoyPrev, decoyNext },
+    const decoyPrev = decoy(deck.cards, [upcoming]);
+    const decoyNext = decoy(deck.cards, [upcoming, decoyPrev]);
+    setSlots((all) => ({
+      ...all,
+      [key]: { bag, current: null, prev: null, decoyPrev, decoyNext },
     }));
   }, [hydrated, key, deck, slots]);
 
-  const current: Card | null = slot?.current
+  const deckCard: Card | null = slot?.current
     ? (cardById(slot.current) ?? null)
     : null;
+  // "Pitch my own idea" replaces the drawn scenario with the visitor's own.
+  const ownCard: Scenario | null =
+    isPitch && own
+      ? {
+          kind: "scenario",
+          id: "own",
+          lang,
+          drill: "pitch",
+          difficulty: "medium",
+          text: own,
+        }
+      : null;
+  const current: Card | null = ownCard ?? deckCard;
 
   const rows: ReelRows = useMemo(
     () => ({
       prev: textOf(slot?.prev ?? slot?.decoyPrev ?? null),
-      current: textOf(slot?.current ?? null),
+      current: ownCard ? ownCard.text : textOf(slot?.current ?? null),
       next: textOf(slot?.decoyNext ?? null),
     }),
-    [slot],
+    [slot, ownCard],
   );
 
   // ── the rep clock ────────────────────────────────────────────────────────
   const running =
-    rep.phase === "think" || rep.phase === "speak" || rep.phase === "curveball";
+    rep.phase === "prep" ||
+    rep.phase === "think" ||
+    rep.phase === "speak" ||
+    rep.phase === "curveball";
 
-  // A new deck or new timing resets a rep that is not running; switching mode
+  // A new deck, card or plan resets a rep that is not running; switching mode
   // mid-rep abandons it, because the card it was about has gone.
-  const planKey = `${key}|${timing.thinkMs}|${timing.speakMs}`;
+  const planKey = `${key}|${timing.prepMs ?? 0}|${timing.thinkMs}|${timing.speakMs}|${followUps}`;
   const lastPlanKey = useRef(planKey);
   useEffect(() => {
     if (lastPlanKey.current === planKey) return;
     lastPlanKey.current = planKey;
-    dispatch({ type: "reset", plan: planFor(timing) });
-  }, [planKey, timing]);
+    stopSpeaking();
+    dispatch({ type: "reset", plan: planFor(timing, followUps) });
+  }, [planKey, timing, followUps]);
 
   useEffect(() => {
     if (!running || rep.pausedAt !== null) return;
@@ -246,31 +345,107 @@ export function SoapboxApp() {
     return () => window.clearInterval(id);
   }, [running, rep.pausedAt]);
 
-  // Announce phase changes once, and the moment time runs out.
+  // The follow-ups and interruptions a rep will use, fixed when it starts.
+  const audience = filters.corporate.audience;
+  const curveballs = useMemo(
+    () =>
+      current ? pickCurveballs(current, followUps, repSeed, audience) : [],
+    [current, followUps, repSeed, audience],
+  );
+  const interruptTexts = useMemo(
+    () => (current ? pickInterruptions(current, interruptions, repSeed) : []),
+    [current, interruptions, repSeed],
+  );
+  const interruptTimes = useMemo(
+    () =>
+      scheduleInterruptions(repSeed, rep.plan.speakMs, interruptTexts.length),
+    [repSeed, rep.plan.speakMs, interruptTexts.length],
+  );
+  const speakElapsed = rep.phase === "speak" ? elapsedMs(rep, now) : 0;
+  const interruptIndex =
+    rep.phase === "speak"
+      ? activeInterruption(interruptTimes, speakElapsed)
+      : null;
+
+  const say = useCallback((text: string) => {
+    setAnnounce(text);
+  }, []);
+  const sayAloud = useCallback(
+    (text: string) => {
+      if (!prefs.muted) speak(text, lang);
+    },
+    [prefs.muted, lang],
+  );
+
+  // Announce phase changes once, read follow-ups aloud, and call time.
   const lastPhase = useRef(rep.phase);
+  const lastCurveball = useRef(-1);
+  const lastInterrupt = useRef<number | null>(null);
   const saidTime = useRef(false);
   useEffect(() => {
     if (rep.phase !== lastPhase.current) {
       lastPhase.current = rep.phase;
       saidTime.current = false;
+      if (rep.phase === "prep")
+        say(s.say.research(s.duration.spoken(rep.plan.prepMs ?? 0)));
       if (rep.phase === "think")
-        setAnnounce(`Think for ${spokenDuration(rep.plan.thinkMs)}.`);
+        say(s.say.think(s.duration.spoken(rep.plan.thinkMs)));
       if (rep.phase === "speak")
-        setAnnounce(`Speak now. You have ${spokenDuration(rep.plan.speakMs)}.`);
+        say(s.say.speak(s.duration.spoken(rep.plan.speakMs)));
       if (rep.phase === "review") {
+        stopSpeaking();
         const spoke = rep.log.find((r) => r.phase === "speak")?.elapsedMs ?? 0;
-        setAnnounce(`Done. You spoke for ${clock(spoke)}.`);
+        say(s.say.done(clock(spoke)));
+      }
+      if (rep.phase !== "curveball") lastCurveball.current = -1;
+    }
+    if (
+      rep.phase === "curveball" &&
+      rep.curveballIndex !== lastCurveball.current
+    ) {
+      lastCurveball.current = rep.curveballIndex;
+      const q = curveballs[rep.curveballIndex];
+      if (q) {
+        say(s.say.followUp(q));
+        sayAloud(q);
+      }
+    }
+    if (interruptIndex !== lastInterrupt.current) {
+      lastInterrupt.current = interruptIndex;
+      const q = interruptIndex !== null ? interruptTexts[interruptIndex] : null;
+      if (q) {
+        say(q);
+        sayAloud(q);
       }
     }
     if (
       rep.phase === "speak" &&
       !saidTime.current &&
-      lightFor(elapsedMs(rep, now), rep.plan.speakMs) === "red"
+      lightFor(speakElapsed, rep.plan.speakMs) === "red"
     ) {
       saidTime.current = true;
-      setAnnounce("Time.");
+      say(s.say.time);
     }
-  }, [rep, now]);
+  }, [
+    rep,
+    speakElapsed,
+    curveballs,
+    interruptIndex,
+    interruptTexts,
+    s,
+    say,
+    sayAloud,
+  ]);
+
+  // ── research notes follow the card ───────────────────────────────────────
+  const notesFor = mode === "research" && deckCard ? deckCard.id : null;
+  useEffect(() => {
+    setNotes(notesFor ? loadNotes(notesFor) : EMPTY_NOTES);
+  }, [notesFor]);
+  const updateNotes = (next: ResearchNotes) => {
+    setNotes(next);
+    if (notesFor) saveNotes(notesFor, next);
+  };
 
   // ── actions ──────────────────────────────────────────────────────────────
   const writeUrl = useCallback((id: string | null) => {
@@ -278,6 +453,12 @@ export function SoapboxApp() {
     if (id) url.searchParams.set("p", id);
     else url.searchParams.delete("p");
     window.history.replaceState(window.history.state, "", url);
+  }, []);
+
+  // Setters are stable, so this never changes identity.
+  const resetRepPanels = useCallback(() => {
+    setOutline([]);
+    setTyped("");
   }, []);
 
   const doSpin = useCallback(() => {
@@ -294,43 +475,107 @@ export function SoapboxApp() {
         : cardText(deck.cards[0]),
     );
     setSpin({ id: Date.now(), from: rows, fillers });
-    setSlots((s) => ({
-      ...s,
+    setSlots((all) => ({
+      ...all,
       [key]: {
         bag,
         prev: slot.current,
         current: id,
         decoyPrev: slot.decoyPrev,
-        decoyNext: decoy(deck.cards, [upcoming, id, slot.current]),
+        // Never the same card as the row above it.
+        decoyNext: decoy(deck.cards, [
+          upcoming,
+          id,
+          slot.current,
+          slot.decoyPrev,
+        ]),
       },
     }));
+    setOwn(null);
+    resetRepPanels();
     setSpinning(!reducedMotion());
     setYank((y) => y + 1);
     setCopied(false);
-    dispatch({ type: "reset", plan: planFor(timing) });
+    stopSpeaking();
+    dispatch({ type: "reset", plan: planFor(timing, followUps) });
     writeUrl(id);
-  }, [slot, spinning, running, deck, key, rows, timing, writeUrl]);
+  }, [
+    slot,
+    spinning,
+    running,
+    deck,
+    key,
+    rows,
+    timing,
+    followUps,
+    writeUrl,
+    resetRepPanels,
+  ]);
+
+  const spinRef = useRef(doSpin);
+  spinRef.current = doSpin;
+
+  // Put a pending card on the drum, or run a pending spin, once the deck is ready.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pendingTick is the trigger; the request itself lives in a ref
+  useEffect(() => {
+    const p = pending.current;
+    if (!p || p.key !== key || !slot || deck.cards.length === 0) return;
+    pending.current = null;
+    if (p.card && deck.cards.some((c) => c.id === p.card)) {
+      const id = p.card;
+      setSlots((all) => ({
+        ...all,
+        [key]: {
+          ...slot,
+          prev: slot.current === id ? slot.prev : slot.current,
+          current: id,
+        },
+      }));
+      resetRepPanels();
+      dispatch({ type: "reset", plan: planFor(timing, followUps) });
+      writeUrl(id);
+    } else if (p.spin || p.card) {
+      spinRef.current();
+    }
+    // pendingTick is the trigger; the ref holds the request itself.
+  }, [
+    pendingTick,
+    slot,
+    deck,
+    key,
+    timing,
+    followUps,
+    writeUrl,
+    resetRepPanels,
+  ]);
 
   const onSettled = useCallback(() => {
     setSpinning(false);
     const text = textOf(slots[key]?.current ?? null);
-    if (text) setAnnounce(`New prompt: ${text}`);
-  }, [slots, key]);
+    if (text) setAnnounce(s.say.newPrompt(text));
+  }, [slots, key, s]);
 
   const act = useCallback(
     (type: "start" | "next" | "pause" | "resume" | "stop") => {
       const t = Date.now();
       setNow(t);
+      if (type === "start") {
+        setRepSeed(freshSeed());
+        setTyped("");
+      }
+      if (type === "stop") stopSpeaking();
       dispatch({ type, now: t });
     },
     [],
   );
 
-  const again = () => dispatch({ type: "reset", plan: planFor(timing) });
+  const again = () => {
+    stopSpeaking();
+    setTyped("");
+    dispatch({ type: "reset", plan: planFor(timing, followUps) });
+  };
 
-  const changeMode = (next: Mode) => {
-    if (next === mode) return;
-    const apply = () => setPrefs((p) => ({ ...p, mode: next }));
+  const withTransition = (apply: () => void) => {
     const doc = document as Document & {
       startViewTransition?: (cb: () => void) => unknown;
     };
@@ -339,20 +584,74 @@ export function SoapboxApp() {
     else apply();
   };
 
+  const changeMode = (next: Mode) => {
+    if (next === mode) return;
+    setRun(null);
+    withTransition(() => setPrefs((p) => ({ ...p, mode: next })));
+  };
+
+  const changeLang = (next: Lang) => {
+    if (next === lang) return;
+    setRun(null);
+    setOwn(null);
+    setPrefs((p) => ({ ...p, lang: next }));
+  };
+
+  // ── workouts ─────────────────────────────────────────────────────────────
+  const applyStep = (st: WorkoutStep, previousCard: string | null) => {
+    setOwn(null);
+    const target = deckKey(
+      deckFilterFor(st.mode, applyStepFilters(filters, st), lang),
+    );
+    pending.current = st.card
+      ? { key: target, card: st.card }
+      : st.sameCard && previousCard
+        ? { key: target, card: previousCard }
+        : { key: target, spin: true };
+    setPendingTick((t) => t + 1);
+    withTransition(() =>
+      setPrefs((p) => ({
+        ...p,
+        mode: st.mode,
+        filters: applyStepFilters(p.filters, st),
+      })),
+    );
+  };
+
+  const startWorkout = (w: Workout) => {
+    setWorkoutsOpen(false);
+    stopSpeaking();
+    setRun({ workout: w, step: 0, finished: false });
+    applyStep(w.steps[0], null);
+  };
+
+  const nextInWorkout = () => {
+    if (!run) return;
+    const nextStep = run.step + 1;
+    if (nextStep >= run.workout.steps.length) {
+      setRun({ ...run, finished: true });
+      return;
+    }
+    setRun({ ...run, step: nextStep });
+    applyStep(run.workout.steps[nextStep], slot?.current ?? null);
+  };
+
   // Keep the URL naming the card on screen, including after a mode change.
   useEffect(() => {
-    if (hydrated && slot) writeUrl(slot.current);
-  }, [hydrated, slot, writeUrl]);
+    if (hydrated && slot) writeUrl(own ? null : slot.current);
+  }, [hydrated, slot, own, writeUrl]);
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-      setAnnounce("Link copied.");
+      setAnnounce(s.say.copied);
     } catch {
-      setAnnounce("Couldn't copy. The link is in the address bar.");
+      setAnnounce(s.say.copyFailed);
     }
   };
+
+  const inWorkoutReview = !!run && !run.finished && rep.phase === "review";
 
   // ── keyboard ─────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -375,37 +674,31 @@ export function SoapboxApp() {
         if (rep.phase === "idle" && !current) doSpin();
         else if (rep.phase === "idle" && current && !spinning) act("start");
         else if (running && rep.pausedAt === null) act("next");
+        else if (inWorkoutReview) nextInWorkout();
         else if (rep.phase === "review") doSpin();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [
-    keysOpen,
-    running,
-    rep.phase,
-    rep.pausedAt,
-    current,
-    spinning,
-    act,
-    doSpin,
-  ]);
+  });
 
   // ── parts ────────────────────────────────────────────────────────────────
-  const fwId = current ? frameworkFor(current) : null;
+  const baseFw = current ? frameworkFor(current) : null;
+  const fwId = isPitch
+    ? pitchFramework(filters.corporate.structure, baseFw)
+    : baseFw;
   const fw = fwId ? frameworkById(fwId) : null;
   const activeBeat =
     fw && rep.phase === "think"
       ? 0
       : fw && rep.phase === "speak"
-        ? beatIndexAt(fw, elapsedMs(rep, now), rep.plan.speakMs)
+        ? beatIndexAt(fw, speakElapsed, rep.plan.speakMs)
         : null;
 
   const sheet = SHEET_FOR[mode];
-  const reelSkin = sheet;
-  const placeholder = !hydrated
-    ? "Loading the deck…"
-    : "Pull the lever, or press Space.";
+  const placeholder = !hydrated ? s.reel.loading : s.reel.placeholder;
+  const paused = rep.pausedAt !== null;
+  const prepMs = rep.plan.prepMs ?? 0;
 
   const actions = (
     <div className="sb-actions">
@@ -416,7 +709,7 @@ export function SoapboxApp() {
           onClick={doSpin}
           disabled={!slot || spinning}
         >
-          Spin
+          {s.actions.spin}
         </button>
       )}
       {rep.phase === "idle" && current && (
@@ -427,9 +720,11 @@ export function SoapboxApp() {
             onClick={() => act("start")}
             disabled={spinning}
           >
-            {rep.plan.thinkMs > 0
-              ? `Start: think ${spokenDuration(rep.plan.thinkMs)}`
-              : "Start speaking"}
+            {prepMs > 0
+              ? s.actions.startResearch(prepMs)
+              : rep.plan.thinkMs > 0
+                ? s.actions.start(rep.plan.thinkMs)
+                : s.actions.startSpeaking}
           </button>
           <button
             type="button"
@@ -437,30 +732,32 @@ export function SoapboxApp() {
             onClick={doSpin}
             disabled={spinning}
           >
-            Spin again
+            {s.actions.spinAgain}
           </button>
         </>
       )}
-      {rep.phase === "think" && (
+      {(rep.phase === "prep" || rep.phase === "think") && (
         <>
           <button
             type="button"
             className="sb-btn sb-btn-primary"
             onClick={() => act("next")}
-            disabled={rep.pausedAt !== null}
+            disabled={paused}
           >
-            I'm ready, speak now
+            {rep.phase === "prep" && rep.plan.thinkMs > 0
+              ? s.actions.readyToThink
+              : s.actions.readyToSpeak}
           </button>
           <PauseButton
-            paused={rep.pausedAt !== null}
-            onToggle={() => act(rep.pausedAt !== null ? "resume" : "pause")}
+            paused={paused}
+            onToggle={() => act(paused ? "resume" : "pause")}
           />
           <button
             type="button"
             className="sb-btn sb-btn-quiet"
             onClick={() => act("stop")}
           >
-            Stop
+            {s.actions.stop}
           </button>
         </>
       )}
@@ -470,24 +767,42 @@ export function SoapboxApp() {
             type="button"
             className="sb-btn sb-btn-primary"
             onClick={() => act("next")}
-            disabled={rep.pausedAt !== null}
+            disabled={paused}
           >
-            Done
+            {rep.phase === "curveball" ? s.actions.answered : s.actions.done}
           </button>
           <PauseButton
-            paused={rep.pausedAt !== null}
-            onToggle={() => act(rep.pausedAt !== null ? "resume" : "pause")}
+            paused={paused}
+            onToggle={() => act(paused ? "resume" : "pause")}
           />
           <button
             type="button"
             className="sb-btn sb-btn-quiet"
             onClick={() => act("stop")}
           >
-            Stop
+            {s.actions.stop}
           </button>
         </>
       )}
-      {rep.phase === "review" && (
+      {rep.phase === "review" && inWorkoutReview && run && (
+        <>
+          <button
+            type="button"
+            className="sb-btn sb-btn-primary"
+            onClick={nextInWorkout}
+          >
+            {run.step + 1 < run.workout.steps.length
+              ? s.actions.nextRep(
+                  localLabel(run.workout.steps[run.step + 1].label, lang),
+                )
+              : s.actions.finishWorkout}
+          </button>
+          <button type="button" className="sb-btn" onClick={again}>
+            {s.actions.sameAgain}
+          </button>
+        </>
+      )}
+      {rep.phase === "review" && !inWorkoutReview && (
         <>
           <button
             type="button"
@@ -495,15 +810,37 @@ export function SoapboxApp() {
             onClick={doSpin}
             disabled={spinning}
           >
-            Spin again
+            {s.actions.spinAgain}
           </button>
           <button type="button" className="sb-btn" onClick={again}>
-            Same prompt again
+            {s.actions.sameAgain}
           </button>
         </>
       )}
     </div>
   );
+
+  const setTiming = (t: Timing) =>
+    setPrefs((p) => ({ ...p, timings: { ...p.timings, [tKey]: t } }));
+
+  const followUpCard =
+    rep.phase === "curveball" && curveballs[rep.curveballIndex] ? (
+      <FollowUpCard
+        kind="curveball"
+        text={curveballs[rep.curveballIndex]}
+        index={rep.curveballIndex}
+        total={curveballs.length}
+        answerMs={rep.plan.curveballMs}
+      />
+    ) : interruptIndex !== null && interruptTexts[interruptIndex] ? (
+      <FollowUpCard
+        kind="interruption"
+        text={interruptTexts[interruptIndex]}
+        index={interruptIndex}
+        total={interruptTexts.length}
+        answerMs={0}
+      />
+    ) : null;
 
   const parts: SheetParts = {
     filters: (
@@ -513,15 +850,43 @@ export function SoapboxApp() {
             mode={mode}
             filters={filters}
             onChange={(f) => setPrefs((p) => ({ ...p, filters: f }))}
-            disabled={running}
+            disabled={running || !!step}
           />
           <TimingPills
             timing={timing}
-            onChange={(t) =>
-              setPrefs((p) => ({ ...p, timings: { ...p.timings, [tKey]: t } }))
+            onChange={setTiming}
+            withPrep={mode === "research"}
+            disabled={running || !!step}
+          />
+        </div>
+        <div className="sb-options">
+          <Toggle
+            label={s.options.followUps}
+            on={followUps > 0}
+            onChange={(on) =>
+              setPrefs((p) => ({
+                ...p,
+                followUps: { ...p.followUps, [tKey]: on },
+              }))
             }
+            disabled={running || !!step || interruptions > 0}
+          />
+          <Toggle
+            label={s.options.typeInstead}
+            on={prefs.silent}
+            onChange={(on) => setPrefs((p) => ({ ...p, silent: on }))}
             disabled={running}
           />
+          {voiceAble && (
+            <Toggle
+              label={s.options.voice}
+              on={!prefs.muted}
+              onChange={(on) => {
+                if (!on) stopSpeaking();
+                setPrefs((p) => ({ ...p, muted: !on }));
+              }}
+            />
+          )}
         </div>
         <RelaxedNote relaxed={deck.relaxed} />
       </div>
@@ -531,7 +896,7 @@ export function SoapboxApp() {
         rows={rows}
         spin={spin}
         placeholder={placeholder}
-        skin={reelSkin}
+        skin={sheet}
         onSettled={onSettled}
       />
     ),
@@ -540,6 +905,7 @@ export function SoapboxApp() {
         skin={skin}
         onPull={doSpin}
         yank={yank}
+        label={s.reel.lever}
         disabled={!slot || running || spinning}
       />
     ),
@@ -550,6 +916,7 @@ export function SoapboxApp() {
         card={current}
         round={slot?.bag.round ?? 0}
         speakMs={rep.plan.speakMs}
+        audience={audience}
       />
     ) : null,
     framework: fw
@@ -563,6 +930,48 @@ export function SoapboxApp() {
       : null,
     clock: <RepClock state={rep} now={now} />,
     actions,
+    followUp: followUpCard,
+    ownIdea: isPitch ? (
+      <OwnIdea
+        active={own}
+        onUse={(idea) => {
+          setOwn(idea);
+          resetRepPanels();
+          dispatch({ type: "reset", plan: planFor(timing, followUps) });
+        }}
+        onClear={() => setOwn(null)}
+        disabled={running}
+      />
+    ) : null,
+    outline:
+      isPitch &&
+      fw &&
+      current &&
+      (rep.phase === "idle" ||
+        rep.phase === "think" ||
+        rep.phase === "review") ? (
+        <PitchOutline
+          framework={fw}
+          values={outline}
+          onChange={setOutline}
+          disabled={rep.phase === "review"}
+        />
+      ) : null,
+    pad:
+      mode === "research" && deckCard ? (
+        <ResearchPad notes={notes} onChange={updateNotes} phase={rep.phase} />
+      ) : null,
+    typed:
+      prefs.silent &&
+      (rep.phase === "speak" ||
+        rep.phase === "curveball" ||
+        rep.phase === "review") ? (
+        <TypeInstead
+          value={typed}
+          onChange={setTyped}
+          live={rep.phase !== "review"}
+        />
+      ) : null,
   };
 
   const steps: StageSteps = {
@@ -573,91 +982,136 @@ export function SoapboxApp() {
         : rep.phase === "review"
           ? 3
           : 2,
+    spin: s.steps.spin,
     think:
-      rep.plan.thinkMs > 0
-        ? `Think ${spokenDuration(rep.plan.thinkMs)}`
-        : "Jump straight in",
-    speak: `Speak for ${spokenDuration(rep.plan.speakMs)}`,
+      rep.plan.thinkMs > 0 ? s.steps.think(rep.plan.thinkMs) : s.steps.noThink,
+    speak: s.steps.speak(rep.plan.speakMs),
   };
 
   return (
-    <div className="sb-app" data-running={running ? "" : undefined}>
-      <Header mode={mode} onMode={changeMode} />
+    <StringsProvider value={s}>
+      <div
+        className="sb-app"
+        data-running={running ? "" : undefined}
+        lang={lang}
+      >
+        <Header
+          mode={mode}
+          onMode={changeMode}
+          lang={lang}
+          onLang={changeLang}
+          showLang={HAS_MS}
+        />
 
-      <main className="sb-main">
-        {sheet === "stage" && <StageSheet parts={parts} steps={steps} />}
-        {sheet === "notebook" && <NotebookSheet parts={parts} />}
-        {sheet === "agenda" && (
-          <AgendaSheet
-            parts={parts}
-            length={clock(rep.plan.thinkMs + rep.plan.speakMs)}
-          />
+        {run && (
+          <div className="sb-strip-wrap">
+            <WorkoutStrip
+              workout={run.workout}
+              step={run.step}
+              finished={run.finished}
+              onQuit={() => setRun(null)}
+            />
+          </div>
         )}
-      </main>
 
-      <footer className="sb-foot">
-        {current && (
-          <button
-            type="button"
-            className="sb-btn sb-btn-quiet sb-btn-small"
-            onClick={copyLink}
-          >
-            <IconLink />
-            {copied ? "Link copied" : "Copy link to this prompt"}
-          </button>
-        )}
-        <div className="sb-keys">
-          <button
-            type="button"
-            className="sb-btn sb-btn-quiet sb-btn-small"
-            aria-expanded={keysOpen}
-            aria-controls="sb-keys-list"
-            onClick={() => setKeysOpen((o) => !o)}
-          >
-            <IconKeys />
-            Keys
-          </button>
-          {keysOpen && (
-            <dl id="sb-keys-list" className="sb-keys-list">
-              <div>
-                <dt>
-                  <kbd>Space</kbd>
-                </dt>
-                <dd>Spin</dd>
-              </div>
-              <div>
-                <dt>
-                  <kbd>Enter</kbd>
-                </dt>
-                <dd>Start, then move on</dd>
-              </div>
-              <div>
-                <dt>
-                  <kbd>Esc</kbd>
-                </dt>
-                <dd>Stop the rep</dd>
-              </div>
-              <div>
-                <dt>
-                  <kbd>?</kbd>
-                </dt>
-                <dd>Show or hide this list</dd>
-              </div>
-            </dl>
+        <main className="sb-main">
+          {sheet === "stage" && <StageSheet parts={parts} steps={steps} />}
+          {sheet === "notebook" && <NotebookSheet parts={parts} />}
+          {sheet === "agenda" && (
+            <AgendaSheet
+              parts={parts}
+              length={clock(prepMs + rep.plan.thinkMs + rep.plan.speakMs)}
+            />
           )}
-        </div>
-        <p className="sb-live" aria-live="polite">
-          {announce}
-        </p>
-      </footer>
-    </div>
+        </main>
+
+        {workoutsOpen && (
+          <div className="sb-main">
+            <WorkoutList
+              onStart={startWorkout}
+              onClose={() => setWorkoutsOpen(false)}
+            />
+          </div>
+        )}
+
+        <footer className="sb-foot">
+          <button
+            type="button"
+            className="sb-btn sb-btn-quiet sb-btn-small"
+            aria-expanded={workoutsOpen}
+            onClick={() => setWorkoutsOpen((o) => !o)}
+            disabled={running}
+          >
+            {s.workouts.open}
+          </button>
+          {current && !own && (
+            <button
+              type="button"
+              className="sb-btn sb-btn-quiet sb-btn-small"
+              onClick={copyLink}
+            >
+              <IconLink />
+              {copied ? s.footer.copied : s.footer.copy}
+            </button>
+          )}
+          <div className="sb-keys">
+            <button
+              type="button"
+              className="sb-btn sb-btn-quiet sb-btn-small"
+              aria-expanded={keysOpen}
+              aria-controls="sb-keys-list"
+              onClick={() => setKeysOpen((o) => !o)}
+            >
+              <IconKeys />
+              {s.footer.keys}
+            </button>
+            {keysOpen && (
+              <dl id="sb-keys-list" className="sb-keys-list">
+                <div>
+                  <dt>
+                    <kbd>Space</kbd>
+                  </dt>
+                  <dd>{s.footer.keySpin}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <kbd>Enter</kbd>
+                  </dt>
+                  <dd>{s.footer.keyEnter}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <kbd>Esc</kbd>
+                  </dt>
+                  <dd>{s.footer.keyEsc}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <kbd>?</kbd>
+                  </dt>
+                  <dd>{s.footer.keyHelp}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
+          <p className="sb-live" aria-live="polite">
+            {announce}
+          </p>
+        </footer>
+      </div>
+    </StringsProvider>
   );
+}
+
+function localLabel(text: { en: string; ms?: string }, lang: Lang): string {
+  return (lang === "ms" ? text.ms : undefined) ?? text.en;
 }
 
 function PauseButton({
   paused,
   onToggle,
 }: { paused: boolean; onToggle: () => void }) {
+  const s = useS();
   return (
     <button
       type="button"
@@ -666,7 +1120,7 @@ function PauseButton({
       aria-pressed={paused}
     >
       {paused ? <IconPlay /> : <IconPause />}
-      {paused ? "Resume" : "Pause"}
+      {paused ? s.actions.resume : s.actions.pause}
     </button>
   );
 }

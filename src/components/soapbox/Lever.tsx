@@ -29,10 +29,17 @@ interface LeverProps {
   skin: LeverSkin;
   onPull: () => void;
   yank: number;
+  label: string;
   disabled?: boolean;
 }
 
-export function Lever({ skin, onPull, yank, disabled = false }: LeverProps) {
+export function Lever({
+  skin,
+  onPull,
+  yank,
+  label,
+  disabled = false,
+}: LeverProps) {
   const [pull, setPull] = useState<number | null>(null);
   const start = useRef<number | null>(null);
   const swallowClick = useRef(false);
@@ -99,7 +106,7 @@ export function Lever({ skin, onPull, yank, disabled = false }: LeverProps) {
       }}
       onClick={onClick}
       disabled={disabled}
-      aria-label="Pull the lever for a new prompt"
+      aria-label={label}
     >
       {skin === "stage" && <PlungerArt />}
       {skin === "ribbon" && <RibbonArt />}

@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Everything about the current card that isn't the line on the reel.
  *
@@ -14,45 +16,90 @@ import {
   VOCAB_LEVEL_LABELS,
   categoryFor,
 } from "@/lib/soapbox/categories";
-import { scenarioFor, spokenDuration } from "@/lib/soapbox/session";
-import type { Card } from "@/lib/soapbox/types";
+import { scenarioFor } from "@/lib/soapbox/session";
+import { canSpeak, speak } from "@/lib/soapbox/speech";
+import type { Audience, Card } from "@/lib/soapbox/types";
+import { useEffect, useState } from "react";
+import { IconVoice } from "./ink";
+import { local, useS } from "./strings-context";
 
 interface CardDetailProps {
   card: Card;
   round: number;
   speakMs: number;
+  audience: Audience;
 }
 
 export function CardMeta({ card }: { card: Card }) {
+  const s = useS();
+  const L = s.lang;
   let parts: string[] = [];
   switch (card.kind) {
     case "prompt":
       parts = [
-        categoryFor(card.mode, card.category)?.label.en ?? card.category,
-        card.difficulty,
+        local(
+          categoryFor(card.mode, card.category)?.label ?? { en: card.category },
+          L,
+        ),
+        s.filters.difficulty[card.difficulty],
       ];
       break;
     case "term":
-      parts = ["Jargon", REGISTER_LABELS[card.register].label.en];
+      parts = [s.detail.jargon, local(REGISTER_LABELS[card.register].label, L)];
       break;
     case "move":
-      parts = ["Meeting move"];
+      parts = [s.detail.move];
       break;
     case "word":
       parts =
         card.level === "idiom"
-          ? [VOCAB_LEVEL_LABELS.idiom.en]
-          : [VOCAB_LEVEL_LABELS[card.level].en, card.pos];
+          ? [local(VOCAB_LEVEL_LABELS.idiom, L)]
+          : [local(VOCAB_LEVEL_LABELS[card.level], L), card.pos];
       break;
     case "scenario":
-      parts = [CORPORATE_DRILL_INFO[card.drill].label.en, card.difficulty];
+      parts = [
+        local(CORPORATE_DRILL_INFO[card.drill].label, L),
+        s.filters.difficulty[card.difficulty],
+      ];
       break;
   }
-  return <p className="sb-meta">{parts.join(" · ")}</p>;
+  return (
+    <div className="sb-meta-row">
+      <p className="sb-meta">{parts.join(" · ")}</p>
+      {card.kind === "word" && (
+        <Pronounce word={card.headword} lang={card.lang} />
+      )}
+    </div>
+  );
 }
 
-export function CardDetail({ card, round, speakMs }: CardDetailProps) {
-  const time = spokenDuration(speakMs);
+/** Hear the headword. Rendered only after mount, and only where the browser can speak. */
+function Pronounce({ word, lang }: { word: string; lang: Card["lang"] }) {
+  const s = useS();
+  const [able, setAble] = useState(false);
+  useEffect(() => setAble(canSpeak()), []);
+  if (!able) return null;
+  return (
+    <button
+      type="button"
+      className="sb-btn sb-btn-quiet sb-btn-small sb-pronounce"
+      onClick={() => speak(word, lang, 0.9)}
+      aria-label={s.detail.pronounce(word)}
+    >
+      <IconVoice />
+    </button>
+  );
+}
+
+export function CardDetail({
+  card,
+  round,
+  speakMs,
+  audience,
+}: CardDetailProps) {
+  const s = useS();
+  const L = s.lang;
+  const time = s.duration.spoken(speakMs);
   switch (card.kind) {
     case "prompt":
       return null;
@@ -62,10 +109,7 @@ export function CardDetail({ card, round, speakMs }: CardDetailProps) {
         <div className="sb-detail" data-kind="word">
           <p className="sb-detail-lead">{card.definition}</p>
           <p className="sb-example">“{card.example}”</p>
-          <p className="sb-task">
-            Use “{card.headword}” naturally within {time}: a story, an opinion,
-            anything.
-          </p>
+          <p className="sb-task">{s.detail.useWord(card.headword, time)}</p>
         </div>
       );
 
@@ -75,34 +119,34 @@ export function CardDetail({ card, round, speakMs }: CardDetailProps) {
       return (
         <div className="sb-detail" data-kind="term">
           <p className="sb-task">
-            {scenario} <strong>Use “{card.term}”.</strong>
+            {scenario} <strong>{s.detail.useTerm(card.term)}</strong>
           </p>
           <dl className="sb-facts">
             <div>
-              <dt>Means</dt>
+              <dt>{s.detail.means}</dt>
               <dd>{card.meaning}</dd>
             </div>
             <div>
-              <dt>Plain English</dt>
+              <dt>{s.detail.plain}</dt>
               <dd>“{card.plainEnglish}”</dd>
             </div>
             <div>
-              <dt>Say it when</dt>
+              <dt>{s.detail.sayWhen}</dt>
               <dd>{card.useWhen}</dd>
             </div>
             <div>
-              <dt>Don't when</dt>
+              <dt>{s.detail.dontWhen}</dt>
               <dd>{card.avoidWhen}</dd>
             </div>
           </dl>
           <p className="sb-example">“{card.example}”</p>
           <p className="sb-register" data-register={card.register}>
-            <span className="sb-register-tag">{register.label.en}</span>{" "}
-            {register.note.en}
+            <span className="sb-register-tag">{local(register.label, L)}</span>{" "}
+            {local(register.note, L)}
           </p>
           {card.pairsWith && card.pairsWith.length > 0 && (
             <p className="sb-pairs">
-              Travels with: {card.pairsWith.join(", ")}
+              {s.detail.travels}: {card.pairsWith.join(", ")}
             </p>
           )}
         </div>
@@ -116,20 +160,20 @@ export function CardDetail({ card, round, speakMs }: CardDetailProps) {
           <p className="sb-task">{scenario}</p>
           <dl className="sb-phrasings">
             <div>
-              <dt>Firm</dt>
+              <dt>{s.detail.firm}</dt>
               <dd>“{card.phrasings.firm}”</dd>
             </div>
             <div>
-              <dt>Neutral</dt>
+              <dt>{s.detail.neutral}</dt>
               <dd>“{card.phrasings.neutral}”</dd>
             </div>
             <div>
-              <dt>Soft</dt>
+              <dt>{s.detail.soft}</dt>
               <dd>“{card.phrasings.soft}”</dd>
             </div>
           </dl>
           <p className="sb-mistake">
-            <span className="sb-mistake-tag">Common mistake</span>{" "}
+            <span className="sb-mistake-tag">{s.detail.mistake}</span>{" "}
             {card.mistake}
           </p>
         </div>
@@ -139,17 +183,20 @@ export function CardDetail({ card, round, speakMs }: CardDetailProps) {
     case "scenario": {
       const task =
         card.drill === "pitch"
-          ? `Pitch it in ${time}. Say the recommendation first and end on what you need.`
+          ? s.detail.pitchTask(time)
           : card.drill === "hotseat"
-            ? `Hold this position for ${time}, and give your strongest reason first.`
-            : `Answer, add one detail they can pick up, and ask one back. About ${time}.`;
+            ? s.detail.hotseatTask(time)
+            : s.detail.smalltalkTask(time);
+      const who = AUDIENCE_LABELS[audience];
       return (
         <div className="sb-detail" data-kind="scenario">
           <p className="sb-task">{task}</p>
           {card.drill === "pitch" && (
             <p className="sb-pairs">
-              Speaking to {AUDIENCE_LABELS.manager.label.en.toLowerCase()}:{" "}
-              {AUDIENCE_LABELS.manager.lens.en.toLowerCase()}.
+              {s.detail.speakingTo(
+                local(who.label, L),
+                local(who.lens, L).toLowerCase(),
+              )}
             </p>
           )}
         </div>

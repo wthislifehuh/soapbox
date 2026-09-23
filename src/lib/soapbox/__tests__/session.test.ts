@@ -126,16 +126,24 @@ describe("storage", () => {
 
   it("round-trips prefs", () => {
     const prefs = {
+      lang: "en" as const,
       mode: "corporate" as const,
       filters: {
         ...DEFAULT_FILTERS,
         corporate: {
+          ...DEFAULT_FILTERS.corporate,
           drill: "moves" as const,
-          register: "all" as const,
-          difficulty: "all" as const,
+          audience: "cfo" as const,
+          structure: "scqa" as const,
         },
       },
-      timings: { "corporate.moves": { thinkMs: 5_000, speakMs: 45_000 } },
+      timings: {
+        "corporate.moves": { thinkMs: 5_000, speakMs: 45_000 },
+        research: { prepMs: 300_000, thinkMs: 30_000, speakMs: 180_000 },
+      },
+      followUps: { interview: false },
+      silent: true,
+      muted: false,
     };
     savePrefs(prefs);
     expect(loadPrefs()).toEqual(prefs);
@@ -164,6 +172,8 @@ describe("storage", () => {
       drill: "jargon",
       register: "cringe",
       difficulty: "all",
+      audience: "manager",
+      structure: "auto",
     });
     expect(tampered.timings).toEqual({
       vocab: { thinkMs: 10_000, speakMs: 30_000 },

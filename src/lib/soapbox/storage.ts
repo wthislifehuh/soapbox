@@ -13,6 +13,8 @@ import {
   DEFAULT_FILTERS,
   DEFAULT_TIMING,
   type Filters,
+  PITCH_STRUCTURES,
+  PREP_CHOICES,
   SPEAK_CHOICES,
   THINK_CHOICES,
   type Timing,
@@ -20,8 +22,11 @@ import {
 } from "./session";
 import { type Bag, restoreBag } from "./shuffleBag";
 import {
+  AUDIENCES,
   CORPORATE_DRILLS,
   DIFFICULTIES,
+  LANGS,
+  type Lang,
   MODES,
   type Mode,
   REGISTERS,
@@ -33,15 +38,26 @@ const PREFS_KEY = "soapbox:v1:prefs";
 const BAG_PREFIX = "soapbox:v1:bag:";
 
 export interface Prefs {
+  lang: Lang;
   mode: Mode;
   filters: Filters;
   timings: Partial<Record<TimingKey, Timing>>;
+  /** Per-drill on/off override for follow-up questions; absent means the default. */
+  followUps: Partial<Record<TimingKey, boolean>>;
+  /** Type the answer instead of speaking it (plan §9.11). */
+  silent: boolean;
+  /** Show curveballs and interruptions without reading them aloud. */
+  muted: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
+  lang: "en",
   mode: "random",
   filters: DEFAULT_FILTERS,
   timings: {},
+  followUps: {},
+  silent: false,
+  muted: false,
 };
 
 function read(key: string): unknown {
@@ -123,6 +139,8 @@ export function sanitizePrefs(stored: unknown): Prefs {
         "all",
       ),
       difficulty: oneOf(DIFF_OR_ALL, corporate.difficulty, "all"),
+      audience: oneOf(AUDIENCES, corporate.audience, "manager"),
+      structure: oneOf(PITCH_STRUCTURES, corporate.structure, "auto"),
     },
   };
 
@@ -136,11 +154,31 @@ export function sanitizePrefs(stored: unknown): Prefs {
       (THINK_CHOICES as readonly unknown[]).includes(think) &&
       (SPEAK_CHOICES as readonly unknown[]).includes(speak)
     ) {
-      timings[key] = { thinkMs: think as number, speakMs: speak as number };
+      const timing: Timing = {
+        thinkMs: think as number,
+        speakMs: speak as number,
+      };
+      if ((PREP_CHOICES as readonly unknown[]).includes(entry.prepMs))
+        timing.prepMs = entry.prepMs as number;
+      timings[key] = timing;
     }
   }
 
-  return { mode: oneOf(MODES, s.mode, "random"), filters, timings };
+  const followUps: Partial<Record<TimingKey, boolean>> = {};
+  const fu = obj(s.followUps);
+  for (const key of Object.keys(DEFAULT_TIMING) as TimingKey[]) {
+    if (typeof fu[key] === "boolean") followUps[key] = fu[key] as boolean;
+  }
+
+  return {
+    lang: oneOf(LANGS, s.lang, "en"),
+    mode: oneOf(MODES, s.mode, "random"),
+    filters,
+    timings,
+    followUps,
+    silent: s.silent === true,
+    muted: s.muted === true,
+  };
 }
 
 export function loadPrefs(): Prefs {

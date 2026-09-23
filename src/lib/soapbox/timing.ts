@@ -1,5 +1,9 @@
 /**
- * The rep clock: think → speak → curveball(s) → review, as a pure reducer.
+ * The rep clock: [prep →] think → speak → curveball(s) → review, as a pure reducer.
+ *
+ * `prep` is Deep Research's reading window (plan §6.4): a long, hard-limited
+ * phase before thinking time. Every other mode leaves `prepMs` at zero and
+ * never sees it.
  *
  * Plan: §5 (the session loop), §7.4 (Hot Seat)
  *
@@ -18,9 +22,17 @@
 
 import { randInt, rng } from "@/lib/typewright/rng";
 
-export type Phase = "idle" | "think" | "speak" | "curveball" | "review";
+export type Phase =
+  | "idle"
+  | "prep"
+  | "think"
+  | "speak"
+  | "curveball"
+  | "review";
 
 export interface RepPlan {
+  /** Research time before thinking time. Absent or 0 skips the phase. */
+  prepMs?: number;
   thinkMs: number;
   /** The target length of the talk. */
   speakMs: number;
@@ -74,6 +86,8 @@ export function initialRep(plan: RepPlan): RepState {
 /** The window for the current phase: the hard limit for think and curveball, the target for speak. */
 export function phaseTargetMs(state: RepState): number {
   switch (state.phase) {
+    case "prep":
+      return state.plan.prepMs ?? 0;
     case "think":
       return state.plan.thinkMs;
     case "speak":
@@ -88,6 +102,8 @@ export function phaseTargetMs(state: RepState): number {
 /** When the current phase ends by itself, measured in elapsed ms; null if it never does. */
 function phaseLimitMs(state: RepState): number | null {
   switch (state.phase) {
+    case "prep":
+      return state.plan.prepMs ?? 0;
     case "think":
       return state.plan.thinkMs;
     case "speak":
@@ -143,6 +159,8 @@ function advance(state: RepState, at: number, skipped: boolean): RepState {
   };
   const logged: RepState = { ...state, log: [...state.log, record] };
   switch (state.phase) {
+    case "prep":
+      return enter(logged, state.plan.thinkMs > 0 ? "think" : "speak", at);
     case "think":
       return enter(logged, "speak", at);
     case "speak":
@@ -162,8 +180,8 @@ function advance(state: RepState, at: number, skipped: boolean): RepState {
 function catchUp(state: RepState, now: number): RepState {
   let current = state;
   // Bounded: each pass either returns or moves one phase forward, and a rep
-  // has at most 2 + curveballs timed phases.
-  for (let guard = 0; guard < 3 + state.plan.curveballs; guard++) {
+  // has at most 3 + curveballs timed phases.
+  for (let guard = 0; guard < 4 + state.plan.curveballs; guard++) {
     if (current.pausedAt !== null || current.phaseStartedAt === null)
       return current;
     const limit = phaseLimitMs(current);
@@ -179,7 +197,12 @@ export function repReducer(state: RepState, action: RepAction): RepState {
   switch (action.type) {
     case "start": {
       if (state.phase !== "idle") return state;
-      const first = state.plan.thinkMs > 0 ? "think" : "speak";
+      const first =
+        (state.plan.prepMs ?? 0) > 0
+          ? "prep"
+          : state.plan.thinkMs > 0
+            ? "think"
+            : "speak";
       return catchUp(
         enter({ ...state, log: [], endedBy: null }, first, action.now, 0),
         action.now,
@@ -306,4 +329,23 @@ export function scheduleInterruptions(
     randInt(rand, slack + 1),
   ).sort((a, b) => a - b);
   return offsets.map((offset, i) => from + offset + i * INTERRUPT_MIN_GAP_MS);
+}
+
+/** How long an interruption stays on screen once it lands. */
+export const INTERRUPT_HOLD_MS = 8_000;
+
+/**
+ * Which interruption is on screen `elapsed` ms into the talk: the latest one
+ * that has landed and is still inside its hold window, or null. A new
+ * interruption replaces the previous one early rather than stacking on it.
+ */
+export function activeInterruption(
+  times: readonly number[],
+  elapsed: number,
+  holdMs = INTERRUPT_HOLD_MS,
+): number | null {
+  for (let i = times.length - 1; i >= 0; i--) {
+    if (elapsed >= times[i]) return elapsed < times[i] + holdMs ? i : null;
+  }
+  return null;
 }

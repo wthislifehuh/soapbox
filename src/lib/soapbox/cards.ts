@@ -10,6 +10,7 @@
  * showing an empty reel. The UI turns `relaxed` into a one-line note.
  */
 
+import { randInt, rng } from "@/lib/typewright/rng";
 import { CORPORATE_DRILL_INFO, categoryFor } from "./categories";
 import { TERMS_EN } from "./corpora/corporate";
 import { CURVEBALLS_EN } from "./corpora/curveballs";
@@ -283,4 +284,47 @@ export function curveballsFor(
       ).map((cb) => cb.text)
     : [];
   return [...own, ...pooled];
+}
+
+/**
+ * The follow-ups one rep will actually ask: the card's own first, in order,
+ * then the rest of its pool in a seeded shuffle, without repeats. Seeded so a
+ * rep's questions are fixed when it starts and do not reshuffle on re-render.
+ */
+export function pickCurveballs(
+  card: Card,
+  count: number,
+  seed: number,
+  audience: Audience = "manager",
+): string[] {
+  if (count <= 0) return [];
+  const own =
+    card.kind === "prompt" || card.kind === "scenario"
+      ? [...(card.curveballs ?? [])]
+      : [];
+  const rest = curveballsFor(card, audience).filter((t) => !own.includes(t));
+  const rand = rng(seed);
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = randInt(rand, i + 1);
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return [...new Set([...own, ...rest])].slice(0, count);
+}
+
+/** Interruptions for a Hot Seat talk: always drawn from the hot-seat pool. */
+export function pickInterruptions(
+  card: Card,
+  count: number,
+  seed: number,
+): string[] {
+  if (count <= 0) return [];
+  const pool = ALL_CURVEBALLS.filter(
+    (cb) => cb.lang === card.lang && cb.pool === "hotseat",
+  ).map((cb) => cb.text);
+  const rand = rng(seed ^ 0x5bd1e995);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = randInt(rand, i + 1);
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
 }

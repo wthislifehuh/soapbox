@@ -4,8 +4,9 @@
  * One machine, three sheets.
  *
  * Every sheet receives the same finished parts (filters, reel, lever, clock,
- * framework, detail, actions) and only arranges them. None of them owns a copy
- * of any part, so a fix to the reel is a fix on all three pages at once.
+ * framework, detail, actions, and the panels a rep can grow) and only
+ * arranges them. None of them owns a copy of any part, so a fix to the reel is
+ * a fix on all three pages at once.
  *
  *   Stage     Random                         the reference's split: steps | machine
  *   Notebook  Interview, Vocab, Research     a ruled page, beats in the margin
@@ -15,6 +16,7 @@
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import type { LeverSkin } from "./Lever";
 import { InkArrow, InkLoop, InkSquiggle, InkTick } from "./ink";
+import { useS } from "./strings-context";
 
 export interface SheetParts {
   filters: ReactNode;
@@ -27,11 +29,22 @@ export interface SheetParts {
   framework: ((orientation: "row" | "column") => ReactNode) | null;
   clock: ReactNode;
   actions: ReactNode;
+  /** The follow-up question or Hot Seat interruption on screen, if any. */
+  followUp: ReactNode;
+  /** Pitch It: "pitch my own idea". */
+  ownIdea: ReactNode;
+  /** Pitch It: the outline boxes. */
+  outline: ReactNode;
+  /** Deep Research: notes and cue card. */
+  pad: ReactNode;
+  /** Type-instead: the answer box. */
+  typed: ReactNode;
 }
 
 export interface StageSteps {
   /** 0 spin, 1 think, 2 speak, 3 all done. */
   at: 0 | 1 | 2 | 3;
+  spin: string;
   think: string;
   speak: string;
 }
@@ -49,14 +62,17 @@ export function StageSheet({
   parts,
   steps,
 }: { parts: SheetParts; steps: StageSteps }) {
-  const lines = ["Spin a topic", steps.think, steps.speak];
+  const s = useS();
+  const lines = [steps.spin, steps.think, steps.speak];
   return (
     <div className="sb-sheet" data-sheet="stage">
-      <aside className="sb-steps" aria-label="How it works">
+      <aside className="sb-steps" aria-label={s.steps.label}>
         <ol>
           {lines.map((line, i) => (
             <li
-              key={line}
+              // Three fixed steps; the index is the step.
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed ordered steps
+              key={i}
               className="sb-step"
               aria-current={steps.at === i ? "step" : undefined}
             >
@@ -80,15 +96,17 @@ export function StageSheet({
             {parts.reel}
           </div>
           <div className="sb-lever-col">
-            <LeverNote>pull the lever</LeverNote>
+            <LeverNote>{s.notes.lever}</LeverNote>
             {parts.lever("stage")}
           </div>
         </div>
+        {parts.followUp}
         {parts.meta}
         <div className="sb-controls">
           {parts.clock}
           {parts.actions}
         </div>
+        {parts.typed}
         {parts.framework?.("row")}
         {parts.detail}
       </div>
@@ -135,6 +153,7 @@ function useOnTheLines(
 }
 
 export function NotebookSheet({ parts }: { parts: SheetParts }) {
+  const s = useS();
   const framework = parts.framework?.("column");
   const page = useRef<HTMLDivElement>(null);
   const margin = useRef<HTMLElement>(null);
@@ -149,11 +168,14 @@ export function NotebookSheet({ parts }: { parts: SheetParts }) {
         <div className="sb-page-body">
           {parts.lights}
           {parts.reel}
+          {parts.followUp}
           {parts.meta}
           {framework ? parts.detail : null}
+          {parts.pad}
+          {parts.typed}
         </div>
         <div className="sb-ribbon">
-          <LeverNote>pull the ribbon</LeverNote>
+          <LeverNote>{s.notes.ribbon}</LeverNote>
           {parts.lever("ribbon")}
         </div>
         <div className="sb-page-foot sb-controls">
@@ -171,19 +193,20 @@ interface AgendaProps {
 }
 
 export function AgendaSheet({ parts, length }: AgendaProps) {
+  const s = useS();
   return (
     <div className="sb-sheet" data-sheet="agenda">
       <div className="sb-agenda">
         <header className="sb-agenda-head">
-          <h2 className="sb-agenda-title">Agenda</h2>
+          <h2 className="sb-agenda-title">{s.agenda.title}</h2>
           <dl className="sb-agenda-meta">
             <div>
-              <dt>Length</dt>
+              <dt>{s.agenda.length}</dt>
               <dd>{length}</dd>
             </div>
             <div>
-              <dt>Attending</dt>
-              <dd>You</dd>
+              <dt>{s.agenda.attending}</dt>
+              <dd>{s.agenda.you}</dd>
             </div>
           </dl>
           {parts.filters}
@@ -193,32 +216,38 @@ export function AgendaSheet({ parts, length }: AgendaProps) {
           <li className="sb-item" data-item="topic">
             {/* The light shares the heading line, so it costs the item no height. */}
             <div className="sb-item-head sb-item-head-row">
-              <h3 className="sb-item-title">Topic</h3>
+              <h3 className="sb-item-title">{s.agenda.topic}</h3>
               {parts.lights}
             </div>
             <div className="sb-item-body">
               {parts.reel}
+              {parts.followUp}
               {parts.meta}
+              {parts.ownIdea}
             </div>
           </li>
           <li className="sb-item" data-item="structure">
-            <h3 className="sb-item-head">Structure</h3>
+            <h3 className="sb-item-head">{s.agenda.structure}</h3>
             <div className="sb-item-body">
               {parts.detail}
               {parts.framework?.("row")}
+              {parts.outline}
             </div>
           </li>
           <li className="sb-item" data-item="time">
-            <h3 className="sb-item-head">Time</h3>
-            <div className="sb-item-body sb-controls">
-              {parts.clock}
-              {parts.actions}
+            <h3 className="sb-item-head">{s.agenda.time}</h3>
+            <div className="sb-item-body">
+              <div className="sb-controls">
+                {parts.clock}
+                {parts.actions}
+              </div>
+              {parts.typed}
             </div>
           </li>
         </ol>
 
         <aside className="sb-agenda-margin">
-          <LeverNote>pull for the next item</LeverNote>
+          <LeverNote>{s.notes.agenda}</LeverNote>
           {parts.lever("doodle")}
         </aside>
       </div>

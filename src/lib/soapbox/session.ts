@@ -11,15 +11,27 @@
 
 import type { DeckFilter } from "./cards";
 import type {
+  Audience,
   Card,
   CorporateDrill,
   Difficulty,
+  FrameworkId,
   Lang,
   Mode,
   Register,
   Role,
   VocabLevel,
 } from "./types";
+
+/** The structures Pitch It offers (plan §7.3). "auto" uses the scenario's own. */
+export const PITCH_STRUCTURES = [
+  "auto",
+  "bluf",
+  "scqa",
+  "por",
+  "pyramid",
+] as const;
+export type PitchStructure = (typeof PITCH_STRUCTURES)[number];
 
 /** The three layouts. Every mode uses one; the parts inside are shared. */
 export type Sheet = "stage" | "notebook" | "agenda";
@@ -41,6 +53,10 @@ export interface Filters {
     drill: CorporateDrill;
     register: Register | "all";
     difficulty: Difficulty | "all";
+    /** Pitch It only: who you are pitching to. Changes the follow-ups, not the deck. */
+    audience: Audience;
+    /** Pitch It only: the structure to pitch in. */
+    structure: PitchStructure;
   };
 }
 
@@ -49,7 +65,13 @@ export const DEFAULT_FILTERS: Filters = {
   interview: { category: "all", difficulty: "all", role: "general" },
   research: { category: "all", difficulty: "all" },
   vocab: { level: "all" },
-  corporate: { drill: "jargon", register: "all", difficulty: "all" },
+  corporate: {
+    drill: "jargon",
+    register: "all",
+    difficulty: "all",
+    audience: "manager",
+    structure: "auto",
+  },
 };
 
 export function deckFilterFor(
@@ -65,17 +87,23 @@ export function deckFilterFor(
       return { mode, lang, ...filters.interview };
     case "vocab":
       return { mode, lang, level: filters.vocab.level };
-    case "corporate":
-      return { mode, lang, ...filters.corporate };
+    case "corporate": {
+      const { drill, register, difficulty } = filters.corporate;
+      return { mode, lang, drill, register, difficulty };
+    }
   }
 }
 
 // ── timing ─────────────────────────────────────────────────────────────────
 
 export interface Timing {
+  /** Deep Research's reading window. Absent means none. */
+  prepMs?: number;
   thinkMs: number;
   speakMs: number;
 }
+
+export const PREP_CHOICES = [0, 300_000, 600_000, 900_000] as const;
 
 export const THINK_CHOICES = [
   0, 5_000, 10_000, 15_000, 30_000, 60_000,
@@ -100,13 +128,54 @@ export const DEFAULT_TIMING: Readonly<Record<TimingKey, Timing>> = {
   random: { thinkMs: 15_000, speakMs: 60_000 },
   interview: { thinkMs: 30_000, speakMs: 120_000 },
   vocab: { thinkMs: 10_000, speakMs: 30_000 },
-  research: { thinkMs: 30_000, speakMs: 180_000 },
+  research: { prepMs: 600_000, thinkMs: 30_000, speakMs: 180_000 },
   "corporate.jargon": { thinkMs: 15_000, speakMs: 45_000 },
   "corporate.moves": { thinkMs: 10_000, speakMs: 30_000 },
   "corporate.pitch": { thinkMs: 30_000, speakMs: 90_000 },
   "corporate.hotseat": { thinkMs: 15_000, speakMs: 60_000 },
   "corporate.smalltalk": { thinkMs: 5_000, speakMs: 45_000 },
 };
+
+/**
+ * How many follow-up questions a rep asks by default (plan §5). Corporate
+ * and Interview default on, because the question after the answer is where
+ * meetings and interviews are won. Hot Seat asks none afterwards: it
+ * interrupts during the talk instead.
+ */
+export const DEFAULT_FOLLOW_UPS: Readonly<Record<TimingKey, number>> = {
+  random: 0,
+  interview: 1,
+  vocab: 0,
+  research: 1,
+  "corporate.jargon": 0,
+  "corporate.moves": 0,
+  "corporate.pitch": 2,
+  "corporate.hotseat": 0,
+  "corporate.smalltalk": 1,
+};
+
+/** The follow-up count for a rep, given the visitor's on/off override. */
+export function followUpCount(
+  key: TimingKey,
+  override: boolean | undefined,
+): number {
+  const base = DEFAULT_FOLLOW_UPS[key];
+  if (override === undefined) return base;
+  return override ? Math.max(1, base) : 0;
+}
+
+/** Hot Seat interrupts twice during the talk; nothing else interrupts at all. */
+export function interruptionCount(mode: Mode, filters: Filters): number {
+  return mode === "corporate" && filters.corporate.drill === "hotseat" ? 2 : 0;
+}
+
+/** The framework a pitch uses: the chosen structure, or the card's own. */
+export function pitchFramework(
+  structure: PitchStructure,
+  fallback: FrameworkId | null,
+): FrameworkId | null {
+  return structure === "auto" ? fallback : structure;
+}
 
 /** "0:45", "1:00", "5:00". */
 export function clock(ms: number): string {
@@ -174,7 +243,12 @@ export function placeCard(
         mode: "corporate",
         filters: {
           ...filters,
-          corporate: { drill: "jargon", register: "all", difficulty: "all" },
+          corporate: {
+            ...filters.corporate,
+            drill: "jargon",
+            register: "all",
+            difficulty: "all",
+          },
         },
       };
     case "move":
@@ -182,7 +256,12 @@ export function placeCard(
         mode: "corporate",
         filters: {
           ...filters,
-          corporate: { drill: "moves", register: "all", difficulty: "all" },
+          corporate: {
+            ...filters.corporate,
+            drill: "moves",
+            register: "all",
+            difficulty: "all",
+          },
         },
       };
     case "scenario":
@@ -190,7 +269,12 @@ export function placeCard(
         mode: "corporate",
         filters: {
           ...filters,
-          corporate: { drill: card.drill, register: "all", difficulty: "all" },
+          corporate: {
+            ...filters.corporate,
+            drill: card.drill,
+            register: "all",
+            difficulty: "all",
+          },
         },
       };
   }
