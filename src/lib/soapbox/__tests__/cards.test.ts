@@ -90,14 +90,26 @@ describe("resolveDeck", () => {
       if (card.kind === "prompt") expect(card.difficulty).toBe("hard");
   });
 
-  it("returns an empty deck, not a wrong-language one, before Bahasa Melayu content lands", () => {
-    const deck = resolveDeck({
-      mode: "random",
-      lang: "ms",
-      category: "all",
-      difficulty: "all",
-    });
-    expect(deck.cards).toEqual([]);
+  it("serves every Bahasa Melayu deck in Bahasa Melayu only", () => {
+    const filters: DeckFilter[] = [
+      ...(["random", "interview", "research"] as const).map((mode) => ({
+        mode,
+        lang: "ms" as const,
+        category: "all",
+        difficulty: "all" as const,
+      })),
+      { mode: "vocab", lang: "ms", level: "all" },
+      ...CORPORATE_DRILLS.map((drill) => ({
+        mode: "corporate" as const,
+        lang: "ms" as const,
+        drill,
+      })),
+    ];
+    for (const f of filters) {
+      const deck = resolveDeck(f);
+      expect(deck.cards.length, deckKey(f)).toBeGreaterThan(0);
+      for (const card of deck.cards) expect(card.lang).toBe("ms");
+    }
   });
 
   it("selects the right kind of card for each corporate drill", () => {

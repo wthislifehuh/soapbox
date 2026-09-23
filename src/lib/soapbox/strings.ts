@@ -422,7 +422,243 @@ export const EN: Strings = {
   },
 };
 
-export const STRINGS: Readonly<Record<Lang, Strings>> = { en: EN, ms: EN };
+function spokenMs(ms: number): string {
+  const s = Math.round(ms / 1000);
+  if (s < 60 || s % 60 !== 0) return `${s} saat`;
+  return `${s / 60} minit`;
+}
+
+function shortMs(ms: number): string {
+  const s = Math.round(ms / 1000);
+  if (s === 0) return "tiada";
+  if (s < 60 || s % 60 !== 0) return `${s}s`;
+  return `${s / 60} min`;
+}
+
+/**
+ * Bahasa Melayu. Written the way a Malaysian office speaks and reads: plain,
+ * polite, and not a word-for-word rendering of the English.
+ */
+export const MS: Strings = {
+  lang: "ms",
+  modes: {
+    random: "Rawak",
+    interview: "Temu duga",
+    vocab: "Kosa kata",
+    research: "Kajian",
+    corporate: "Korporat",
+  },
+  header: {
+    home: "joeee.dev",
+    modesLabel: "Mod latihan",
+    themeTo: (dark) => `Tukar ke tema ${dark ? "cerah" : "gelap"}`,
+    langLabel: "Bahasa",
+  },
+  duration: { spoken: spokenMs, short: shortMs },
+  filters: {
+    legend: "Penapis",
+    timingLegend: "Masa",
+    topic: "Topik",
+    track: "Kategori",
+    level: "Tahap",
+    role: "Jawatan",
+    words: "Perkataan",
+    meeting: "Mesyuarat",
+    register: "Laras",
+    audience: "Pendengar",
+    structure: "Struktur",
+    anything: "Apa sahaja",
+    any: "Semua",
+    auto: "Dicadangkan",
+    difficulty: { easy: "Mudah", medium: "Sederhana", hard: "Sukar" },
+    research: "Kajian",
+    think: "Fikir",
+    speak: "Cakap",
+    relaxed: {
+      difficulty:
+        "Belum ada apa-apa pada tahap itu di sini, jadi semua tahap dimasukkan.",
+      role: "Tiada soalan untuk jawatan itu dalam kategori ini, jadi semua jawatan dimasukkan.",
+      register:
+        "Belum ada istilah dalam laras itu, jadi semua laras dimasukkan.",
+    },
+  },
+  options: {
+    followUps: "Soalan susulan",
+    typeInstead: "Taip sahaja",
+    voice: "Suara",
+    on: "hidup",
+    off: "mati",
+  },
+  clock: {
+    ready: "Sedia",
+    research: "Kajian",
+    think: "Fikir",
+    speak: "Cakap",
+    followUp: "Jawab",
+    paused: "Dijeda",
+    spokeFor: "Anda bercakap selama",
+    of: (t) => `daripada ${t}`,
+    over: (by) => `lebih ${by}`,
+    stoppedEarly: "dihentikan awal",
+    finish: {
+      short: "agak pendek",
+      "on-time": "tepat masa",
+      over: "melebihi masa",
+    },
+  },
+  lights: {
+    none: "Teruskan",
+    green: "Hijau: sudah cukup",
+    amber: "Kuning: mula rumuskan",
+    red: "Merah: masa tamat",
+    ready: "Sedia",
+    prep: "Masa kajian",
+    think: "Masa berfikir",
+    followUp: "Soalan susulan",
+    done: "Selesai",
+  },
+  actions: {
+    spin: "Putar",
+    start: (ms) => `Mula: fikir ${spokenMs(ms)}`,
+    startResearch: (ms) => `Mula: kaji ${spokenMs(ms)}`,
+    startSpeaking: "Mula bercakap",
+    spinAgain: "Putar lagi",
+    readyToThink: "Sudah cukup membaca",
+    readyToSpeak: "Saya sedia, mula bercakap",
+    pause: "Jeda",
+    resume: "Sambung",
+    stop: "Henti",
+    done: "Selesai",
+    answered: "Sudah jawab",
+    sameAgain: "Topik yang sama lagi",
+    nextRep: (label) => `Seterusnya: ${label}`,
+    finishWorkout: "Tamatkan latihan",
+  },
+  reel: {
+    loading: "Memuatkan dek…",
+    placeholder: "Tarik tuil, atau tekan Space.",
+    lever: "Tarik tuil untuk topik baharu",
+  },
+  steps: {
+    label: "Cara bermain",
+    spin: "Putar topik",
+    think: (ms) => `Fikir ${spokenMs(ms)}`,
+    noThink: "Terus bercakap",
+    speak: (ms) => `Cakap ${spokenMs(ms)}`,
+  },
+  notes: {
+    lever: "tarik tuil ini",
+    ribbon: "tarik reben ini",
+    agenda: "tarik untuk perkara seterusnya",
+  },
+  agenda: {
+    title: "Agenda",
+    length: "Tempoh",
+    attending: "Kehadiran",
+    you: "Anda",
+    topic: "Topik",
+    structure: "Struktur",
+    time: "Masa",
+  },
+  detail: {
+    jargon: "Jargon",
+    move: "Gerak mesyuarat",
+    means: "Maksud",
+    plain: "Bahasa mudah",
+    sayWhen: "Guna apabila",
+    dontWhen: "Elakkan apabila",
+    travels: "Selalu bersama",
+    firm: "Tegas",
+    neutral: "Neutral",
+    soft: "Lembut",
+    mistake: "Kesilapan biasa",
+    useWord: (w, t) =>
+      `Gunakan “${w}” secara semula jadi dalam ${t}: cerita, pendapat, apa sahaja.`,
+    useTerm: (t) => `Gunakan “${t}”.`,
+    pitchTask: (t) =>
+      `Bentangkan dalam ${t}. Sebut cadangan dahulu dan akhiri dengan apa yang anda perlukan.`,
+    hotseatTask: (t) =>
+      `Pertahankan pendirian ini selama ${t}. Anda akan dicelah: jawab, kemudian kembali kepada poin anda.`,
+    smalltalkTask: (t) =>
+      `Jawab, tambah satu butiran yang boleh disambung, dan tanya semula. Lebih kurang ${t}.`,
+    speakingTo: (who, lens) => `Bercakap kepada ${who}: ${lens}.`,
+    pronounce: (w) => `Dengar sebutan “${w}”`,
+  },
+  followUp: {
+    heading: "Soalan susulan",
+    of: (i, n) => `Soalan susulan ${i} daripada ${n}`,
+    interruption: "Dicelah",
+    answerIn: (t) => `Jawab dalam ${t}.`,
+    backToPoint: "Jawab, kemudian kembali kepada poin anda.",
+  },
+  pitch: {
+    ownToggle: "Bentangkan idea saya sendiri",
+    ownLabel: "Idea anda, dalam satu ayat",
+    ownHint: "Kekal di halaman ini. Tidak disimpan atau dihantar ke mana-mana.",
+    ownUse: "Bentangkan ini",
+    ownClear: "Kembali ke dek",
+    ownTag: "Idea anda",
+    outline: "Rangka",
+    outlineHint:
+      "Beberapa patah perkataan setiap kotak, semasa berfikir. Tidak wajib.",
+  },
+  research: {
+    heading: "Nota kajian",
+    hint: "Disimpan pada peranti ini semasa anda menaip.",
+    claim: "Dakwaan",
+    support: (n) => `Hujah ${n}`,
+    counter: "Hujah balas terbaik",
+    close: "Penutup",
+    cues: "Kad isyarat",
+    cuesHint:
+      "Sehingga lima kata kunci. Hanya ini yang kekal di skrin semasa anda bercakap.",
+    cueCard: "Kad isyarat anda",
+    cueAdd: "Tambah",
+    cueRemove: (c) => `Buang “${c}”`,
+    noCues: "Belum ada kata kunci. Tambah beberapa sebelum bercakap.",
+    saved: "Disimpan",
+  },
+  silent: {
+    label: "Jawapan anda",
+    hint: "Taip seolah-olah anda sedang bercakap.",
+    wrote: (n) => `Anda menulis ${n} perkataan`,
+  },
+  workouts: {
+    open: "Latihan",
+    close: "Tutup latihan",
+    heading: "Latihan",
+    intro:
+      "Beberapa pusingan berturut-turut, untuk sepuluh minit sebelum yang sebenar.",
+    start: "Mula",
+    reps: (n) => `${n} pusingan`,
+    progress: (title, step, total) =>
+      `${title}: pusingan ${step} daripada ${total}`,
+    quit: "Keluar latihan",
+    done: (title) => `${title} selesai.`,
+  },
+  footer: {
+    copy: "Salin pautan topik ini",
+    copied: "Pautan disalin",
+    keys: "Kekunci",
+    keySpin: "Putar",
+    keyEnter: "Mula, kemudian teruskan",
+    keyEsc: "Hentikan pusingan",
+    keyHelp: "Tunjuk atau sembunyi senarai ini",
+  },
+  say: {
+    newPrompt: (t) => `Topik baharu: ${t}`,
+    research: (t) => `Masa kajian: ${t}.`,
+    think: (t) => `Fikir selama ${t}.`,
+    speak: (t) => `Mula bercakap. Anda ada ${t}.`,
+    followUp: (q) => `Soalan susulan: ${q}`,
+    time: "Masa tamat.",
+    done: (t) => `Selesai. Anda bercakap selama ${t}.`,
+    copied: "Pautan disalin.",
+    copyFailed: "Tidak dapat menyalin. Pautan ada di bar alamat.",
+  },
+};
+
+export const STRINGS: Readonly<Record<Lang, Strings>> = { en: EN, ms: MS };
 
 export function stringsFor(lang: Lang): Strings {
   return STRINGS[lang];

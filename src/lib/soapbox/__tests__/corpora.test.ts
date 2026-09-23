@@ -87,10 +87,12 @@ describe("ids", () => {
       interview: "int",
       research: "res",
     } as const;
-    for (const p of prompts)
+    for (const p of prompts) {
+      const lang = p.lang === "en" ? "" : `${p.lang}\\.`;
       expect(p.id).toMatch(
-        new RegExp(`^${prefix[p.mode]}\\.${p.category}\\.\\d{3}$`),
+        new RegExp(`^${lang}${prefix[p.mode]}\\.${p.category}\\.\\d{3}$`),
       );
+    }
   });
 });
 
@@ -223,7 +225,7 @@ describe("corporate terms", () => {
   it("have ids that match their slug", () => {
     for (const t of terms)
       expect(t.id).toBe(
-        `corp.term.${t.term
+        `${t.lang === "en" ? "" : `${t.lang}.`}corp.term.${t.term
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, "-")
           .replace(/^-+|-+$/g, "")}`,
@@ -335,5 +337,65 @@ describe("frameworks", () => {
         expect(c.label.ms?.length ?? 0, c.id).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe("Bahasa Melayu", () => {
+  const ms = ALL_CARDS.filter((c) => c.lang === "ms");
+
+  it("gives every category at least three prompts across two difficulties", () => {
+    for (const category of CATEGORIES) {
+      const inCategory = prompts.filter(
+        (p) =>
+          p.lang === "ms" &&
+          p.mode === category.mode &&
+          p.category === category.id,
+      );
+      const label = `ms ${category.mode}/${category.id}`;
+      expect(inCategory.length, label).toBeGreaterThanOrEqual(3);
+      expect(
+        new Set(inCategory.map((p) => p.difficulty)).size,
+        label,
+      ).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("gives every vocab level at least ten words", () => {
+    for (const level of VOCAB_LEVELS) {
+      expect(
+        words.filter((w) => w.lang === "ms" && w.level === level).length,
+        level,
+      ).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it("fills every follow-up pool", () => {
+    const pools = [
+      "general",
+      "interview",
+      "research",
+      "hotseat",
+      "smalltalk",
+      ...AUDIENCES.map((a) => `audience:${a}`),
+    ];
+    for (const pool of pools) {
+      expect(
+        ALL_CURVEBALLS.filter((c) => c.lang === "ms" && c.pool === pool).length,
+        pool,
+      ).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("has a Bahasa Melayu version of every meeting move, under the same slug", () => {
+    for (const m of moves.filter((x) => x.lang === "en")) {
+      expect(
+        ALL_CARDS.some((c) => c.id === `ms.${m.id}`),
+        m.id,
+      ).toBe(true);
+    }
+  });
+
+  it("carries a real amount of content", () => {
+    expect(ms.length).toBeGreaterThan(150);
   });
 });

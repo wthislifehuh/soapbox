@@ -119,7 +119,7 @@ export const VOCAB_LEVEL_LABELS: Readonly<Record<VocabLevel, LocalText>> = {
   everyday: { en: "Everyday upgrade", ms: "Harian" },
   professional: { en: "Professional", ms: "Profesional" },
   advanced: { en: "Advanced", ms: "Lanjutan" },
-  idiom: { en: "Idioms", ms: "Simpulan bahasa" },
+  idiom: { en: "Idioms", ms: "Peribahasa" },
 };
 
 export interface DrillInfo {

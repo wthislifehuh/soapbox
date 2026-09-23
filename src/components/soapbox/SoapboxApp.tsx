@@ -23,6 +23,7 @@ import {
   cardText,
   deckKey,
   frameworkFor,
+  inLang,
   pickCurveballs,
   pickInterruptions,
   resolveDeck,
@@ -604,7 +605,7 @@ export function SoapboxApp() {
       deckFilterFor(st.mode, applyStepFilters(filters, st), lang),
     );
     pending.current = st.card
-      ? { key: target, card: st.card }
+      ? { key: target, card: inLang(st.card, lang) }
       : st.sameCard && previousCard
         ? { key: target, card: previousCard }
         : { key: target, spin: true };

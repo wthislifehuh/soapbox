@@ -22,7 +22,7 @@ const PREFIX: Readonly<Record<Scenario["drill"], string>> = {
   smalltalk: "corp.talk",
 };
 
-function scenarios(
+export function scenarios(
   lang: Lang,
   drill: Scenario["drill"],
   rows: Readonly<Record<number, Row>>,

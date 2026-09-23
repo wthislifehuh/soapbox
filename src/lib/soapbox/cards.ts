@@ -16,6 +16,14 @@ import { TERMS_EN } from "./corpora/corporate";
 import { CURVEBALLS_EN } from "./corpora/curveballs";
 import { INTERVIEW_EN } from "./corpora/interview";
 import { MOVES_EN } from "./corpora/moves";
+import { TERMS_MS } from "./corpora/ms/corporate";
+import { CURVEBALLS_MS } from "./corpora/ms/curveballs";
+import { INTERVIEW_MS } from "./corpora/ms/interview";
+import { MOVES_MS } from "./corpora/ms/moves";
+import { RESEARCH_MS } from "./corpora/ms/research";
+import { SCENARIOS_MS } from "./corpora/ms/scenarios";
+import { TOPICS_MS } from "./corpora/ms/topics";
+import { VOCAB_MS } from "./corpora/ms/vocab";
 import { RESEARCH_EN } from "./corpora/research";
 import { SCENARIOS_EN } from "./corpora/scenarios";
 import { TOPICS_EN } from "./corpora/topics";
@@ -43,9 +51,19 @@ export const ALL_CARDS: readonly Card[] = [
   ...TERMS_EN,
   ...MOVES_EN,
   ...SCENARIOS_EN,
+  ...TOPICS_MS,
+  ...INTERVIEW_MS,
+  ...RESEARCH_MS,
+  ...VOCAB_MS,
+  ...TERMS_MS,
+  ...MOVES_MS,
+  ...SCENARIOS_MS,
 ];
 
-export const ALL_CURVEBALLS: readonly Curveball[] = [...CURVEBALLS_EN];
+export const ALL_CURVEBALLS: readonly Curveball[] = [
+  ...CURVEBALLS_EN,
+  ...CURVEBALLS_MS,
+];
 
 const BY_ID: ReadonlyMap<string, Card> = new Map(
   ALL_CARDS.map((card) => [card.id, card]),
@@ -327,4 +345,15 @@ export function pickInterruptions(
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   return pool.slice(0, count);
+}
+
+/**
+ * A card id in another language, when that language has a matching card.
+ * Meeting moves share their slug across languages (`corp.move.x` and
+ * `ms.corp.move.x`), so a workout that pins a move finds it in either.
+ */
+export function inLang(id: string, lang: Card["lang"]): string {
+  const bare = id.startsWith("ms.") ? id.slice(3) : id;
+  const candidate = lang === "en" ? bare : `${lang}.${bare}`;
+  return BY_ID.has(candidate) ? candidate : id;
 }
