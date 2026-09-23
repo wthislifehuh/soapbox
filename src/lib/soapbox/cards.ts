@@ -1,0 +1,286 @@
+/**
+ * The card registry: every corpus in one place, and the decks the reel spins.
+ *
+ * Plan: §5, §6, §13
+ *
+ * A deck is the list of cards a filter selects, in a stable order, so that a
+ * shuffle bag built on it can be stored and restored. When a filter combination
+ * selects nothing ("hard" in a category with no hard prompts, a role with no
+ * tagged questions), the deck relaxes that filter and says so, rather than
+ * showing an empty reel. The UI turns `relaxed` into a one-line note.
+ */
+
+import { CORPORATE_DRILL_INFO, categoryFor } from "./categories";
+import { TERMS_EN } from "./corpora/corporate";
+import { CURVEBALLS_EN } from "./corpora/curveballs";
+import { INTERVIEW_EN } from "./corpora/interview";
+import { MOVES_EN } from "./corpora/moves";
+import { RESEARCH_EN } from "./corpora/research";
+import { SCENARIOS_EN } from "./corpora/scenarios";
+import { TOPICS_EN } from "./corpora/topics";
+import { VOCAB_EN } from "./corpora/vocab";
+import type {
+  Audience,
+  Card,
+  CorporateDrill,
+  Curveball,
+  CurveballPool,
+  Difficulty,
+  FrameworkId,
+  Lang,
+  PromptMode,
+  Register,
+  Role,
+  VocabLevel,
+} from "./types";
+
+export const ALL_CARDS: readonly Card[] = [
+  ...TOPICS_EN,
+  ...INTERVIEW_EN,
+  ...RESEARCH_EN,
+  ...VOCAB_EN,
+  ...TERMS_EN,
+  ...MOVES_EN,
+  ...SCENARIOS_EN,
+];
+
+export const ALL_CURVEBALLS: readonly Curveball[] = [...CURVEBALLS_EN];
+
+const BY_ID: ReadonlyMap<string, Card> = new Map(
+  ALL_CARDS.map((card) => [card.id, card]),
+);
+
+/** Look up a card from a share link. Unknown ids return undefined, never throw. */
+export function cardById(id: string): Card | undefined {
+  return BY_ID.get(id);
+}
+
+/** The line the reel shows for a card. */
+export function cardText(card: Card): string {
+  switch (card.kind) {
+    case "prompt":
+    case "scenario":
+      return card.text;
+    case "term":
+      return card.term;
+    case "word":
+      return card.headword;
+    case "move":
+      return card.name;
+  }
+}
+
+export type DeckFilter =
+  | {
+      mode: PromptMode;
+      lang: Lang;
+      category: string | "all";
+      difficulty: Difficulty | "all";
+      /** Interview only. `general` (or absent) means every question. */
+      role?: Role;
+    }
+  | { mode: "vocab"; lang: Lang; level: VocabLevel | "all" }
+  | {
+      mode: "corporate";
+      lang: Lang;
+      drill: CorporateDrill;
+      /** Jargon Drill only. */
+      register?: Register | "all";
+      /** Pitch, Hot Seat and Small Talk only. */
+      difficulty?: Difficulty | "all";
+    };
+
+export type Relaxed = "difficulty" | "role" | "register";
+
+export interface Deck {
+  cards: readonly Card[];
+  relaxed: readonly Relaxed[];
+}
+
+const CORPORATE_KIND: Readonly<Record<CorporateDrill, Card["kind"]>> = {
+  jargon: "term",
+  moves: "move",
+  pitch: "scenario",
+  hotseat: "scenario",
+  smalltalk: "scenario",
+};
+
+function select(filter: DeckFilter, skip: ReadonlySet<Relaxed>): Card[] {
+  return ALL_CARDS.filter((card) => {
+    if (card.lang !== filter.lang) return false;
+    switch (filter.mode) {
+      case "random":
+      case "interview":
+      case "research": {
+        if (card.kind !== "prompt" || card.mode !== filter.mode) return false;
+        if (filter.category !== "all" && card.category !== filter.category)
+          return false;
+        if (
+          !skip.has("difficulty") &&
+          filter.difficulty !== "all" &&
+          card.difficulty !== filter.difficulty
+        ) {
+          return false;
+        }
+        const role = filter.role ?? "general";
+        if (
+          !skip.has("role") &&
+          role !== "general" &&
+          card.roles &&
+          !card.roles.includes(role)
+        )
+          return false;
+        return true;
+      }
+      case "vocab":
+        return (
+          card.kind === "word" &&
+          (filter.level === "all" || card.level === filter.level)
+        );
+      case "corporate": {
+        if (card.kind !== CORPORATE_KIND[filter.drill]) return false;
+        if (card.kind === "scenario") {
+          if (card.drill !== filter.drill) return false;
+          const difficulty = filter.difficulty ?? "all";
+          if (
+            !skip.has("difficulty") &&
+            difficulty !== "all" &&
+            card.difficulty !== difficulty
+          )
+            return false;
+        }
+        if (card.kind === "term") {
+          const register = filter.register ?? "all";
+          if (
+            !skip.has("register") &&
+            register !== "all" &&
+            card.register !== register
+          )
+            return false;
+        }
+        return true;
+      }
+    }
+  });
+}
+
+/** The order filters give way when a combination is empty: the narrowest first. */
+const RELAX_ORDER: readonly Relaxed[] = ["difficulty", "role", "register"];
+
+/** The filters this deck actually narrows by, so only those can be relaxed. */
+function activeFilters(filter: DeckFilter): Relaxed[] {
+  const active: Relaxed[] = [];
+  if (filter.mode !== "vocab" && (filter.difficulty ?? "all") !== "all") {
+    active.push("difficulty");
+  }
+  if (filter.mode === "interview" && (filter.role ?? "general") !== "general")
+    active.push("role");
+  if (filter.mode === "corporate" && (filter.register ?? "all") !== "all")
+    active.push("register");
+  return RELAX_ORDER.filter((r) => active.includes(r));
+}
+
+export function resolveDeck(filter: DeckFilter): Deck {
+  const exact = select(filter, new Set());
+  if (exact.length > 0) return { cards: exact, relaxed: [] };
+
+  // Give way one filter at a time until something matches…
+  const active = activeFilters(filter);
+  const skip = new Set<Relaxed>();
+  let cards: Card[] = [];
+  for (const next of active) {
+    skip.add(next);
+    cards = select(filter, skip);
+    if (cards.length > 0) break;
+  }
+  if (cards.length === 0) return { cards: [], relaxed: [] };
+
+  // …then put back any filter that did not need to go. Asking for "hard" and
+  // "sales" in a category with no sales questions should keep "hard".
+  for (const r of [...skip]) {
+    skip.delete(r);
+    const narrower = select(filter, skip);
+    if (narrower.length > 0) cards = narrower;
+    else skip.add(r);
+  }
+  return { cards, relaxed: RELAX_ORDER.filter((r) => skip.has(r)) };
+}
+
+/** A stable key for a filter, so the UI keeps one shuffle bag per deck. */
+export function deckKey(filter: DeckFilter): string {
+  switch (filter.mode) {
+    case "random":
+    case "interview":
+    case "research":
+      return [
+        filter.lang,
+        filter.mode,
+        filter.category,
+        filter.difficulty,
+        filter.role ?? "general",
+      ].join("|");
+    case "vocab":
+      return [filter.lang, filter.mode, filter.level].join("|");
+    case "corporate":
+      return [
+        filter.lang,
+        filter.mode,
+        filter.drill,
+        filter.register ?? "all",
+        filter.difficulty ?? "all",
+      ].join("|");
+  }
+}
+
+/** The framework card to show beside a card, or null when the card is not a talk. */
+export function frameworkFor(card: Card): FrameworkId | null {
+  switch (card.kind) {
+    case "prompt":
+      return (
+        card.framework ??
+        categoryFor(card.mode, card.category)?.framework ??
+        null
+      );
+    case "scenario":
+      return card.framework ?? CORPORATE_DRILL_INFO[card.drill].framework;
+    default:
+      return null;
+  }
+}
+
+function poolFor(card: Card, audience: Audience): CurveballPool | null {
+  switch (card.kind) {
+    case "prompt":
+      return card.mode === "random" ? "general" : card.mode;
+    case "scenario":
+      if (card.drill === "pitch") return `audience:${audience}`;
+      return card.drill;
+    case "term":
+    case "move":
+      return "general";
+    case "word":
+      return null;
+  }
+}
+
+/**
+ * Follow-ups for a card: its own first, then its pool, in the card's language.
+ * A language with no curveballs yet returns only the card's own, never another
+ * language's; a Bahasa Melayu rep interrupted in English would be worse than none.
+ */
+export function curveballsFor(
+  card: Card,
+  audience: Audience = "manager",
+): readonly string[] {
+  const own =
+    card.kind === "prompt" || card.kind === "scenario"
+      ? (card.curveballs ?? [])
+      : [];
+  const pool = poolFor(card, audience);
+  const pooled = pool
+    ? ALL_CURVEBALLS.filter(
+        (cb) => cb.lang === card.lang && cb.pool === pool,
+      ).map((cb) => cb.text)
+    : [];
+  return [...own, ...pooled];
+}
