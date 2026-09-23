@@ -32,6 +32,17 @@ const general = prompts("en", "random", "general", {
     "Is it worth learning a skill you will probably never be paid for?",
   ],
   10: ["hard", "Does convenience make us happier, or just faster?"],
+  11: ["easy", "What is the best thing about the place you live?"],
+  12: [
+    "medium",
+    "Is it better to have a few close friends or many casual ones?",
+  ],
+  13: ["easy", "What is a chore you secretly enjoy?"],
+  14: ["hard", "Is it ever right to break a rule you think is unfair?"],
+  15: [
+    "medium",
+    "Should everyone spend a year in a job that serves customers face to face?",
+  ],
 });
 
 const hot = prompts("en", "random", "hot", {
@@ -51,6 +62,11 @@ const hot = prompts("en", "random", "hot", {
     "hard",
     "Being good at your job matters less than being good at explaining your job.",
   ],
+  11: ["easy", "The office printer is the least reliable machine ever built."],
+  12: ["medium", "Most work emails could be a single sentence."],
+  13: ["medium", "Open-book exams are a fairer test than closed-book ones."],
+  14: ["hard", "Having more choice makes people less happy, not more."],
+  15: ["easy", "Terms and conditions should fit on a single page."],
 });
 
 const worst = prompts("en", "random", "worst", {
@@ -85,6 +101,23 @@ const worst = prompts("en", "random", "worst", {
     "medium",
     "Defend this: presentations work better with more text on every slide.",
   ],
+  11: [
+    "easy",
+    "Defend this: the snooze button is the greatest invention of the century.",
+  ],
+  12: [
+    "medium",
+    "Defend this: every work email should end with at least three emojis.",
+  ],
+  13: [
+    "medium",
+    "Defend this: the last person to join a queue should be served first.",
+  ],
+  14: [
+    "hard",
+    "Defend this: the loudest person in the meeting should make every decision.",
+  ],
+  15: ["hard", "Defend this: every team should get a new manager every month."],
 });
 
 const eli5 = prompts("en", "random", "eli5", {
@@ -116,6 +149,14 @@ const eli5 = prompts("en", "random", "eli5", {
     "medium",
     "Explain to a five-year-old how a parcel gets from a shop to your door.",
   ],
+  11: ["easy", "Explain to a five-year-old why we need to sleep."],
+  12: ["medium", "Explain to a five-year-old how a plane stays in the air."],
+  13: ["medium", "Explain to a five-year-old what insurance is for."],
+  14: [
+    "hard",
+    "Explain to a five-year-old what “the cloud” is, and where your photos really live.",
+  ],
+  15: ["easy", "Explain to a five-year-old why we sort rubbish for recycling."],
 });
 
 const roast = prompts("en", "random", "roast", {
@@ -129,6 +170,14 @@ const roast = prompts("en", "random", "roast", {
   8: ["hard", "Roast the idea of “hustle culture”."],
   9: ["medium", "Roast airport food prices."],
   10: ["hard", "Roast the annual performance review."],
+  11: ["easy", "Roast the out-of-office auto-reply."],
+  12: ["medium", "Roast the humblebrag post."],
+  13: [
+    "medium",
+    "Roast the “unlimited” data plan that slows down after a week.",
+  ],
+  14: ["easy", "Roast the printer that only jams when you are running late."],
+  15: ["hard", "Roast the idea that everyone needs a side hustle."],
 });
 
 const pitch = prompts("en", "random", "pitch", {
@@ -157,6 +206,20 @@ const pitch = prompts("en", "random", "pitch", {
     "medium",
     "Pitch a tool that helps friends split bills without awkwardness.",
   ],
+  11: [
+    "easy",
+    "Pitch a board game for a family that never agrees on anything.",
+  ],
+  12: ["medium", "Pitch a way to keep the office pantry clean for good."],
+  13: [
+    "medium",
+    "Pitch an app that tells you which mamak nearby still has roti canai at 3 a.m.",
+  ],
+  14: [
+    "hard",
+    "Pitch a business that turns unsold hawker food into cheap meals, and say how it makes money.",
+  ],
+  15: ["easy", "Pitch a better name for Monday."],
 });
 
 const money = prompts("en", "random", "money", {
@@ -176,6 +239,17 @@ const money = prompts("en", "random", "money", {
     "medium",
     "Is it smarter to rent your whole life and invest the difference?",
   ],
+  11: ["easy", "Is it worth paying extra for faster delivery?"],
+  12: ["medium", "Should you tell your friends how much you earn?"],
+  13: [
+    "medium",
+    "Is a cheap phone that lasts two years better value than a pricey one that lasts five?",
+  ],
+  14: [
+    "hard",
+    "Does more money stop making people happier after a certain point?",
+  ],
+  15: ["easy", "What is the most overpriced thing people keep buying anyway?"],
 });
 
 const tech = prompts("en", "random", "tech", {
@@ -201,6 +275,14 @@ const tech = prompts("en", "random", "tech", {
     "medium",
     "Do we still need to learn things we can look up in five seconds?",
   ],
+  11: ["easy", "Paper books or e-readers: which one wins?"],
+  12: ["medium", "Should schools teach children how to spot fake news online?"],
+  13: ["medium", "Is it rude to check your phone during a meal with friends?"],
+  14: [
+    "hard",
+    "Should people have the right to be forgotten by search engines?",
+  ],
+  15: ["easy", "Which app got worse after an update, and what went wrong?"],
 });
 
 const wyr = prompts("en", "random", "wyr", {
@@ -235,6 +317,23 @@ const wyr = prompts("en", "random", "wyr", {
     "hard",
     "Would you rather relive your best year or skip your worst one?",
   ],
+  11: ["easy", "Would you rather live by the beach or in the hills?"],
+  12: [
+    "easy",
+    "Would you rather have free flights for life or free food for life?",
+  ],
+  13: [
+    "medium",
+    "Would you rather always be ten minutes early or always ten minutes late?",
+  ],
+  14: [
+    "medium",
+    "Would you rather build your own idea alone or someone else's idea in a great team?",
+  ],
+  15: [
+    "hard",
+    "Would you rather be remembered for being kind or for being brilliant?",
+  ],
 });
 
 const hypo = prompts("en", "random", "hypo", {
@@ -266,6 +365,23 @@ const hypo = prompts("en", "random", "hypo", {
     "medium",
     "If you woke up as your manager tomorrow, what would you do first?",
   ],
+  11: ["easy", "If you could keep any animal as a pet, what would you pick?"],
+  12: [
+    "medium",
+    "If your phone could only run three apps, which would you keep?",
+  ],
+  13: [
+    "medium",
+    "If you could send one message to yourself ten years ago, what would it say?",
+  ],
+  14: [
+    "hard",
+    "If everyone retired at forty, how would the way we live need to change?",
+  ],
+  15: [
+    "hard",
+    "If a machine could do your job perfectly, what would you want to do instead?",
+  ],
 });
 
 const makan = prompts("en", "random", "makan", {
@@ -288,6 +404,26 @@ const makan = prompts("en", "random", "makan", {
     "Breakfast, lunch or supper: which is the most important Malaysian meal?",
   ],
   10: ["hard", "Should a dish's recipe change to keep up with modern tastes?"],
+  11: [
+    "easy",
+    "Nasi goreng kampung or nasi goreng pattaya: which one gets your order?",
+  ],
+  12: [
+    "medium",
+    "Is it fair for a stall to charge extra for ice in your drink?",
+  ],
+  13: [
+    "easy",
+    "Which dish would you order for a friend on their first day in Malaysia?",
+  ],
+  14: [
+    "hard",
+    "Should food courts ban single-use plastic, even if prices go up?",
+  ],
+  15: [
+    "medium",
+    "Hotel buffet or hawker centre: which is the better place for a celebration?",
+  ],
 });
 
 const story = prompts("en", "random", "story", {
@@ -306,6 +442,17 @@ const story = prompts("en", "random", "story", {
   10: [
     "hard",
     "Tell us about a time you had to deliver news nobody wanted to hear.",
+  ],
+  11: ["easy", "Tell us about the best meal you have ever had."],
+  12: ["medium", "Tell us about something you learned the hard way."],
+  13: ["easy", "Tell us about a time you got completely lost."],
+  14: [
+    "hard",
+    "Tell us about a time you disagreed with someone you respected, and what happened.",
+  ],
+  15: [
+    "medium",
+    "Tell us about a teacher or mentor who changed how you think.",
   ],
 });
 

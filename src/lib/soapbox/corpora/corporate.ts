@@ -355,6 +355,218 @@ const workhorse: Term[] = [
     forms: ["roadmaps"],
     scenarios: ["A customer asks when a feature they want will arrive."],
   }),
+  term("hard stop", {
+    register: "workhorse",
+    meaning: "A fixed time you must leave, whatever happens.",
+    plain: "I have to leave at",
+    use: "At the start of a meeting, so people know how long they have you.",
+    avoid: "You say it at the end, already halfway out of the door.",
+    example: "I have a hard stop at three, so let's take the decision first.",
+    forms: ["hard stops"],
+    scenarios: [
+      "A client call looks likely to overrun and you must leave at five.",
+    ],
+    pairs: ["next steps"],
+  }),
+  term("out of scope", {
+    register: "workhorse",
+    meaning: "Not part of what was agreed for this piece of work.",
+    plain: "not part of this job",
+    use: "Declining a request that wasn't in the plan, and saying where it could go instead.",
+    avoid: "It's used to refuse something small that would clearly help.",
+    example:
+      "Mobile support is out of scope for this phase, but we can quote for it.",
+    forms: ["out-of-scope"],
+    scenarios: [
+      "A client asks for an extra monthly report that isn't in the contract.",
+    ],
+    pairs: ["scope creep", "trade-off"],
+  }),
+  term("escalate", {
+    register: "workhorse",
+    meaning: "To pass a problem to someone with the authority to solve it.",
+    plain: "take it higher",
+    use: "You've tried to fix it at your level and need a decision from above.",
+    avoid:
+      "It's your first move. Talk to the person before going over their head.",
+    example:
+      "If the vendor hasn't replied by noon, I'll escalate it to their account manager.",
+    forms: ["escalates", "escalated", "escalating", "escalation"],
+    scenarios: [
+      "A supplier has ignored three emails and your launch depends on them.",
+    ],
+    pairs: ["blocker"],
+  }),
+  term("retro", {
+    register: "workhorse",
+    meaning:
+      "A meeting after a project or sprint about what went well and what to change.",
+    plain: "a look back",
+    use: "Proposing an honest review once a piece of work is finished.",
+    avoid: "Nothing changes afterwards. Then it's only a complaints session.",
+    example: "Let's hold a retro on Friday while the launch is still fresh.",
+    forms: ["retros", "retrospective", "retrospectives"],
+    scenarios: [
+      "A project has just finished late and the team wants to avoid the same mistakes.",
+    ],
+    pairs: ["action item"],
+  }),
+  term("stand-up", {
+    register: "workhorse",
+    meaning:
+      "A short daily meeting where each person shares progress and problems.",
+    plain: "the daily check-in",
+    use: "Keeping daily updates short: done, doing, stuck.",
+    avoid: "It turns into a thirty-minute problem-solving session.",
+    example: "I'll raise the login issue at stand-up tomorrow.",
+    forms: ["standup", "stand-ups", "standups"],
+    scenarios: [
+      "You have under a minute to give your update in the daily team meeting.",
+    ],
+    pairs: ["blocker", "sync"],
+  }),
+  term("ETA", {
+    register: "workhorse",
+    meaning:
+      "Estimated time of arrival: when something is expected to be ready.",
+    plain: "when it'll be ready",
+    use: "Asking for, or giving, a realistic delivery time.",
+    avoid: "You don't know yet. Say when you'll know instead.",
+    example: "What's the ETA on the revised design?",
+    forms: ["ETAs"],
+    scenarios: ["A customer asks when their replacement part will arrive."],
+    pairs: ["EOD"],
+  }),
+  term("sanity check", {
+    register: "workhorse",
+    meaning:
+      "A quick look to confirm something makes sense before it goes further.",
+    plain: "a quick check",
+    use: "Asking a colleague to glance at your work for obvious errors.",
+    avoid:
+      "You really need a full review. Don't dress a big ask up as a small one.",
+    example: "Could you give these numbers a sanity check before I send them?",
+    forms: [
+      "sanity-check",
+      "sanity checks",
+      "sanity checked",
+      "sanity checking",
+    ],
+    scenarios: [
+      "You're about to send a price list to a client and want a second pair of eyes.",
+    ],
+  }),
+  term("bottleneck", {
+    register: "workhorse",
+    meaning: "The one step that slows down everything after it.",
+    plain: "the slowest step",
+    use: "Pointing to where a process gets stuck, with evidence.",
+    avoid: "You're using it to blame a person. Talk about the step.",
+    example:
+      "Approval is the bottleneck: orders wait two days for one signature.",
+    forms: ["bottlenecks"],
+    scenarios: [
+      "Orders pile up every Monday and you think you know which step causes it.",
+    ],
+    pairs: ["blocker", "workaround"],
+  }),
+  term("headcount", {
+    register: "workhorse",
+    meaning: "The number of people in a team, or the budget to hire one more.",
+    plain: "people",
+    use: "Talking plainly about how many people the work needs.",
+    avoid: "You're talking about real colleagues. People aren't a number.",
+    example:
+      "We can hit the target, but only with one more headcount in support.",
+    scenarios: [
+      "Your director asks why the team can't take on a new client without hiring.",
+    ],
+    pairs: ["bandwidth"],
+  }),
+  term("on track", {
+    register: "workhorse",
+    meaning: "Progressing as planned.",
+    plain: "going to plan",
+    use: "Status updates, ideally with the date you're on track for.",
+    avoid: "You're hoping it's on track. Say what you've checked.",
+    example: "We're on track for the 15th, with one small risk.",
+    forms: ["on-track"],
+    scenarios: [
+      "Your director stops you in the corridor and asks how the project is going.",
+    ],
+    pairs: ["at risk"],
+  }),
+  term("at risk", {
+    register: "workhorse",
+    meaning: "Likely to miss a date or a goal unless something changes.",
+    plain: "might slip",
+    use: "Flagging early that a date is in danger, and what would save it.",
+    avoid: "It's already late. Then say so.",
+    example: "The launch date is at risk unless we get the designs by Monday.",
+    forms: ["at-risk"],
+    scenarios: [
+      "A key supplier is behind and your delivery date now looks shaky.",
+    ],
+    pairs: ["on track", "heads-up"],
+  }),
+  term("workaround", {
+    register: "workhorse",
+    meaning: "A temporary way around a problem until it's properly fixed.",
+    plain: "a temporary fix",
+    use: "Keeping work moving while the real fix is on its way.",
+    avoid: "It quietly becomes permanent. Say when the real fix arrives.",
+    example:
+      "The workaround is to export the file by hand until the bug is fixed.",
+    forms: ["workarounds", "work-around"],
+    scenarios: [
+      "The billing system is down and customers still need their invoices today.",
+    ],
+    pairs: ["blocker"],
+  }),
+  term("caveat", {
+    register: "workhorse",
+    meaning: "A warning or condition attached to what you've just said.",
+    plain: "one condition",
+    use: "Being honest about the limits of a number or a promise.",
+    avoid: "Your caveats outnumber your points. Lead with the answer.",
+    example:
+      "It should save money, with one caveat: the first month costs more.",
+    forms: ["caveats"],
+    scenarios: [
+      "You're sharing a promising result from a test with only twenty customers.",
+    ],
+  }),
+  term("handover", {
+    register: "workhorse",
+    meaning: "Passing your work, and what you know about it, to someone else.",
+    plain: "passing it on",
+    use: "Before leave or a move, with notes on what's still open.",
+    avoid: "It's a single email sent on your last afternoon.",
+    example: "I'll write a handover note before my leave starts on Friday.",
+    forms: [
+      "handovers",
+      "hand-over",
+      "hand over",
+      "handed over",
+      "handing over",
+    ],
+    scenarios: [
+      "You're going on two weeks' leave in the middle of a client project.",
+    ],
+    pairs: ["in the loop"],
+  }),
+  term("FYI", {
+    register: "workhorse",
+    meaning: "For your information: no action needed.",
+    plain: "just so you know",
+    use: "Sharing something useful that needs no reply.",
+    avoid: "You actually need them to act. Then ask them directly.",
+    example: "FYI, the client moved Thursday's call to 10 a.m.",
+    scenarios: [
+      "You've heard news that changes a colleague's week, but they don't need to do anything.",
+    ],
+    pairs: ["heads-up"],
+  }),
 ];
 
 const handy: Term[] = [
@@ -561,6 +773,107 @@ const handy: Term[] = [
       "A client asks what a project might cost before you've scoped it.",
     ],
   }),
+  term("pain point", {
+    register: "handy",
+    meaning: "A specific problem that frustrates a customer or user.",
+    plain: "what annoys them",
+    use: "Describing a real customer problem, with an example.",
+    avoid: "You can't name a single customer who has it.",
+    example:
+      "The biggest pain point is having to call us to change a delivery date.",
+    forms: ["pain points"],
+    scenarios: [
+      "You're explaining to your team why customers are leaving for a competitor.",
+    ],
+    pairs: ["value-add"],
+  }),
+  term("key takeaway", {
+    register: "handy",
+    meaning: "The main thing to remember from a talk, meeting or report.",
+    plain: "the main point",
+    use: "Ending a presentation on the one thing that matters.",
+    avoid: "You have seven of them.",
+    example:
+      "The key takeaway is that repeat customers bring in most of our profit.",
+    forms: ["key takeaways"],
+    scenarios: [
+      "You've just shown ten slides of survey results and have one minute left.",
+    ],
+    pairs: ["bottom line", "TL;DR"],
+  }),
+  term("punt", {
+    register: "handy",
+    meaning: "To put off a decision, or pass it to someone else.",
+    plain: "put off",
+    use: "Openly agreeing to decide later, with a date.",
+    avoid: "The room may not know the slang. Say “postpone”.",
+    example: "Let's punt the pricing question to next week's meeting.",
+    forms: ["punted", "punting", "punts"],
+    scenarios: [
+      "A tricky decision is eating a meeting that has other urgent items.",
+    ],
+    pairs: ["parking lot"],
+  }),
+  term("table it", {
+    register: "handy",
+    meaning:
+      "To set a topic aside for later, or, in older British use, to raise it for discussion.",
+    plain: "set it aside",
+    use: "Only when everyone in the room reads it the same way.",
+    avoid:
+      "The room mixes British and American English. It can mean opposite things, so say “postpone” or “raise”.",
+    example: "We're out of time, so let's table it until Monday.",
+    forms: ["table this", "tabled it", "tabling it"],
+    scenarios: [
+      "A heated debate needs to stop so the meeting can finish on time.",
+    ],
+    pairs: ["parking lot", "punt"],
+  }),
+  term("loop in", {
+    register: "handy",
+    meaning: "To add someone to a conversation so they're informed.",
+    plain: "include",
+    use: "Bringing in the person who needs to know or to decide.",
+    avoid: "You're copying them in only to cover yourself.",
+    example: "Let me loop in Farah from finance, since it affects the budget.",
+    forms: [
+      "looped in",
+      "looping in",
+      "loops in",
+      "loop you in",
+      "loop them in",
+    ],
+    scenarios: [
+      "An email thread about a refund needs someone from finance to approve it.",
+    ],
+    pairs: ["in the loop", "stakeholder"],
+  }),
+  term("ramp up", {
+    register: "handy",
+    meaning: "To increase step by step, or to get a new person up to speed.",
+    plain: "build up",
+    use: "Describing a planned, gradual increase.",
+    avoid: "It hides that you have no numbers. Say how much, by when.",
+    example: "We'll ramp up production in March, ahead of Raya orders.",
+    forms: ["ramps up", "ramped up", "ramping up", "ramp-up"],
+    scenarios: [
+      "A new hire starts on Monday and your manager asks how soon they'll be productive.",
+    ],
+    pairs: ["runway"],
+  }),
+  term("moving target", {
+    register: "handy",
+    meaning: "A goal or requirement that keeps changing.",
+    plain: "it keeps changing",
+    use: "Explaining why a plan slipped when the brief kept changing.",
+    avoid: "You're using it to avoid owning a delay.",
+    example: "The requirements have been a moving target since the kick-off.",
+    forms: ["moving targets"],
+    scenarios: [
+      "A client has changed the brief three times and asks why the design is late.",
+    ],
+    pairs: ["scope creep"],
+  }),
 ];
 
 const buzzword: Term[] = [
@@ -650,6 +963,19 @@ const buzzword: Term[] = [
     forms: ["value add", "value-adds"],
     scenarios: ["A client asks what they get from the premium plan."],
   }),
+  term("disrupt", {
+    register: "buzzword",
+    meaning: "To change an industry by doing something in a radically new way.",
+    plain: "shake up",
+    use: "Rarely. Describe what actually changes for customers.",
+    avoid: "Almost always. Most products improve things; few disrupt anything.",
+    example: "We won't disrupt logistics; we'll just make returns much easier.",
+    forms: ["disrupts", "disrupted", "disrupting", "disruption", "disruptive"],
+    scenarios: [
+      "You're describing a new product to investors and are tempted to oversell it.",
+    ],
+    pairs: ["game changer"],
+  }),
 ];
 
 const cringe: Term[] = [
@@ -712,6 +1038,19 @@ const cringe: Term[] = [
     example: "She's our spreadsheet ninja.",
     forms: ["ninjas"],
     scenarios: ["You're introducing a colleague who is excellent with data."],
+  }),
+  term("thought shower", {
+    register: "cringe",
+    meaning: "A brainstorm, renamed by someone who found the old word awkward.",
+    plain: "brainstorm",
+    use: "Never. It confuses more people than it helps.",
+    avoid: "Always. “Brainstorm” or “let's throw out some ideas” is fine.",
+    example: "Grab a coffee and join the thought shower at two.",
+    forms: ["thought showers"],
+    scenarios: [
+      "You're inviting the team to a session to come up with campaign ideas.",
+    ],
+    pairs: ["ideate", "blue-sky thinking"],
   }),
 ];
 

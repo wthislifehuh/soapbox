@@ -93,6 +93,32 @@ const pitch = scenarios("en", "pitch", {
     "hard",
     "You want to run a three-month trial of a four-day week in your team. Pitch it.",
   ],
+  13: [
+    "easy",
+    "You think the team should keep one shared list of common customer questions. Pitch it.",
+  ],
+  14: [
+    "easy",
+    "You've found a coffee supplier for the office that is cheaper and tastes better. Pitch it.",
+  ],
+  15: [
+    "medium",
+    "Drivers lose twenty minutes finding parking at your biggest customer's site. Propose a fix.",
+    { framework: "por" },
+  ],
+  16: [
+    "medium",
+    "You think short training videos would work better than long manuals. Pitch it.",
+  ],
+  17: [
+    "hard",
+    "You want to raise prices by 8% for the first time in three years. Make the case.",
+    { framework: "scqa" },
+  ],
+  18: [
+    "hard",
+    "You believe the company should stop offering cash on delivery. Pitch it.",
+  ],
 });
 
 const hotseat = scenarios("en", "hotseat", {
@@ -123,6 +149,27 @@ const hotseat = scenarios("en", "hotseat", {
   10: [
     "hard",
     "Argue that the company should drop its least profitable customer.",
+  ],
+  11: ["easy", "Argue that every meeting invite should include an agenda."],
+  12: [
+    "easy",
+    "Argue that the team should keep one shared calendar for annual leave.",
+  ],
+  13: [
+    "medium",
+    "Argue that staff should be free to choose their own working hours.",
+  ],
+  14: [
+    "medium",
+    "Argue that internal emails should be limited to five sentences.",
+  ],
+  15: [
+    "hard",
+    "Argue that the company should pay for staff to learn skills unrelated to their jobs.",
+  ],
+  16: [
+    "hard",
+    "Argue that your team should stop taking urgent requests that skip the queue.",
   ],
 });
 
@@ -158,6 +205,16 @@ const smalltalk = scenarios("en", "smalltalk", {
     "Did you catch the match last night?",
     { curveballs: ["Who do you support?", "Do you play as well?"] },
   ],
+  13: [
+    "easy",
+    "Have you had lunch yet?",
+    { curveballs: ["Where did you go?", "Is it any good?"] },
+  ],
+  14: ["easy", "Is this your first time at one of these events?"],
+  15: ["medium", "Are you going anywhere for the school holidays?"],
+  16: ["medium", "How did you get into this line of work?"],
+  17: ["hard", "What's something you learned recently that surprised you?"],
+  18: ["hard", "What would you be doing if you weren't in this job?"],
 });
 
 export const SCENARIOS_EN: readonly Scenario[] = [

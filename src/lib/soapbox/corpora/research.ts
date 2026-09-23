@@ -17,6 +17,8 @@ const society = prompts("en", "research", "society", {
   2: ["medium", "Has remote work made cities less important?"],
   3: ["hard", "Should social media platforms verify the age of every user?"],
   4: ["hard", "Is loneliness a bigger public health problem than smoking?"],
+  5: ["medium", "Should city centres be closed to private cars?"],
+  6: ["hard", "Should public transport be free to use?"],
 });
 
 const tech = prompts("en", "research", "tech", {
@@ -33,6 +35,14 @@ const tech = prompts("en", "research", "tech", {
     "hard",
     "Is open-source software a security risk or a security strength?",
   ],
+  5: [
+    "medium",
+    "Will self-driving vehicles make roads safer within the next ten years?",
+  ],
+  6: [
+    "hard",
+    "Should people own, and be paid for, the data they create online?",
+  ],
 });
 
 const economy = prompts("en", "research", "economy", {
@@ -46,6 +56,11 @@ const economy = prompts("en", "research", "economy", {
     "easy",
     "Why do some cafés survive for decades while most close within five years?",
   ],
+  5: ["medium", "Is buy now, pay later good or bad for young shoppers?"],
+  6: [
+    "hard",
+    "Should governments cap the price of basics like rice and cooking oil?",
+  ],
 });
 
 const environment = prompts("en", "research", "environment", {
@@ -56,6 +71,8 @@ const environment = prompts("en", "research", "environment", {
     "Should rich countries pay poorer countries to protect their forests?",
   ],
   4: ["medium", "Is carbon offsetting a real solution or a distraction?"],
+  5: ["easy", "Is sorting your recycling at home worth the effort?"],
+  6: ["hard", "Should flying be taxed more heavily to cut carbon emissions?"],
 });
 
 const health = prompts("en", "research", "health", {
@@ -63,6 +80,8 @@ const health = prompts("en", "research", "health", {
   2: ["medium", "Do fitness trackers actually make people healthier?"],
   3: ["hard", "Should mental health days be separate from sick leave?"],
   4: ["medium", "Is intermittent fasting better than simply eating less?"],
+  5: ["medium", "Is working from home better or worse for people's health?"],
+  6: ["hard", "Should junk food adverts aimed at children be banned?"],
 });
 
 const education = prompts("en", "research", "education", {
@@ -72,6 +91,11 @@ const education = prompts("en", "research", "education", {
   4: [
     "medium",
     "Are coding bootcamps a real alternative to a computer science degree?",
+  ],
+  5: ["medium", "Should secondary schools start later in the morning?"],
+  6: [
+    "hard",
+    "Should big school exams be replaced by assessment throughout the year?",
   ],
 });
 
