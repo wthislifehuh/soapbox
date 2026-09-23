@@ -1,0 +1,1753 @@
+/* ════════════════════════════════════════════════════════════════════════
+ *  /soapbox — an impromptu-speaking gym. One machine, three sheets.
+ *
+ *  Scoped under .sb-root. The palette is the site's warm-paper light theme
+ *  pushed one step further: a lifted sheet on the paper, near-black ink for
+ *  words, and a warm brown ink for everything drawn by hand (strokes, rules,
+ *  the lever). Burnt amber marks the single primary action and nothing else.
+ *  Dark mode swaps paper for the site's warm dark base and the brown ink for
+ *  a warm tan, so the drawn layer survives.
+ *
+ *  Contrast is measured, not guessed. On the light sheet: ink 17:1, ink-2
+ *  9.5:1, faded 5.4:1, brown 7.9:1; amber buttons carry dark ink (5.0:1),
+ *  never white. The lights bands carry their own ink per colour (all over
+ *  4.5:1) and always a word, never colour alone.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+@property --sb-pull {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+}
+
+.sb-root {
+    --sb-hand: var(--font-sb-hand), "Mansalva", cursive;
+    --sb-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+    --sb-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+    --sb-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+    --sb-display: var(--font-bebas-neue), "Bebas Neue", var(--sb-sans);
+
+    --sb-paper: #efe3cf;
+    --sb-sheet: #f5ecdc;
+    --sb-sheet-2: #ebdfca;
+    --sb-ink: #17110b;
+    --sb-ink-2: #3f3326;
+    --sb-faded: #6f5a47;
+    --sb-brown: #5b3a24;
+    --sb-brown-2: #8a5a3b;
+    --sb-rule: rgba(91, 58, 36, 0.18);
+    --sb-rule-strong: rgba(91, 58, 36, 0.42);
+    --sb-amber: #c96b1d;
+    --sb-amber-hi: #d98032;
+    --sb-amber-ink: #1a120b;
+    --sb-hl: rgba(201, 107, 29, 0.16);
+
+    --sb-go: #2f7d46;
+    --sb-go-ink: #ffffff;
+    --sb-warn: #d98032;
+    --sb-warn-ink: #1a120b;
+    --sb-stop: #a8321a;
+    --sb-stop-ink: #ffffff;
+
+    --sb-shadow: 0 1px 1px rgba(60, 38, 20, 0.08), 0 14px 32px -18px rgba(60, 38, 20, 0.45);
+    --sb-lift: 0 2px 4px rgba(60, 38, 20, 0.1), 0 20px 40px -24px rgba(60, 38, 20, 0.55);
+    --sb-grain: url("/card/grain.webp");
+    --sb-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --sb-gutter: clamp(1rem, 3vw, 2.5rem);
+    --sb-row: 7rem;
+
+    position: relative;
+    isolation: isolate;
+    overflow-x: clip;
+    min-height: 100dvh;
+    background-color: var(--sb-paper);
+    color: var(--sb-ink);
+    font-family: var(--sb-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    color-scheme: light;
+    caret-color: var(--sb-amber);
+    scrollbar-color: var(--sb-brown-2) transparent;
+    -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="dark"] .sb-root {
+    --sb-paper: #13100c;
+    --sb-sheet: #1c1712;
+    --sb-sheet-2: #251e17;
+    --sb-ink: #f4ecdd;
+    --sb-ink-2: #cdbfa8;
+    --sb-faded: #a8977f;
+    --sb-brown: #d6ad84;
+    --sb-brown-2: #a98262;
+    --sb-rule: rgba(214, 173, 132, 0.14);
+    --sb-rule-strong: rgba(214, 173, 132, 0.34);
+    --sb-amber: #e8852a;
+    --sb-amber-hi: #f0a24e;
+    --sb-amber-ink: #140e08;
+    --sb-hl: rgba(232, 133, 42, 0.16);
+
+    --sb-go: #5fa76b;
+    --sb-go-ink: #0e0a06;
+    --sb-warn: #e8852a;
+    --sb-warn-ink: #140e08;
+    --sb-stop: #d9603f;
+    --sb-stop-ink: #140e08;
+
+    --sb-shadow: 0 1px 0 rgba(255, 240, 220, 0.03) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.85);
+    --sb-lift: 0 1px 0 rgba(255, 240, 220, 0.04) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.9);
+    --sb-grain: none;
+    color-scheme: dark;
+}
+
+/* The site grain, laid under the content at a strength that keeps the paper
+   warm rather than turning it into cardboard. */
+.sb-root::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--sb-grain);
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+.sb-root *,
+.sb-root *::before,
+.sb-root *::after {
+    box-sizing: border-box;
+}
+
+.sb-root ::selection {
+    background: var(--sb-hl);
+    color: var(--sb-ink);
+}
+
+.sb-root :focus-visible {
+    outline: 2px solid var(--sb-brown);
+    outline-offset: 3px;
+}
+
+:where(.sb-root) button {
+    font: inherit;
+}
+
+.sb-root kbd {
+    font-family: var(--sb-mono);
+    font-size: 0.75rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--sb-sheet);
+}
+
+.sb-hand {
+    font-family: var(--sb-hand);
+    font-weight: 400;
+    color: var(--sb-brown);
+}
+
+/* ── header: the part that never moves ─────────────────────────────────── */
+
+.sb-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-areas: "mark tabs home theme";
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 1rem var(--sb-gutter) 0.5rem;
+}
+
+.sb-home {
+    grid-area: home;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.5rem;
+    padding: 0 0.6rem 0 0.35rem;
+    border-radius: 999px;
+    font-family: var(--sb-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--sb-ink-2);
+    text-decoration: none;
+}
+
+.sb-home:hover {
+    color: var(--sb-ink);
+    background: var(--sb-sheet);
+}
+
+.sb-mark {
+    grid-area: mark;
+    margin: 0;
+    font-family: var(--sb-hand);
+    font-weight: 400;
+    font-size: clamp(2.1rem, 3.6vw, 2.9rem);
+    line-height: 1;
+    color: var(--sb-brown);
+    transform: rotate(-3deg) translateY(-2px);
+    letter-spacing: 0.01em;
+}
+
+.sb-tabs {
+    grid-area: tabs;
+    justify-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.3rem;
+    background: var(--sb-sheet);
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 999px;
+    box-shadow: var(--sb-shadow);
+}
+
+.sb-tab {
+    position: relative;
+    min-height: 2.5rem;
+    padding: 0.45rem 1.05rem 0.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-weight: 500;
+    font-size: 0.95rem;
+    line-height: 1;
+    color: var(--sb-ink-2);
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.sb-tab:hover {
+    color: var(--sb-ink);
+    background: var(--sb-sheet-2);
+}
+
+.sb-tab[aria-pressed="true"] {
+    color: var(--sb-ink);
+    background: var(--sb-paper);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--sb-rule);
+}
+
+.sb-tab-ink {
+    position: absolute;
+    left: 16%;
+    bottom: 0.18rem;
+    width: 68%;
+    height: 0.45rem;
+    color: var(--sb-brown);
+    pointer-events: none;
+}
+
+.sb-tab-ink path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sb-draw 520ms var(--sb-ease) forwards;
+}
+
+.sb-theme {
+    grid-area: theme;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 999px;
+    background: var(--sb-sheet);
+    color: var(--sb-ink-2);
+    cursor: pointer;
+}
+
+.sb-theme:hover {
+    color: var(--sb-ink);
+    border-color: var(--sb-brown);
+}
+
+/* ── the sheet area, and how it turns ──────────────────────────────────── */
+
+.sb-main {
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 0.75rem var(--sb-gutter) 1.5rem;
+    view-transition-name: sb-sheet;
+}
+
+::view-transition-old(sb-sheet) {
+    animation: 220ms cubic-bezier(0.4, 0, 1, 1) both sb-sheet-out;
+}
+
+::view-transition-new(sb-sheet) {
+    animation: 460ms cubic-bezier(0.16, 1, 0.3, 1) both sb-sheet-in;
+}
+
+@keyframes sb-sheet-out {
+    to {
+        opacity: 0;
+        transform: translateY(-12px) rotate(-0.4deg);
+        filter: blur(3px);
+    }
+}
+
+@keyframes sb-sheet-in {
+    from {
+        opacity: 0;
+        transform: translateY(22px) rotate(0.6deg);
+    }
+}
+
+@keyframes sb-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes sb-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sb-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* ── shared parts ──────────────────────────────────────────────────────── */
+
+.sb-filterbar {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.sb-filters,
+.sb-timing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.sb-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.sb-note {
+    margin: 0;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--sb-ink-2);
+}
+
+.sb-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-left: 0.9rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 999px;
+    background: var(--sb-sheet);
+    transition: border-color 160ms ease;
+}
+
+.sb-pill:hover {
+    border-color: var(--sb-brown);
+}
+
+.sb-pill:focus-within {
+    outline: 2px solid var(--sb-brown);
+    outline-offset: 2px;
+}
+
+.sb-pill-label {
+    margin-right: 0.4rem;
+    font-family: var(--sb-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+}
+
+.sb-pill select {
+    appearance: none;
+    min-height: 2.4rem;
+    padding: 0 2.1rem 0 0;
+    border: 0;
+    background: transparent;
+    font: 500 0.93rem/1 var(--sb-sans);
+    color: var(--sb-ink);
+    cursor: pointer;
+}
+
+.sb-pill select:focus-visible {
+    outline: none;
+}
+
+.sb-pill select:disabled {
+    cursor: not-allowed;
+    color: var(--sb-faded);
+}
+
+.sb-pill-caret {
+    position: absolute;
+    right: 0.8rem;
+    pointer-events: none;
+    color: var(--sb-brown);
+}
+
+/* Buttons. The primary is the only solid amber fill on the page. */
+.sb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.sb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.2rem;
+    border: 1.5px solid var(--sb-brown);
+    border-radius: 999px;
+    background: var(--sb-sheet);
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.1;
+    color: var(--sb-ink);
+    cursor: pointer;
+    transition:
+        background 160ms ease,
+        transform 160ms var(--sb-ease),
+        box-shadow 200ms ease;
+}
+
+.sb-btn:hover {
+    background: var(--sb-sheet-2);
+}
+
+.sb-btn:active {
+    transform: translateY(1px) scale(0.99);
+}
+
+.sb-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.sb-btn-primary {
+    border-color: color-mix(in srgb, var(--sb-amber) 55%, var(--sb-brown));
+    background: var(--sb-amber);
+    color: var(--sb-amber-ink);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 8px 18px -8px color-mix(in srgb, var(--sb-amber) 70%, transparent);
+}
+
+.sb-btn-primary:hover {
+    background: var(--sb-amber-hi);
+}
+
+.sb-btn-quiet {
+    border-color: transparent;
+    background: transparent;
+    color: var(--sb-ink-2);
+}
+
+.sb-btn-quiet:hover {
+    background: transparent;
+    color: var(--sb-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    text-decoration-color: var(--sb-brown-2);
+}
+
+.sb-btn-small {
+    min-height: 2.25rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* The clock. */
+.sb-clock {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.65rem;
+    margin: 0;
+    min-width: 11rem;
+}
+
+.sb-clock-phase {
+    font-family: var(--sb-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+}
+
+.sb-clock-time {
+    font-family: var(--sb-mono);
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--sb-ink);
+}
+
+.sb-clock[data-phase="idle"] .sb-clock-time {
+    color: var(--sb-faded);
+}
+
+.sb-clock[data-paused] .sb-clock-time {
+    opacity: 0.55;
+}
+
+.sb-clock-note {
+    font-family: var(--sb-mono);
+    font-size: 0.8rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-clock-note[data-finish="on-time"] {
+    color: var(--sb-go);
+    font-weight: 600;
+}
+
+.sb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+}
+
+.sb-settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+}
+
+/* The lights: a band with a word on it. */
+.sb-lights {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 1rem;
+    background: transparent;
+    border-bottom: 1px solid var(--sb-rule);
+    font-family: var(--sb-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+    transition:
+        background 360ms ease,
+        color 360ms ease;
+}
+
+.sb-lights[data-light="think"] {
+    background: var(--sb-sheet-2);
+}
+
+.sb-lights[data-light="green"] {
+    background: var(--sb-go);
+    color: var(--sb-go-ink);
+}
+
+.sb-lights[data-light="amber"] {
+    background: var(--sb-warn);
+    color: var(--sb-warn-ink);
+}
+
+.sb-lights[data-light="red"] {
+    background: var(--sb-stop);
+    color: var(--sb-stop-ink);
+}
+
+/* The meta line, set after the prompt it describes. */
+.sb-meta {
+    margin: 0;
+    font-family: var(--sb-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+}
+
+/* ── the reel ──────────────────────────────────────────────────────────── */
+
+.sb-reel {
+    position: relative;
+}
+
+.sb-reel-window {
+    position: relative;
+    height: calc(var(--sb-row) * 3);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), #000 30%, #000 70%, rgba(0, 0, 0, 0.35));
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), #000 30%, #000 70%, rgba(0, 0, 0, 0.35));
+}
+
+/* The window: two ruled lines framing the current row. */
+.sb-reel-window::before {
+    content: "";
+    position: absolute;
+    top: var(--sb-row);
+    left: 1rem;
+    right: 1rem;
+    height: var(--sb-row);
+    border-block: 1.5px solid var(--sb-rule-strong);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.sb-reel-strip {
+    will-change: transform;
+}
+
+.sb-reel-ghost {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.sb-reel-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--sb-row);
+    padding: 0 1.75rem;
+    text-align: center;
+}
+
+.sb-reel-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    max-width: 38ch;
+    font-family: var(--sb-serif);
+    font-size: 1.08rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--sb-faded);
+    text-wrap: balance;
+}
+
+.sb-reel-row[data-window] .sb-reel-text {
+    -webkit-line-clamp: 3;
+    max-width: 30ch;
+    font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+    font-weight: 600;
+    line-height: 1.16;
+    letter-spacing: -0.005em;
+    color: var(--sb-ink);
+}
+
+/* Terms, moves and words are a few words long: set them like a headword. */
+.sb-reel-row[data-window][data-short] .sb-reel-text {
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    line-height: 1.05;
+}
+
+.sb-reel-row[data-window][data-empty] .sb-reel-text {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--sb-faded);
+}
+
+.sb-reel[data-spinning] .sb-reel-row[data-window] .sb-reel-text {
+    color: var(--sb-ink);
+}
+
+/* ── the lever, three skins ────────────────────────────────────────────── */
+
+.sb-lever {
+    --sb-pull: 0;
+    position: relative;
+    display: block;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--sb-brown);
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: --sb-pull 520ms var(--sb-ease);
+}
+
+.sb-lever[data-dragging] {
+    cursor: grabbing;
+    transition: none;
+}
+
+.sb-lever[data-yank] {
+    animation: sb-yank 620ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+@keyframes sb-yank {
+    0% {
+        --sb-pull: 0;
+    }
+    32% {
+        --sb-pull: 1;
+    }
+    100% {
+        --sb-pull: 0;
+    }
+}
+
+.sb-lever:disabled {
+    cursor: default;
+}
+
+.sb-lever:disabled:not([data-yank]) {
+    opacity: 0.5;
+}
+
+.sb-lever-art {
+    display: block;
+    overflow: visible;
+}
+
+.sb-lever-art path,
+.sb-lever-art circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sb-lever-ball {
+    fill: var(--sb-sheet) !important;
+    stroke-width: 2.6 !important;
+    transition: fill 200ms ease;
+}
+
+.sb-lever:not(:disabled):hover .sb-lever-ball {
+    fill: color-mix(in srgb, var(--sb-amber) 22%, var(--sb-sheet)) !important;
+}
+
+.sb-lever-shine {
+    stroke-width: 2 !important;
+    opacity: 0.55;
+}
+
+.sb-lever-slot {
+    fill: var(--sb-sheet-2) !important;
+    stroke-width: 1.6 !important;
+    opacity: 0.85;
+}
+
+.sb-lever-stem {
+    stroke-width: 3.2 !important;
+}
+
+.sb-lever-stem-echo,
+.sb-lever-ball-echo {
+    stroke-width: 1.2 !important;
+    opacity: 0.45;
+}
+
+.sb-lever-base {
+    fill: currentColor !important;
+}
+
+/* Stage: a plunger. The knob drops; the stem shortens from the top down. */
+.sb-lever[data-skin="stage"] .sb-lever-art {
+    width: 4rem;
+    height: 12.5rem;
+}
+
+.sb-lever[data-skin="stage"] .sb-lever-knob {
+    transform: translateY(calc(var(--sb-pull) * 106px));
+}
+
+.sb-lever[data-skin="stage"] .sb-lever-stem {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(calc(1 - var(--sb-pull) * 0.75));
+}
+
+/* Notebook: a ribbon bookmark hanging from the page's top edge. */
+.sb-lever[data-skin="ribbon"] {
+    padding: 0;
+    border-radius: 0 0 8px 8px;
+}
+
+.sb-lever[data-skin="ribbon"] .sb-lever-art {
+    width: 2.5rem;
+    height: 13.75rem;
+    overflow: hidden;
+}
+
+.sb-lever[data-skin="ribbon"] .sb-lever-knob {
+    transform: translateY(calc(var(--sb-pull) * 56px));
+}
+
+.sb-lever-ribbon {
+    fill: var(--sb-brown-2) !important;
+    stroke: var(--sb-brown) !important;
+    stroke-width: 1.6 !important;
+}
+
+.sb-lever-ribbon-fold {
+    stroke: var(--sb-brown) !important;
+    stroke-width: 1 !important;
+    opacity: 0.45;
+}
+
+.sb-lever[data-skin="ribbon"]:not(:disabled):hover .sb-lever-ribbon {
+    fill: color-mix(in srgb, var(--sb-amber) 40%, var(--sb-brown-2)) !important;
+}
+
+/* Agenda: a slot arm doodled in the margin, swinging on its pivot. */
+.sb-lever[data-skin="doodle"] .sb-lever-art {
+    width: 6.5rem;
+    height: 10rem;
+}
+
+.sb-lever-arm {
+    transform-box: view-box;
+    transform-origin: 74px 132px;
+    transform: rotate(calc(var(--sb-pull) * 38deg));
+}
+
+.sb-lever-box {
+    fill: var(--sb-sheet) !important;
+}
+
+.sb-lever-box-line {
+    opacity: 0.5;
+    stroke-width: 1.6 !important;
+}
+
+.sb-lever-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.1rem;
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.05;
+    transform: rotate(-4deg);
+    white-space: nowrap;
+}
+
+.sb-lever-arrow {
+    width: 2rem;
+    height: 2.4rem;
+    margin-top: 0.4rem;
+    color: var(--sb-brown);
+}
+
+/* ── the framework ─────────────────────────────────────────────────────── */
+
+.sb-fw {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.sb-fw-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+}
+
+.sb-fw-acronym {
+    font-family: var(--sb-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sb-brown);
+}
+
+.sb-fw-title {
+    font-size: 0.88rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-fw-beats {
+    display: grid;
+    gap: 0.75rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sb-fw[data-orientation="row"] .sb-fw-beats {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+}
+
+.sb-fw-beat {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+}
+
+.sb-fw-label {
+    position: relative;
+    justify-self: start;
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--sb-ink);
+}
+
+.sb-fw-cue {
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: var(--sb-ink-2);
+}
+
+.sb-fw-beat[aria-current="step"] .sb-fw-cue {
+    color: var(--sb-ink);
+}
+
+.sb-fw-loop,
+.sb-step-loop {
+    position: absolute;
+    top: -0.4em;
+    left: -0.45em;
+    width: calc(100% + 0.9em);
+    height: calc(100% + 0.8em);
+    color: var(--sb-brown);
+    pointer-events: none;
+}
+
+.sb-fw-loop path,
+.sb-step-loop path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sb-draw 700ms var(--sb-ease) forwards;
+}
+
+/* ── card detail ───────────────────────────────────────────────────────── */
+
+.sb-detail {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 66ch;
+}
+
+.sb-detail-lead {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--sb-ink);
+}
+
+.sb-task {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--sb-ink);
+}
+
+.sb-task strong {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--sb-brown-2);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+}
+
+.sb-example {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-style: italic;
+    font-size: 1.22rem;
+    line-height: 1.35;
+    color: var(--sb-ink);
+}
+
+.sb-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.75rem;
+    margin: 0;
+}
+
+.sb-facts dt,
+.sb-phrasings dt,
+.sb-mistake-tag,
+.sb-register-tag {
+    font-family: var(--sb-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-brown);
+}
+
+.sb-facts dd,
+.sb-phrasings dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-phrasings {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.sb-phrasings > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--sb-rule-strong);
+}
+
+.sb-phrasings dd {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-size: 1.15rem;
+    color: var(--sb-ink);
+}
+
+.sb-register,
+.sb-mistake,
+.sb-pairs {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-register-tag {
+    display: inline-block;
+    margin-right: 0.35rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+}
+
+.sb-register[data-register="cringe"] .sb-register-tag {
+    color: var(--sb-stop);
+    text-decoration: line-through;
+}
+
+.sb-mistake-tag {
+    margin-right: 0.35rem;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  SHEET 1 — the Split Stage (Random)
+ * ════════════════════════════════════════════════════════════════════════ */
+
+.sb-sheet[data-sheet="stage"] {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.78fr) minmax(0, 1.5fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+    padding-top: 1.25rem;
+}
+
+.sb-steps {
+    position: sticky;
+    top: 1.5rem;
+    padding-top: 2.5rem;
+}
+
+.sb-steps ol {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sb-step {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-family: var(--sb-hand);
+    font-size: clamp(1.7rem, 2.9vw, 2.55rem);
+    line-height: 1.1;
+    color: var(--sb-brown);
+    transition: opacity 300ms ease;
+}
+
+.sb-step-n {
+    flex: none;
+    opacity: 0.8;
+}
+
+.sb-step-text {
+    position: relative;
+}
+
+.sb-step[aria-current="step"] {
+    color: var(--sb-ink);
+}
+
+.sb-step:not([aria-current]) .sb-step-text {
+    opacity: 0.72;
+}
+
+.sb-step-tick {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--sb-brown);
+}
+
+.sb-steps-rule {
+    display: block;
+    width: 55%;
+    height: 0.9rem;
+    margin-top: 1.5rem;
+    color: var(--sb-brown-2);
+}
+
+.sb-stage-main {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.sb-machine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.sb-drum {
+    position: relative;
+    overflow: hidden;
+    background: var(--sb-sheet);
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 14px;
+    box-shadow: var(--sb-lift);
+}
+
+.sb-lever-col {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+}
+
+.sb-sheet[data-sheet="stage"] .sb-controls {
+    padding-top: 1rem;
+    border-top: 1px dashed var(--sb-rule-strong);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  SHEET 2 — the Notebook Page (Interview, Vocab, Research)
+ * ════════════════════════════════════════════════════════════════════════ */
+
+.sb-sheet[data-sheet="notebook"] {
+    display: flex;
+    justify-content: center;
+    padding-top: 1.25rem;
+}
+
+.sb-page {
+    --sb-line: 2rem;
+    position: relative;
+    display: grid;
+    width: min(100%, 62rem);
+    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+    grid-template-areas:
+        "top top"
+        "margin body"
+        "foot foot";
+    gap: 0 2.25rem;
+    padding: 2rem clamp(3.5rem, 7vw, 5.5rem) 1.75rem clamp(2.25rem, 5vw, 3.75rem);
+    background-color: var(--sb-sheet);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--sb-line) - 1px),
+        var(--sb-rule) calc(var(--sb-line) - 1px),
+        var(--sb-rule) var(--sb-line)
+    );
+    background-position: 0 0.9rem;
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: var(--sb-lift);
+}
+
+/* Punched holes down the binding edge, showing the paper underneath. */
+.sb-page::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    bottom: 1rem;
+    left: 0.7rem;
+    width: 0.9rem;
+    background: radial-gradient(circle at 50% 50%, var(--sb-paper) 0 0.3rem, var(--sb-rule-strong) 0.3rem 0.34rem, transparent 0.36rem)
+        0 0 / 0.9rem 3.25rem repeat-y;
+    pointer-events: none;
+}
+
+.sb-page-top {
+    grid-area: top;
+    padding-bottom: 1.25rem;
+}
+
+.sb-margin {
+    grid-area: margin;
+    padding: var(--sb-margin-pad, 0.5rem) 1.5rem 0 0;
+    border-right: 3px double var(--sb-rule-strong);
+}
+
+/* Every line in the margin is one rule band tall, with no gaps between
+   blocks, so text sits on the page's lines the way handwriting does. */
+.sb-margin :is(.sb-fw, .sb-fw-beats, .sb-fw-beat, .sb-detail) {
+    gap: 0;
+}
+
+.sb-margin :is(p, li, span, dd, dt) {
+    line-height: var(--sb-line);
+}
+
+.sb-margin .sb-fw-name,
+.sb-margin .sb-detail > * {
+    margin: 0;
+}
+
+.sb-page-body {
+    grid-area: body;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    min-width: 0;
+}
+
+/* The band only shows once a rep starts, but it always keeps its height, so
+   Start never shifts the prompt or the clock. */
+.sb-lights[data-light="idle"] {
+    visibility: hidden;
+}
+
+.sb-page-body .sb-lights {
+    border-radius: 999px;
+    border: 1px solid var(--sb-rule);
+    justify-self: start;
+    min-width: 14rem;
+}
+
+.sb-ribbon {
+    position: absolute;
+    top: 0;
+    right: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.sb-ribbon .sb-lever-note {
+    position: absolute;
+    top: 9.5rem;
+    right: calc(100% + 0.1rem);
+    font-size: 1.15rem;
+    transform: rotate(-6deg);
+}
+
+.sb-ribbon .sb-lever-arrow {
+    transform: rotate(-72deg) translate(0.4rem, -0.2rem);
+}
+
+.sb-page-foot {
+    grid-area: foot;
+    margin-top: 1.75rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--sb-rule-strong);
+}
+
+/* On the notebook the prompt is written on the lines, not framed on a drum. */
+.sb-reel[data-skin="notebook"] .sb-reel-window {
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), #000 32%, #000 68%, rgba(0, 0, 0, 0.45));
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), #000 32%, #000 68%, rgba(0, 0, 0, 0.45));
+}
+
+/* The written prompt is underlined in pen, not highlighted. */
+.sb-reel[data-skin="notebook"] .sb-reel-window::before {
+    left: 0;
+    right: 12%;
+    border-top: 0;
+    border-bottom: 2px solid var(--sb-brown-2);
+}
+
+.sb-reel[data-skin="notebook"] .sb-reel-row {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 0 0.75rem;
+}
+
+.sb-reel[data-skin="notebook"] .sb-reel-text {
+    max-width: 44ch;
+}
+
+.sb-reel[data-skin="notebook"] .sb-reel-row[data-window] .sb-reel-text {
+    max-width: 34ch;
+}
+
+.sb-margin .sb-detail {
+    font-size: 0.95rem;
+}
+
+.sb-margin .sb-example {
+    font-size: 1.08rem;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  SHEET 3 — the Agenda Sheet (Corporate)
+ * ════════════════════════════════════════════════════════════════════════ */
+
+.sb-sheet[data-sheet="agenda"] {
+    display: flex;
+    justify-content: center;
+    padding-top: 1.25rem;
+}
+
+.sb-agenda {
+    position: relative;
+    display: grid;
+    width: min(100%, 66rem);
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    grid-template-areas:
+        "head head"
+        "items margin";
+    gap: 0 2rem;
+    padding: 2.25rem clamp(1.25rem, 4vw, 3.5rem) 2rem;
+    background: var(--sb-sheet);
+    border-top: 6px solid var(--sb-brown);
+    box-shadow: var(--sb-lift);
+}
+
+.sb-agenda-head {
+    grid-area: head;
+    display: grid;
+    gap: 0.9rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 2px solid var(--sb-ink);
+}
+
+.sb-agenda-title {
+    margin: 0;
+    font-family: var(--sb-display);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 6vw, 4.25rem);
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    color: var(--sb-ink);
+}
+
+.sb-agenda-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 2rem;
+    margin: 0;
+    font-family: var(--sb-mono);
+    font-size: 0.8rem;
+}
+
+.sb-agenda-meta > div {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.sb-agenda-meta dt {
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+}
+
+.sb-agenda-meta dd {
+    margin: 0;
+    color: var(--sb-ink);
+    font-weight: 500;
+}
+
+.sb-items {
+    grid-area: items;
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: sb-item;
+    min-width: 0;
+}
+
+.sb-item {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    grid-template-areas:
+        "n head"
+        "n body";
+    column-gap: 1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--sb-rule-strong);
+    counter-increment: sb-item;
+}
+
+.sb-item:last-child {
+    border-bottom: 0;
+}
+
+.sb-item::before {
+    content: counter(sb-item) ".";
+    grid-area: n;
+    font-family: var(--sb-mono);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--sb-brown);
+}
+
+.sb-item-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.sb-item-title {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+
+.sb-item-head {
+    grid-area: head;
+    margin: 0.2rem 0 0.75rem;
+    font-family: var(--sb-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+}
+
+.sb-item-body {
+    grid-area: body;
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.sb-item-body.sb-controls {
+    display: flex;
+}
+
+.sb-item[data-item="topic"] .sb-lights {
+    min-height: 1.6rem;
+    border: 1px solid var(--sb-rule);
+    border-radius: 999px;
+    min-width: 14rem;
+}
+
+.sb-reel[data-skin="agenda"] .sb-reel-window::before {
+    left: 0;
+    right: 0;
+}
+
+.sb-reel[data-skin="agenda"] .sb-reel-row {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 0 0.25rem;
+}
+
+.sb-reel[data-skin="agenda"] .sb-reel-row[data-window] .sb-reel-text {
+    max-width: 36ch;
+}
+
+.sb-agenda-margin {
+    grid-area: margin;
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding-top: 1.5rem;
+}
+
+.sb-agenda-margin .sb-lever-note {
+    font-size: 1.2rem;
+    white-space: normal;
+    text-align: center;
+    max-width: 9rem;
+}
+
+/* ── footer ────────────────────────────────────────────────────────────── */
+
+.sb-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: 0 var(--sb-gutter) 2rem;
+}
+
+.sb-keys {
+    position: relative;
+}
+
+.sb-keys-list {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 3;
+    display: grid;
+    gap: 0.45rem;
+    min-width: 16rem;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    background: var(--sb-sheet);
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 10px;
+    box-shadow: var(--sb-lift);
+}
+
+.sb-keys-list > div {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sb-keys-list dd {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* While a rep runs, the filters and tabs step back so the clock leads. */
+.sb-app[data-running] .sb-tabs,
+.sb-app[data-running] .sb-filterbar {
+    opacity: 0.55;
+    transition: opacity 300ms ease;
+}
+
+/* ── responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 64rem) {
+    .sb-head {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+            "mark home theme"
+            "tabs tabs tabs";
+    }
+
+    .sb-home {
+        justify-self: end;
+    }
+
+    .sb-tabs {
+        justify-self: stretch;
+        border-radius: 1.4rem;
+    }
+
+    .sb-sheet[data-sheet="stage"] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    .sb-steps {
+        position: static;
+        padding-top: 0;
+    }
+
+    .sb-steps ol {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.5rem;
+    }
+
+    .sb-step {
+        font-size: clamp(1.35rem, 4.6vw, 1.9rem);
+    }
+
+    .sb-steps-rule {
+        display: none;
+    }
+}
+
+@media (max-width: 48rem) {
+    .sb-root {
+        --sb-row: 6.2rem;
+    }
+
+    .sb-page {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "top"
+            "body"
+            "margin"
+            "foot";
+        padding: 1.75rem 3.5rem 1.5rem 2.1rem;
+    }
+
+    .sb-margin {
+        padding: 1.25rem 0 0;
+        margin-top: 1.25rem;
+        border-right: 0;
+        border-top: 3px double var(--sb-rule-strong);
+    }
+
+    .sb-ribbon .sb-lever-note {
+        display: none;
+    }
+
+    .sb-agenda {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "items";
+    }
+
+    /* The lever moves into the top corner of the sheet, beside the title. */
+    .sb-agenda-margin {
+        position: absolute;
+        top: 1.5rem;
+        right: 0.75rem;
+        padding-top: 0;
+    }
+
+    .sb-agenda-margin .sb-lever-note {
+        display: none;
+    }
+
+    .sb-lever[data-skin="doodle"] .sb-lever-art {
+        width: 4.75rem;
+        height: 7.5rem;
+    }
+
+    .sb-item {
+        grid-template-columns: 2rem minmax(0, 1fr);
+        column-gap: 0.6rem;
+    }
+
+    .sb-item::before {
+        font-size: 1.25rem;
+    }
+
+    .sb-fw[data-orientation="row"] .sb-fw-beats {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sb-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 30rem) {
+    .sb-home span {
+        display: none;
+    }
+
+    .sb-tabs {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 0;
+        min-width: 0;
+        padding: 0.25rem 0.5rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        border-radius: 999px;
+    }
+
+    .sb-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sb-tab,
+    .sb-tab[aria-pressed="true"] {
+        flex: none;
+        padding: 0.45rem 0.45rem 0.6rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+    }
+
+    .sb-reel-row[data-window][data-short] .sb-reel-text {
+        font-size: 1.85rem;
+    }
+
+    .sb-machine {
+        gap: 0.5rem;
+    }
+
+    .sb-reel-row {
+        padding: 0 1rem;
+    }
+
+    .sb-lever[data-skin="stage"] .sb-lever-art {
+        width: 3rem;
+        height: 9.5rem;
+    }
+
+    .sb-lever-col .sb-lever-note {
+        display: none;
+    }
+
+    .sb-page {
+        padding-right: 3rem;
+    }
+
+    .sb-phrasings > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.2rem;
+    }
+}
+
+/* ── reduced motion: every state still shows, nothing travels ─────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .sb-root *,
+    .sb-root *::before,
+    .sb-root *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .sb-fw-loop path,
+    .sb-step-loop path,
+    .sb-tab-ink path {
+        stroke-dashoffset: 0;
+    }
+
+    ::view-transition-old(sb-sheet) {
+        animation: 180ms ease-out both sb-fade-out !important;
+    }
+
+    ::view-transition-new(sb-sheet) {
+        animation: 180ms ease-out both sb-fade-in !important;
+    }
+}
