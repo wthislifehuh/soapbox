@@ -9,7 +9,7 @@
  * carry both languages as `LocalText` where they are defined.
  */
 
-import type { Light } from "./timing";
+import type { Finish, Light } from "./timing";
 import type { Lang, Mode } from "./types";
 
 export interface Strings {
@@ -222,6 +222,62 @@ export interface Strings {
     playback: string;
     download: string;
     nothing: string;
+  };
+  progress: {
+    open: string;
+    close: string;
+    heading: string;
+    intro: (reps: number) => string;
+    empty: string;
+    firstWord: string;
+    pace: string;
+    fillers: string;
+    onTime: string;
+    latest: string;
+    usual: string;
+    lowerBetter: string;
+    band: string;
+    needsRecord: string;
+    needsTranscript: string;
+    onTimeNote: (onTime: number, total: number) => string;
+    finish: Record<Finish, string>;
+    trail: (label: string, values: string) => string;
+    clear: string;
+    clearWarn: string;
+    clearYes: string;
+    clearNo: string;
+    cleared: string;
+    measure: string;
+    lastReps: string;
+  };
+  daily: {
+    open: string;
+    strip: (day: string) => string;
+    streak: (n: number) => string;
+    best: (n: number) => string;
+    days: (n: number) => string;
+    doneToday: string;
+    notYet: string;
+    leave: string;
+  };
+  receipt: {
+    save: string;
+    making: string;
+    saved: string;
+    shared: string;
+    failed: string;
+    kicker: (stamp: string) => string;
+    dailyKicker: (day: string) => string;
+    spoke: string;
+    of: (spoke: string, target: string) => string;
+    finish: string;
+    firstWord: string;
+    pace: string;
+    fillers: string;
+    streak: string;
+    yourTurn: string;
+    tagline: string;
+    fileName: string;
   };
   footer: {
     copy: string;
@@ -521,6 +577,66 @@ export const EN: Strings = {
     download: "Download",
     nothing:
       "Turn on Record or Live transcript to see pace, pauses and fillers here.",
+  },
+  progress: {
+    open: "Progress",
+    close: "Close progress",
+    heading: "Progress",
+    intro: (n) =>
+      `${n} rep${n === 1 ? "" : "s"} so far. This log stays on this device.`,
+    empty: "Finish a rep and it lands here.",
+    firstWord: "First word",
+    pace: "Pace",
+    fillers: "Fillers a minute",
+    onTime: "Finished on time",
+    latest: "latest",
+    usual: "usual",
+    lowerBetter: "Lower is better.",
+    band: "The shaded band is a steady pace.",
+    needsRecord: "Turn on Record to track this.",
+    needsTranscript: "Turn on the live transcript to track this.",
+    onTimeNote: (n, total) => `${n} of the last ${total} on time.`,
+    finish: { short: "short", "on-time": "on time", over: "over" },
+    trail: (label, values) => `${label}, oldest to latest: ${values}`,
+    clear: "Clear my data",
+    clearWarn:
+      "This forgets your progress, streak, research notes and settings on this device. It can't be undone.",
+    clearYes: "Yes, clear it",
+    clearNo: "Keep it",
+    cleared:
+      "Cleared. Your progress, streak and notes are gone from this device, and settings are back to their defaults.",
+    measure: "Measure",
+    lastReps: "Last 20 reps",
+  },
+  daily: {
+    open: "Daily Soapbox",
+    strip: (day) =>
+      `Daily Soapbox, ${day}. The same prompt for everyone today.`,
+    streak: (n) => `${n}-day streak`,
+    best: (n) => `best ${n}`,
+    days: (n) => `${n} day${n === 1 ? "" : "s"} in a row`,
+    doneToday: "Done today",
+    notYet: "Not done yet today",
+    leave: "Leave daily",
+  },
+  receipt: {
+    save: "Save card",
+    making: "Making the card…",
+    saved: "Card saved.",
+    shared: "Card shared.",
+    failed: "Couldn't make the card in this browser.",
+    kicker: (stamp) => `Rep card · ${stamp}`,
+    dailyKicker: (day) => `Daily Soapbox · ${day}`,
+    spoke: "Spoke",
+    of: (spoke, target) => `${spoke} of ${target}`,
+    finish: "Finish",
+    firstWord: "First word",
+    pace: "Pace",
+    fillers: "Fillers",
+    streak: "Streak",
+    yourTurn: "Same prompt, your turn:",
+    tagline: "think on your feet",
+    fileName: "soapbox-card",
   },
   footer: {
     copy: "Copy link to this prompt",
@@ -826,6 +942,67 @@ export const MS: Strings = {
     download: "Muat turun",
     nothing:
       "Hidupkan Rakam atau Transkrip langsung untuk melihat kadar, jeda dan pengisi di sini.",
+  },
+  progress: {
+    open: "Kemajuan",
+    close: "Tutup kemajuan",
+    heading: "Kemajuan",
+    intro: (n) =>
+      `${n} pusingan setakat ini. Log ini kekal pada peranti ini sahaja.`,
+    empty: "Habiskan satu pusingan dan ia akan tercatat di sini.",
+    firstWord: "Perkataan pertama",
+    pace: "Kelajuan",
+    fillers: "Kata pengisi seminit",
+    onTime: "Habis tepat masa",
+    latest: "terkini",
+    usual: "biasa",
+    lowerBetter: "Lebih rendah lebih baik.",
+    band: "Jalur berlorek ialah kelajuan yang stabil.",
+    needsRecord: "Hidupkan Rakam untuk menjejak ini.",
+    needsTranscript: "Hidupkan transkrip langsung untuk menjejak ini.",
+    onTimeNote: (n, total) =>
+      `${n} daripada ${total} yang terakhir tepat masa.`,
+    finish: { short: "pendek", "on-time": "tepat masa", over: "terlebih" },
+    trail: (label, values) => `${label}, dari terawal ke terkini: ${values}`,
+    clear: "Padam data saya",
+    clearWarn:
+      "Ini akan memadam kemajuan, rentetan harian, nota kajian dan tetapan anda pada peranti ini. Ia tidak boleh dibatalkan.",
+    clearYes: "Ya, padam",
+    clearNo: "Simpan",
+    cleared:
+      "Sudah dipadam. Kemajuan, rentetan dan nota anda telah dibuang daripada peranti ini, dan tetapan kembali ke asal.",
+    measure: "Ukuran",
+    lastReps: "20 pusingan terakhir",
+  },
+  daily: {
+    open: "Soapbox Harian",
+    strip: (day) =>
+      `Soapbox Harian, ${day}. Topik yang sama untuk semua orang hari ini.`,
+    streak: (n) => `${n} hari berturut-turut`,
+    best: (n) => `terbaik ${n}`,
+    days: (n) => `${n} hari berturut-turut`,
+    doneToday: "Selesai hari ini",
+    notYet: "Belum selesai hari ini",
+    leave: "Keluar harian",
+  },
+  receipt: {
+    save: "Simpan kad",
+    making: "Sedang membuat kad…",
+    saved: "Kad disimpan.",
+    shared: "Kad dikongsi.",
+    failed: "Kad tidak dapat dibuat dalam pelayar ini.",
+    kicker: (stamp) => `Kad pusingan · ${stamp}`,
+    dailyKicker: (day) => `Soapbox Harian · ${day}`,
+    spoke: "Bercakap",
+    of: (spoke, target) => `${spoke} daripada ${target}`,
+    finish: "Tamat",
+    firstWord: "Perkataan pertama",
+    pace: "Kelajuan",
+    fillers: "Kata pengisi",
+    streak: "Rentetan",
+    yourTurn: "Topik yang sama, giliran anda:",
+    tagline: "fikir pantas, cakap yakin",
+    fileName: "kad-soapbox",
   },
   footer: {
     copy: "Salin pautan topik ini",

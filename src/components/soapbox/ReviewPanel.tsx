@@ -213,9 +213,9 @@ export function ReviewPanel({
   return (
     <section className="sb-review" aria-labelledby="sb-review-title">
       <div className="sb-review-head">
-        <h3 id="sb-review-title" className="sb-review-title">
+        <h2 id="sb-review-title" className="sb-review-title">
           {r.heading}
-        </h3>
+        </h2>
         <p className="sb-field-hint">{r.heuristic}</p>
       </div>
       {rows.length > 0 && (

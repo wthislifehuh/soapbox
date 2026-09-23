@@ -42,15 +42,36 @@ import {
   resolveDeck,
 } from "@/lib/soapbox/cards";
 import {
+  type Streak,
+  dailyCardId,
+  dayKey,
+  formatDay,
+  streak as streakFor,
+} from "@/lib/soapbox/daily";
+import {
   beatIndexAt,
   framework as frameworkById,
 } from "@/lib/soapbox/frameworks";
+import {
+  type RepRecord,
+  clearSoapboxData,
+  dailyDays,
+  loadHistory,
+  saveHistory,
+  toRecord,
+  upsertRecord,
+} from "@/lib/soapbox/history";
 import {
   EMPTY_NOTES,
   type ResearchNotes,
   loadNotes,
   saveNotes,
 } from "@/lib/soapbox/notes";
+import {
+  buildReceipt,
+  pageFonts,
+  renderReceiptPng,
+} from "@/lib/soapbox/receipt";
 import { buildReview } from "@/lib/soapbox/review";
 import {
   DEFAULT_TIMING,
@@ -79,6 +100,7 @@ import {
   type RepPlan,
   activeInterruption,
   elapsedMs,
+  finishFor,
   initialRep,
   lightFor,
   repReducer,
@@ -102,6 +124,7 @@ import { FilterBar, RelaxedNote, TimingPills, Toggle } from "./Controls";
 import { FrameworkSteps } from "./FrameworkSteps";
 import { Header } from "./Header";
 import { Lever, type LeverSkin } from "./Lever";
+import { Progress } from "./Progress";
 import { PromptReel, type ReelRows, type ReelSpin } from "./PromptReel";
 import { LightsBand, RepClock } from "./RepClock";
 import { FollowUpCard, OwnIdea, PitchOutline, TypeInstead } from "./RepPanels";
@@ -115,7 +138,7 @@ import {
   type StageSteps,
 } from "./Sheets";
 import { WorkoutList, WorkoutStrip } from "./Workouts";
-import { IconKeys, IconLink, IconPause, IconPlay } from "./ink";
+import { IconKeys, IconLink, IconPause, IconPlay, InkTick } from "./ink";
 import { StringsProvider, useS } from "./strings-context";
 
 const TICK_MS = 200;
@@ -281,11 +304,29 @@ export function SoapboxApp() {
   const [transcriptError, setTranscriptError] =
     useState<TranscribeError | null>(null);
 
+  // Habit: the progress log, the Daily Soapbox and the share card (plan §9.6–9.7).
+  const [history, setHistory] = useState<RepRecord[]>([]);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [today, setToday] = useState<string | null>(null);
+  /** The day whose Daily Soapbox is on the drum, when it is. */
+  const [daily, setDaily] = useState<string | null>(null);
+  const repStartedAt = useRef<number | null>(null);
+  const [cardBusy, setCardBusy] = useState(false);
+
   // ── mount: stored prefs, then a shared card if the URL names one ──────────
   useEffect(() => {
     let next = loadPrefs();
-    const shared = new URLSearchParams(window.location.search).get("p");
+    const params = new URLSearchParams(window.location.search);
+    const todayKey = dayKey(new Date());
+    // ?daily opens today's Daily Soapbox; a card link wins if both are given.
+    const dailyId = params.has("daily")
+      ? dailyCardId(todayKey, next.lang)
+      : null;
+    const shared = params.get("p") ?? dailyId;
     const card = shared ? cardById(shared) : undefined;
+    if (card && card.id === dailyId) setDaily(todayKey);
+    setToday(todayKey);
+    setHistory(loadHistory());
     if (card) {
       const placed = placeCard(card, next.filters);
       next = {
@@ -310,6 +351,10 @@ export function SoapboxApp() {
   useEffect(() => {
     if (hydrated) savePrefs(prefs);
   }, [prefs, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) saveHistory(history);
+  }, [history, hydrated]);
 
   // ── one bag per deck, created the first time the deck is shown ────────────
   useEffect(() => {
@@ -610,6 +655,7 @@ export function SoapboxApp() {
     const url = new URL(window.location.href);
     if (id) url.searchParams.set("p", id);
     else url.searchParams.delete("p");
+    url.searchParams.delete("daily");
     window.history.replaceState(window.history.state, "", url);
   }, []);
 
@@ -720,6 +766,7 @@ export function SoapboxApp() {
       if (type === "start") {
         setRepSeed(freshSeed());
         setTyped("");
+        repStartedAt.current = t;
       }
       if (type === "stop") stopSpeaking();
       dispatch({ type, now: t });
@@ -730,6 +777,7 @@ export function SoapboxApp() {
   const again = () => {
     stopSpeaking();
     setTyped("");
+    repStartedAt.current = null;
     dispatch({ type: "reset", plan: planFor(timing, followUps) });
   };
 
@@ -778,6 +826,7 @@ export function SoapboxApp() {
 
   const startWorkout = (w: Workout) => {
     setWorkoutsOpen(false);
+    setDaily(null);
     stopSpeaking();
     setRun({ workout: w, step: 0, finished: false });
     applyStep(w.steps[0], null);
@@ -810,6 +859,178 @@ export function SoapboxApp() {
   };
 
   const inWorkoutReview = !!run && !run.finished && rep.phase === "review";
+
+  // ── the review, and the line it leaves in the progress log ───────────────
+  const spoke = rep.log.find((r) => r.phase === "speak")?.elapsedMs ?? 0;
+  const review = useMemo(
+    () =>
+      rep.phase === "review"
+        ? buildReview({
+            lang,
+            mode,
+            card: current,
+            transcript: talkText,
+            typed: prefs.silent ? typed : null,
+            spokeMs: spoke,
+            levels: take
+              ? analyseLevels(take.levels.filter((l) => l.t <= spoke))
+              : null,
+            terms: langTerms,
+          })
+        : null,
+    [
+      rep.phase,
+      lang,
+      mode,
+      current,
+      talkText,
+      prefs.silent,
+      typed,
+      spoke,
+      take,
+      langTerms,
+    ],
+  );
+
+  const dailyId = daily ? dailyCardId(daily, lang) : null;
+  const dailyActive = !!dailyId && !own && current?.id === dailyId;
+  const dailyStreak: Streak | null = useMemo(
+    () => (today ? streakFor(dailyDays(history), today) : null),
+    [history, today],
+  );
+
+  // The recording and transcript land a moment after the review opens, so
+  // the same rep's line is written again as they arrive.
+  useEffect(() => {
+    const at = repStartedAt.current;
+    if (!review || at === null || spoke <= 0) return;
+    const record = toRecord({
+      at,
+      lang,
+      mode,
+      card: own ? null : (current?.id ?? null),
+      spokeMs: spoke,
+      targetMs: rep.plan.speakMs,
+      review,
+      daily: dailyActive ? daily : null,
+    });
+    setHistory((h) => upsertRecord(h, record));
+  }, [
+    review,
+    spoke,
+    lang,
+    mode,
+    own,
+    current,
+    rep.plan.speakMs,
+    dailyActive,
+    daily,
+  ]);
+
+  const startDaily = () => {
+    const key = dayKey(new Date());
+    const id = dailyCardId(key, lang);
+    const card = id ? cardById(id) : undefined;
+    if (!card || running) return;
+    setToday(key);
+    setRun(null);
+    setOwn(null);
+    setWorkoutsOpen(false);
+    setProgressOpen(false);
+    stopSpeaking();
+    const placed = placeCard(card, filters);
+    pending.current = {
+      key: deckKey(deckFilterFor(placed.mode, placed.filters, lang)),
+      card: card.id,
+    };
+    setPendingTick((t) => t + 1);
+    setDaily(key);
+    withTransition(() =>
+      setPrefs((p) => ({ ...p, mode: placed.mode, filters: placed.filters })),
+    );
+  };
+
+  const saveCard = async () => {
+    if (!review || !current || cardBusy) return;
+    setCardBusy(true);
+    setAnnounce(s.receipt.making);
+    try {
+      const origin = window.location.origin;
+      const lines = buildReceipt(
+        {
+          prompt: cardText(current),
+          day: dailyActive && daily ? formatDay(daily, lang) : null,
+          stamp: new Date().toLocaleString(lang === "ms" ? "ms-MY" : "en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          spokeMs: spoke,
+          targetMs: rep.plan.speakMs,
+          finish: finishFor(spoke, rep.plan.speakMs),
+          firstSoundMs: review.firstSoundMs,
+          wpm: review.wpm,
+          fillers: review.fillers?.total ?? null,
+          streak: dailyActive ? (dailyStreak?.current ?? null) : null,
+          url: own
+            ? `${origin}/soapbox`
+            : `${origin}/soapbox?p=${encodeURIComponent(current.id)}`,
+        },
+        s,
+      );
+      const blob = await renderReceiptPng(
+        lines,
+        pageFonts(document.querySelector(".sb-root")),
+      );
+      if (!blob) {
+        setAnnounce(s.receipt.failed);
+        return;
+      }
+      const name = `${s.receipt.fileName}-${daily && dailyActive ? daily : Date.now()}.png`;
+      const file = new File([blob], name, { type: "image/png" });
+      // Phones get the share sheet; everywhere else the card simply downloads.
+      const nav = navigator as Navigator & {
+        canShare?: (data: ShareData) => boolean;
+      };
+      const phone = window.matchMedia("(pointer: coarse)").matches;
+      if (phone && nav.canShare?.({ files: [file] })) {
+        try {
+          await nav.share({ files: [file] });
+          setAnnounce(s.receipt.shared);
+        } catch {
+          // Dismissed: nothing to say.
+        }
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      setAnnounce(s.receipt.saved);
+    } catch {
+      setAnnounce(s.receipt.failed);
+    } finally {
+      setCardBusy(false);
+    }
+  };
+
+  const clearData = () => {
+    // The open review must not write its rep straight back.
+    repStartedAt.current = null;
+    clearSoapboxData();
+    setHistory([]);
+    setNotes(EMPTY_NOTES);
+    setDaily(null);
+    // Back to the defaults, staying on the sheet you're looking at.
+    setPrefs((p) => ({ ...DEFAULT_PREFS, lang: p.lang, mode: p.mode }));
+    setAnnounce(s.progress.cleared);
+  };
 
   // ── keyboard ─────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -862,6 +1083,18 @@ export function SoapboxApp() {
   const placeholder = !hydrated ? s.reel.loading : s.reel.placeholder;
   const paused = rep.pausedAt !== null;
   const prepMs = rep.plan.prepMs ?? 0;
+
+  const cardButton =
+    review && current && spoke > 0 ? (
+      <button
+        type="button"
+        className="sb-btn sb-btn-quiet"
+        onClick={saveCard}
+        disabled={cardBusy}
+      >
+        {cardBusy ? s.receipt.making : s.receipt.save}
+      </button>
+    ) : null;
 
   const actions = (
     <div className="sb-actions">
@@ -963,6 +1196,7 @@ export function SoapboxApp() {
           <button type="button" className="sb-btn" onClick={again}>
             {s.actions.sameAgain}
           </button>
+          {cardButton}
         </>
       )}
       {rep.phase === "review" && !inWorkoutReview && (
@@ -978,6 +1212,7 @@ export function SoapboxApp() {
           <button type="button" className="sb-btn" onClick={again}>
             {s.actions.sameAgain}
           </button>
+          {cardButton}
         </>
       )}
     </div>
@@ -1160,40 +1395,21 @@ export function SoapboxApp() {
           }
         />
       ) : null,
-    review:
-      rep.phase === "review" ? (
-        <ReviewPanel
-          review={buildReview({
-            lang,
-            mode,
-            card: current,
-            transcript: talkText,
-            typed: prefs.silent ? typed : null,
-            spokeMs: rep.log.find((r) => r.phase === "speak")?.elapsedMs ?? 0,
-            levels: take
-              ? analyseLevels(
-                  take.levels.filter(
-                    (l) =>
-                      l.t <=
-                      (rep.log.find((r) => r.phase === "speak")?.elapsedMs ??
-                        Number.POSITIVE_INFINITY),
-                  ),
-                )
-              : null,
-            terms: langTerms,
-          })}
-          take={take}
-          transcript={talkText}
-          typed={prefs.silent ? typed : null}
-          empty={
-            !take &&
-            !talkText?.trim() &&
-            !(prefs.silent && typed.trim()) &&
-            !prefs.record &&
-            !prefs.transcript
-          }
-        />
-      ) : null,
+    review: review ? (
+      <ReviewPanel
+        review={review}
+        take={take}
+        transcript={talkText}
+        typed={prefs.silent ? typed : null}
+        empty={
+          !take &&
+          !talkText?.trim() &&
+          !(prefs.silent && typed.trim()) &&
+          !prefs.record &&
+          !prefs.transcript
+        }
+      />
+    ) : null,
     ownIdea: isPitch ? (
       <OwnIdea
         active={own}
@@ -1277,6 +1493,31 @@ export function SoapboxApp() {
           </div>
         )}
 
+        {dailyActive && daily && !run && (
+          <div className="sb-strip-wrap">
+            <div className="sb-workout-strip sb-daily-strip">
+              <p className="sb-workout-strip-title">
+                {s.daily.strip(formatDay(daily, lang))}
+              </p>
+              {dailyStreak && dailyStreak.current > 0 && (
+                <p className="sb-daily-streak">
+                  {dailyStreak.doneToday && (
+                    <InkTick className="sb-workout-tick" />
+                  )}
+                  {s.daily.streak(dailyStreak.current)}
+                </p>
+              )}
+              <button
+                type="button"
+                className="sb-btn sb-btn-quiet sb-btn-small"
+                onClick={() => setDaily(null)}
+              >
+                {s.daily.leave}
+              </button>
+            </div>
+          </div>
+        )}
+
         <main className="sb-main">
           {sheet === "stage" && <StageSheet parts={parts} steps={steps} />}
           {sheet === "notebook" && <NotebookSheet parts={parts} />}
@@ -1297,15 +1538,55 @@ export function SoapboxApp() {
           </div>
         )}
 
+        {progressOpen && (
+          <div className="sb-main">
+            <Progress
+              history={history}
+              streak={dailyStreak}
+              onClear={clearData}
+              onClose={() => setProgressOpen(false)}
+            />
+          </div>
+        )}
+
         <footer className="sb-foot">
           <button
             type="button"
             className="sb-btn sb-btn-quiet sb-btn-small"
+            onClick={startDaily}
+            disabled={running || !hydrated}
+          >
+            {dailyStreak?.doneToday && <InkTick className="sb-workout-tick" />}
+            {s.daily.open}
+            {dailyStreak && dailyStreak.current > 0 && (
+              <span className="sb-foot-count">
+                {s.daily.streak(dailyStreak.current)}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            className="sb-btn sb-btn-quiet sb-btn-small"
             aria-expanded={workoutsOpen}
-            onClick={() => setWorkoutsOpen((o) => !o)}
+            onClick={() => {
+              setProgressOpen(false);
+              setWorkoutsOpen((o) => !o);
+            }}
             disabled={running}
           >
             {s.workouts.open}
+          </button>
+          <button
+            type="button"
+            className="sb-btn sb-btn-quiet sb-btn-small"
+            aria-expanded={progressOpen}
+            onClick={() => {
+              setWorkoutsOpen(false);
+              setProgressOpen((o) => !o);
+            }}
+            disabled={running}
+          >
+            {s.progress.open}
           </button>
           {current && !own && (
             <button
