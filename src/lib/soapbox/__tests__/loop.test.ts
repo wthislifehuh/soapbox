@@ -118,8 +118,9 @@ describe("pickCurveballs", () => {
   });
 
   it("asks what the chosen audience would ask", () => {
-    const cfo = pickCurveballs(pitch, 5, 1, "cfo");
+    const cfo = pickCurveballs(pitch, 99, 1, "cfo");
     expect(cfo).toContain("What does it cost, and what's the payback?");
+    expect(cfo).not.toContain("Who maintains it after launch?");
   });
 
   it("draws Hot Seat interruptions from the interruption pool only", () => {

@@ -39,6 +39,10 @@ export interface SheetParts {
   pad: ReactNode;
   /** Type-instead: the answer box. */
   typed: ReactNode;
+  /** While speaking: input level and the filler counter. */
+  live: ReactNode;
+  /** After the rep: what the audio and the words said. */
+  review: ReactNode;
 }
 
 export interface StageSteps {
@@ -104,9 +108,11 @@ export function StageSheet({
         {parts.meta}
         <div className="sb-controls">
           {parts.clock}
+          {parts.live}
           {parts.actions}
         </div>
         {parts.typed}
+        {parts.review}
         {parts.framework?.("row")}
         {parts.detail}
       </div>
@@ -173,6 +179,7 @@ export function NotebookSheet({ parts }: { parts: SheetParts }) {
           {framework ? parts.detail : null}
           {parts.pad}
           {parts.typed}
+          {parts.review}
         </div>
         <div className="sb-ribbon">
           <LeverNote>{s.notes.ribbon}</LeverNote>
@@ -180,6 +187,7 @@ export function NotebookSheet({ parts }: { parts: SheetParts }) {
         </div>
         <div className="sb-page-foot sb-controls">
           {parts.clock}
+          {parts.live}
           {parts.actions}
         </div>
       </div>
@@ -239,9 +247,11 @@ export function AgendaSheet({ parts, length }: AgendaProps) {
             <div className="sb-item-body">
               <div className="sb-controls">
                 {parts.clock}
+                {parts.live}
                 {parts.actions}
               </div>
               {parts.typed}
+              {parts.review}
             </div>
           </li>
         </ol>

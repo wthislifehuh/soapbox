@@ -17,6 +17,19 @@
  * empty drum, which is also exactly what a first visit looks like.
  */
 
+import { fillers as countFillers } from "@/lib/soapbox/analysis";
+import { analyseLevels } from "@/lib/soapbox/audio/levels";
+import {
+  Recorder,
+  type RecorderError,
+  type Take,
+  recordingSupported,
+} from "@/lib/soapbox/audio/recorder";
+import {
+  type TranscribeError,
+  Transcriber,
+  transcriptionSupported,
+} from "@/lib/soapbox/audio/transcribe";
 import {
   ALL_CARDS,
   cardById,
@@ -38,6 +51,7 @@ import {
   loadNotes,
   saveNotes,
 } from "@/lib/soapbox/notes";
+import { buildReview } from "@/lib/soapbox/review";
 import {
   DEFAULT_TIMING,
   type Filters,
@@ -71,6 +85,7 @@ import {
   scheduleInterruptions,
 } from "@/lib/soapbox/timing";
 import type { Card, Lang, Mode, Scenario } from "@/lib/soapbox/types";
+import type { Term } from "@/lib/soapbox/types";
 import type { Workout, WorkoutStep } from "@/lib/soapbox/workouts";
 import { freshSeed } from "@/lib/typewright/rng";
 import {
@@ -91,6 +106,7 @@ import { PromptReel, type ReelRows, type ReelSpin } from "./PromptReel";
 import { LightsBand, RepClock } from "./RepClock";
 import { FollowUpCard, OwnIdea, PitchOutline, TypeInstead } from "./RepPanels";
 import { ResearchPad } from "./ResearchPad";
+import { LiveMeter, ReviewPanel } from "./ReviewPanel";
 import {
   AgendaSheet,
   NotebookSheet,
@@ -250,6 +266,21 @@ export function SoapboxApp() {
   const [typed, setTyped] = useState("");
   const [notes, setNotes] = useState<ResearchNotes>(EMPTY_NOTES);
 
+  // Voice: recording, transcript and the filler counter (plan §10).
+  const [recordAble, setRecordAble] = useState(false);
+  const [transcriptAble, setTranscriptAble] = useState(false);
+  const recorderRef = useRef<Recorder | null>(null);
+  const transcriberRef = useRef<Transcriber | null>(null);
+  const [take, setTake] = useState<Take | null>(null);
+  const [talkText, setTalkText] = useState<string | null>(null);
+  const [liveFillers, setLiveFillers] = useState(0);
+  const lastFillers = useRef(0);
+  const [voiceError, setVoiceError] = useState<
+    RecorderError | TranscribeError | null
+  >(null);
+  const [transcriptError, setTranscriptError] =
+    useState<TranscribeError | null>(null);
+
   // ── mount: stored prefs, then a shared card if the URL names one ──────────
   useEffect(() => {
     let next = loadPrefs();
@@ -271,6 +302,8 @@ export function SoapboxApp() {
     }
     setPrefs(next);
     setVoiceAble(canSpeak());
+    setRecordAble(recordingSupported());
+    setTranscriptAble(transcriptionSupported());
     setHydrated(true);
   }, []);
 
@@ -437,6 +470,130 @@ export function SoapboxApp() {
     say,
     sayAloud,
   ]);
+
+  // ── voice: start with the talk, stop at the review ───────────────────────
+  const discardTake = useCallback(() => {
+    setTake((old) => {
+      if (old) URL.revokeObjectURL(old.url);
+      return null;
+    });
+  }, []);
+
+  /** A soft tick when the filler counter goes up; nothing if audio is unavailable. */
+  const tick = useCallback(() => {
+    try {
+      const Ctx = window.AudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.09);
+      osc.onended = () => ctx.close();
+    } catch {
+      // no audio output; the counter still shows
+    }
+  }, []);
+
+  const startVoice = useCallback(() => {
+    discardTake();
+    setTalkText(null);
+    setLiveFillers(0);
+    lastFillers.current = 0;
+    setVoiceError(null);
+    setTranscriptError(null);
+    if (prefs.record && recordAble) {
+      const rec = new Recorder();
+      recorderRef.current = rec;
+      rec.start().then((err) => {
+        if (err) {
+          setVoiceError(err);
+          recorderRef.current = null;
+        }
+      });
+    }
+    if (prefs.transcript && transcriptAble) {
+      const tr = new Transcriber(
+        lang,
+        (finalText, interim) => {
+          if (!prefs.buzzer) return;
+          const n = countFillers(`${finalText} ${interim}`, lang).total;
+          if (n > lastFillers.current) tick();
+          lastFillers.current = n;
+          setLiveFillers(n);
+        },
+        (err) => setTranscriptError(err),
+      );
+      transcriberRef.current = tr;
+      tr.start();
+    }
+  }, [
+    prefs.record,
+    prefs.transcript,
+    prefs.buzzer,
+    recordAble,
+    transcriptAble,
+    lang,
+    discardTake,
+    tick,
+  ]);
+
+  /** Snapshot what was said during the talk, before any follow-up answers. */
+  const snapshotTalk = useCallback(() => {
+    const tr = transcriberRef.current;
+    if (tr) setTalkText(tr.text());
+  }, []);
+
+  const stopVoice = useCallback((keep: boolean) => {
+    const tr = transcriberRef.current;
+    transcriberRef.current = null;
+    if (tr) {
+      const all = tr.stop();
+      setTalkText((prev) => prev ?? all);
+    }
+    const rec = recorderRef.current;
+    recorderRef.current = null;
+    if (!rec) return;
+    if (!keep) {
+      rec.cancel();
+      return;
+    }
+    rec.stop().then((t) => setTake(t));
+  }, []);
+
+  const voicePhase = useRef(rep.phase);
+  useEffect(() => {
+    const prev = voicePhase.current;
+    if (prev === rep.phase) return;
+    voicePhase.current = rep.phase;
+    if (rep.phase === "speak") startVoice();
+    if (prev === "speak" && rep.phase !== "speak") snapshotTalk();
+    if (rep.phase === "review") stopVoice(true);
+    if (rep.phase === "idle") {
+      stopVoice(false);
+      discardTake();
+      setTalkText(null);
+    }
+  }, [rep.phase, startVoice, snapshotTalk, stopVoice, discardTake]);
+
+  // Let go of the microphone if the page goes away mid-rep.
+  useEffect(
+    () => () => {
+      recorderRef.current?.cancel();
+      transcriberRef.current?.stop();
+    },
+    [],
+  );
+
+  const langTerms = useMemo(
+    () =>
+      ALL_CARDS.filter((c): c is Term => c.kind === "term" && c.lang === lang),
+    [lang],
+  );
 
   // ── research notes follow the card ───────────────────────────────────────
   const notesFor = mode === "research" && deckCard ? deckCard.id : null;
@@ -667,6 +824,11 @@ export function SoapboxApp() {
         return;
       }
       if (!keyIsFree(e)) return;
+      if ((e.key === "r" || e.key === "R") && !running && recordAble) {
+        e.preventDefault();
+        setPrefs((p) => ({ ...p, record: !p.record }));
+        return;
+      }
       if (e.key === " ") {
         e.preventDefault();
         if (!running) doSpin();
@@ -889,6 +1051,59 @@ export function SoapboxApp() {
             />
           )}
         </div>
+        <div className="sb-options">
+          {recordAble && (
+            <Toggle
+              label={s.voice.record}
+              on={prefs.record}
+              onChange={(on) => setPrefs((p) => ({ ...p, record: on }))}
+              disabled={running}
+            />
+          )}
+          <Toggle
+            label={s.voice.transcript}
+            on={prefs.transcript && transcriptAble}
+            onChange={(on) => setPrefs((p) => ({ ...p, transcript: on }))}
+            disabled={running || !transcriptAble}
+          />
+          {prefs.transcript && transcriptAble && (
+            <Toggle
+              label={s.voice.buzzer}
+              on={prefs.buzzer}
+              onChange={(on) => setPrefs((p) => ({ ...p, buzzer: on }))}
+              disabled={running}
+            />
+          )}
+        </div>
+        {prefs.record && recordAble && (
+          <p className="sb-note sb-voice-note">{s.voice.recordHint}</p>
+        )}
+        {prefs.transcript && transcriptAble && (
+          <p className="sb-note sb-voice-note">{s.voice.transcriptHint}</p>
+        )}
+        {hydrated && !transcriptAble && prefs.transcript && (
+          <p className="sb-note sb-voice-note">
+            {s.voice.transcriptUnsupported}
+          </p>
+        )}
+        {voiceError && (
+          <output className="sb-note sb-voice-error">
+            {voiceError === "denied"
+              ? s.voice.micDenied
+              : voiceError === "unavailable"
+                ? s.voice.micUnavailable
+                : s.voice.recordUnsupported}
+          </output>
+        )}
+        {transcriptError && (
+          <output className="sb-note sb-voice-error">
+            {transcriptError === "denied"
+              ? s.voice.transcriptDenied
+              : transcriptError === "network"
+                ? s.voice.network
+                : s.voice.transcriptUnsupported}
+          </output>
+        )}
         <RelaxedNote relaxed={deck.relaxed} />
       </div>
     ),
@@ -932,6 +1147,53 @@ export function SoapboxApp() {
     clock: <RepClock state={rep} now={now} />,
     actions,
     followUp: followUpCard,
+    live:
+      rep.phase === "speak" &&
+      (recorderRef.current ||
+        (prefs.transcript && prefs.buzzer && transcriberRef.current)) ? (
+        <LiveMeter
+          level={recorderRef.current ? recorderRef.current.level() : null}
+          fillers={
+            prefs.transcript && prefs.buzzer && transcriberRef.current
+              ? liveFillers
+              : null
+          }
+        />
+      ) : null,
+    review:
+      rep.phase === "review" ? (
+        <ReviewPanel
+          review={buildReview({
+            lang,
+            mode,
+            card: current,
+            transcript: talkText,
+            typed: prefs.silent ? typed : null,
+            spokeMs: rep.log.find((r) => r.phase === "speak")?.elapsedMs ?? 0,
+            levels: take
+              ? analyseLevels(
+                  take.levels.filter(
+                    (l) =>
+                      l.t <=
+                      (rep.log.find((r) => r.phase === "speak")?.elapsedMs ??
+                        Number.POSITIVE_INFINITY),
+                  ),
+                )
+              : null,
+            terms: langTerms,
+          })}
+          take={take}
+          transcript={talkText}
+          typed={prefs.silent ? typed : null}
+          empty={
+            !take &&
+            !talkText?.trim() &&
+            !(prefs.silent && typed.trim()) &&
+            !prefs.record &&
+            !prefs.transcript
+          }
+        />
+      ) : null,
     ownIdea: isPitch ? (
       <OwnIdea
         active={own}

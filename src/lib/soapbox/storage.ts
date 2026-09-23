@@ -48,6 +48,12 @@ export interface Prefs {
   silent: boolean;
   /** Show curveballs and interruptions without reading them aloud. */
   muted: boolean;
+  /** Record the talk on this device (plan §10.1). */
+  record: boolean;
+  /** Opt-in live transcript through the browser speech service (plan §10.2). */
+  transcript: boolean;
+  /** The live filler counter (plan §9.3). */
+  buzzer: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -58,6 +64,9 @@ export const DEFAULT_PREFS: Prefs = {
   followUps: {},
   silent: false,
   muted: false,
+  record: false,
+  transcript: false,
+  buzzer: false,
 };
 
 function read(key: string): unknown {
@@ -178,6 +187,9 @@ export function sanitizePrefs(stored: unknown): Prefs {
     followUps,
     silent: s.silent === true,
     muted: s.muted === true,
+    record: s.record === true,
+    transcript: s.transcript === true,
+    buzzer: s.buzzer === true,
   };
 }
 

@@ -144,6 +144,9 @@ describe("storage", () => {
       followUps: { interview: false },
       silent: true,
       muted: false,
+      record: true,
+      transcript: false,
+      buzzer: true,
     };
     savePrefs(prefs);
     expect(loadPrefs()).toEqual(prefs);

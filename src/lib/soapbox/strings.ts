@@ -171,6 +171,58 @@ export interface Strings {
     quit: string;
     done: (title: string) => string;
   };
+  voice: {
+    record: string;
+    transcript: string;
+    buzzer: string;
+    recordHint: string;
+    transcriptHint: string;
+    transcriptUnsupported: string;
+    recordUnsupported: string;
+    micDenied: string;
+    micUnavailable: string;
+    transcriptDenied: string;
+    network: string;
+    level: string;
+    fillersLive: (n: number) => string;
+  };
+  review: {
+    heading: string;
+    heuristic: string;
+    firstWord: string;
+    firstWordNote: (ms: number) => string;
+    pauses: string;
+    pausesNote: (n: number, longest: string) => string;
+    noPauses: string;
+    pace: string;
+    wpm: (n: number) => string;
+    paceNote: Record<"slow" | "steady" | "fast", string>;
+    fillers: string;
+    fillersNone: string;
+    fillersMs: string;
+    hedges: string;
+    point: string;
+    pointYes: string;
+    pointNo: string;
+    ask: string;
+    askYes: string;
+    askNo: string;
+    questionBack: string;
+    questionYes: string;
+    questionNo: string;
+    term: string;
+    termUsed: (term: string, where: string) => string;
+    termMissed: (term: string) => string;
+    where: Record<"early" | "middle" | "late", string>;
+    jargon: string;
+    jargonNote: (n: number, perMin: number) => string;
+    jargonWarn: string;
+    transcript: string;
+    typed: string;
+    playback: string;
+    download: string;
+    nothing: string;
+  };
   footer: {
     copy: string;
     copied: string;
@@ -399,6 +451,76 @@ export const EN: Strings = {
     progress: (title, step, total) => `${title}: rep ${step} of ${total}`,
     quit: "Leave workout",
     done: (title) => `${title} done.`,
+  },
+  voice: {
+    record: "Record",
+    transcript: "Live transcript",
+    buzzer: "Filler counter",
+    recordHint: "Audio stays on this device. Nothing is uploaded.",
+    transcriptHint:
+      "Live transcript uses your browser's speech service. In Chrome, audio is processed by Google.",
+    transcriptUnsupported:
+      "This browser has no speech recognition, so pace and fillers are off. Pauses still work when recording.",
+    recordUnsupported: "This browser can't record audio here.",
+    micDenied:
+      "The microphone is blocked. Allow it in the address bar to record.",
+    micUnavailable: "No microphone was found.",
+    transcriptDenied:
+      "Speech recognition was blocked, so there is no transcript for this rep.",
+    network:
+      "The speech service couldn't be reached; the transcript may be incomplete.",
+    level: "Input level",
+    fillersLive: (n) => `${n} filler${n === 1 ? "" : "s"} so far`,
+  },
+  review: {
+    heading: "How it went",
+    heuristic:
+      "Counted, not judged. Anything marked “looks like” is a guess from the words.",
+    firstWord: "First word",
+    firstWordNote: (ms) =>
+      ms <= 3_000
+        ? "a quick start"
+        : ms <= 6_000
+          ? "a steady start"
+          : "a slow start: say the first sentence before it's perfect",
+    pauses: "Pauses",
+    pausesNote: (n, longest) => `${n} over a second; the longest ${longest}`,
+    noPauses: "none over a second",
+    pace: "Pace",
+    wpm: (n) => `${n} words a minute`,
+    paceNote: {
+      slow: "on the slow side",
+      steady: "conversational",
+      fast: "quick: try pausing after your key point",
+    },
+    fillers: "Fillers",
+    fillersNone: "none heard",
+    fillersMs:
+      "Words you leaned on (not a fault in Malay: just worth noticing)",
+    hedges: "Hedges",
+    point: "Point first",
+    pointYes: "Looks like you gave your point early.",
+    pointNo: "Looks like the point came late. Try opening with it.",
+    ask: "The ask",
+    askYes: "Looks like you ended on a clear ask.",
+    askNo: "Looks like there was no clear ask at the end.",
+    questionBack: "Hit it back",
+    questionYes: "Looks like you handed the conversation back.",
+    questionNo: "Looks like you didn't ask one back.",
+    term: "Target",
+    termUsed: (term, where) => `You used “${term}” ${where}.`,
+    termMissed: (term) => `“${term}” didn't come up.`,
+    where: { early: "early on", middle: "midway", late: "near the end" },
+    jargon: "Jargon",
+    jargonNote: (n, perMin) =>
+      `${n} buzzword${n === 1 ? "" : "s"}, ${perMin} a minute`,
+    jargonWarn: "That's a lot. Say one of them plainly next time.",
+    transcript: "Transcript",
+    typed: "What you typed",
+    playback: "Your recording",
+    download: "Download",
+    nothing:
+      "Turn on Record or Live transcript to see pace, pauses and fillers here.",
   },
   footer: {
     copy: "Copy link to this prompt",
@@ -635,6 +757,75 @@ export const MS: Strings = {
       `${title}: pusingan ${step} daripada ${total}`,
     quit: "Keluar latihan",
     done: (title) => `${title} selesai.`,
+  },
+  voice: {
+    record: "Rakam",
+    transcript: "Transkrip langsung",
+    buzzer: "Kiraan pengisi",
+    recordHint: "Audio kekal pada peranti ini. Tiada apa-apa dimuat naik.",
+    transcriptHint:
+      "Transkrip langsung menggunakan perkhidmatan pertuturan pelayar anda. Dalam Chrome, audio diproses oleh Google.",
+    transcriptUnsupported:
+      "Pelayar ini tiada pengecaman pertuturan, jadi kadar dan pengisi tidak tersedia. Jeda masih boleh diukur semasa merakam.",
+    recordUnsupported: "Pelayar ini tidak dapat merakam audio di sini.",
+    micDenied: "Mikrofon disekat. Benarkan di bar alamat untuk merakam.",
+    micUnavailable: "Tiada mikrofon ditemui.",
+    transcriptDenied:
+      "Pengecaman pertuturan disekat, jadi tiada transkrip untuk pusingan ini.",
+    network:
+      "Perkhidmatan pertuturan tidak dapat dihubungi; transkrip mungkin tidak lengkap.",
+    level: "Tahap input",
+    fillersLive: (n) => `${n} kata pengisi setakat ini`,
+  },
+  review: {
+    heading: "Bagaimana tadi",
+    heuristic:
+      "Dikira, bukan dinilai. Apa-apa yang bertanda “nampaknya” ialah tekaan daripada perkataan.",
+    firstWord: "Perkataan pertama",
+    firstWordNote: (ms) =>
+      ms <= 3_000
+        ? "mula dengan cepat"
+        : ms <= 6_000
+          ? "mula dengan tenang"
+          : "mula agak lambat: sebut ayat pertama walaupun belum sempurna",
+    pauses: "Jeda",
+    pausesNote: (n, longest) => `${n} lebih sesaat; paling lama ${longest}`,
+    noPauses: "tiada yang lebih sesaat",
+    pace: "Kadar",
+    wpm: (n) => `${n} perkataan seminit`,
+    paceNote: {
+      slow: "agak perlahan",
+      steady: "seperti berbual",
+      fast: "laju: cuba berhenti sejenak selepas poin utama",
+    },
+    fillers: "Pengisi",
+    fillersNone: "tiada yang didengar",
+    fillersMs:
+      "Perkataan yang sering diulang (bukan kesalahan dalam bahasa Melayu, sekadar untuk disedari)",
+    hedges: "Pelembut",
+    point: "Poin dahulu",
+    pointYes: "Nampaknya anda menyebut poin awal-awal.",
+    pointNo: "Nampaknya poin datang lambat. Cuba mulakan dengannya.",
+    ask: "Permintaan",
+    askYes: "Nampaknya anda menutup dengan permintaan yang jelas.",
+    askNo: "Nampaknya tiada permintaan yang jelas di hujung.",
+    questionBack: "Tanya semula",
+    questionYes: "Nampaknya anda menyerahkan giliran semula.",
+    questionNo: "Nampaknya anda tidak bertanya semula.",
+    term: "Sasaran",
+    termUsed: (term, where) => `Anda menggunakan “${term}” ${where}.`,
+    termMissed: (term) => `“${term}” tidak disebut.`,
+    where: { early: "di awal", middle: "di tengah", late: "di hujung" },
+    jargon: "Jargon",
+    jargonNote: (n, perMin) => `${n} kata popular, ${perMin} seminit`,
+    jargonWarn:
+      "Itu banyak. Sebut salah satunya dengan bahasa biasa lain kali.",
+    transcript: "Transkrip",
+    typed: "Apa yang anda taip",
+    playback: "Rakaman anda",
+    download: "Muat turun",
+    nothing:
+      "Hidupkan Rakam atau Transkrip langsung untuk melihat kadar, jeda dan pengisi di sini.",
   },
   footer: {
     copy: "Salin pautan topik ini",
