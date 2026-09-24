@@ -3644,3 +3644,286 @@
     height: 0.7rem;
     border-radius: 3px;
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  FOCUS — the page while a rep runs
+ *
+ *  Everything else leaves: no tabs, no filters, no footer. Preparing, the
+ *  prompt is the headline and the notes pad sits beside it; speaking, a big
+ *  ring counts down in the timing lights' colours with the notes read-only
+ *  beside it. The review brings the full page back.
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-focus {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+    padding: 1.25rem var(--sb-gutter) 2.5rem;
+    outline: none;
+    animation: sb-focus-in 360ms var(--sb-ease) both;
+}
+
+.sb-focus-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 82rem;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.sb-focus-mark {
+    font-family: var(--sb-hand);
+    font-size: 1.7rem;
+    line-height: 1;
+    color: var(--sb-brown);
+}
+
+.sb-focus-stage {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(1.25rem, 3.5vh, 2.5rem);
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding-block: clamp(1rem, 4vh, 3rem);
+}
+
+.sb-focus-head {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    max-width: 44ch;
+    text-align: center;
+}
+
+.sb-focus-prompt {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+    font-weight: 500;
+    line-height: 1.12;
+    text-wrap: balance;
+    color: var(--sb-ink);
+}
+
+/* Speaking, the prompt steps back so the ring can lead. */
+.sb-focus:is([data-phase="speak"], [data-phase="curveball"]) .sb-focus-prompt {
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    color: var(--sb-ink-2);
+}
+
+.sb-focus-body {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
+    width: 100%;
+}
+
+.sb-focus-main {
+    display: grid;
+    justify-items: center;
+    gap: 1.1rem;
+    width: 100%;
+    max-width: 40rem;
+}
+
+.sb-focus-main > .sb-followup,
+.sb-focus-main > .sb-typed {
+    width: 100%;
+}
+
+.sb-focus-main > .sb-typed textarea {
+    width: 100%;
+}
+
+.sb-focus-actions .sb-actions {
+    justify-content: center;
+}
+
+.sb-focus-notes {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    width: 100%;
+    max-width: 40rem;
+}
+
+.sb-focus-notes-card {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem 1.15rem 1.1rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 14px;
+    background: var(--sb-sheet);
+}
+
+.sb-focus-textarea {
+    min-height: 11rem;
+}
+
+.sb-focus-notes-text {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-size: 1.15rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: var(--sb-ink);
+}
+
+.sb-focus-outline {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--sb-serif);
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+.sb-focus-outline-beat {
+    display: block;
+    font-family: var(--sb-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-brown);
+}
+
+@media (min-width: 60rem) {
+    .sb-focus-body[data-with-notes] {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+        align-items: center;
+        justify-items: stretch;
+        gap: 3.5rem;
+    }
+
+    .sb-focus-body[data-with-notes] .sb-focus-main {
+        justify-self: center;
+    }
+}
+
+/* The ring: counts down the phase in the timing lights' colours. */
+.sb-ring {
+    --ring: 11.5rem;
+    --ring-ink: var(--sb-brown-2);
+    position: relative;
+    width: var(--ring);
+    aspect-ratio: 1;
+}
+
+.sb-focus:is([data-phase="speak"], [data-phase="curveball"]) .sb-ring {
+    --ring: min(24rem, 60vmin);
+}
+
+.sb-ring[data-tone="none"],
+.sb-ring[data-tone="followup"] {
+    --ring-ink: var(--sb-brown);
+}
+
+.sb-ring[data-tone="green"] {
+    --ring-ink: var(--sb-go);
+}
+
+.sb-ring[data-tone="amber"] {
+    --ring-ink: var(--sb-warn);
+}
+
+.sb-ring[data-tone="red"],
+.sb-ring[data-tone="over"] {
+    --ring-ink: var(--sb-stop);
+}
+
+.sb-ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.sb-ring-track {
+    fill: none;
+    stroke: var(--sb-rule);
+    stroke-width: 7;
+}
+
+.sb-ring-fill {
+    fill: none;
+    stroke: var(--ring-ink);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition:
+        stroke-dashoffset 200ms linear,
+        stroke 400ms ease;
+}
+
+.sb-ring-face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.2rem;
+    text-align: center;
+}
+
+.sb-ring-label {
+    font-family: var(--sb-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sb-ink-2);
+}
+
+.sb-ring-time {
+    font-family: var(--sb-mono);
+    font-size: calc(var(--ring) * 0.2);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    color: var(--sb-ink);
+}
+
+.sb-ring[data-tone="over"] .sb-ring-time {
+    color: var(--sb-stop);
+}
+
+.sb-ring[data-paused] .sb-ring-time {
+    opacity: 0.55;
+}
+
+.sb-ring-note {
+    font-size: 0.85rem;
+    color: var(--sb-ink-2);
+}
+
+@keyframes sb-focus-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 40rem) {
+    .sb-focus {
+        padding-top: 1rem;
+    }
+
+    .sb-focus:is([data-phase="speak"], [data-phase="curveball"]) .sb-ring {
+        --ring: min(17.5rem, 74vw);
+    }
+
+    .sb-focus-prompt {
+        font-size: clamp(1.6rem, 7vw, 2.1rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sb-focus {
+        animation: none;
+    }
+
+    .sb-ring-fill {
+        transition: none;
+    }
+}

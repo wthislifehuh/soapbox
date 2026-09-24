@@ -130,6 +130,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `Tira de la palanca o toca ${spin}.`,
     lever: "Tira de la palanca para un tema nuevo",
   },
+  focus: {
+    notes: "Notas",
+    notesHint: "Opcional: apunta las ideas que quieres tocar.",
+    region: "Ronda en curso",
+  },
   setup: {
     settings: "Ajustes",
     on: (n) =>

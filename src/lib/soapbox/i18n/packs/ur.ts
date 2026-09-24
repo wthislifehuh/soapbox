@@ -126,6 +126,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `ہینڈل کھینچیں، یا “${spin}” پر ٹیپ کریں۔`,
     lever: "نئے موضوع کے لیے ہینڈل کھینچیں",
   },
+  focus: {
+    notes: "نوٹس",
+    notesHint: "اختیاری: وہ نکات لکھ لیں جو آپ بیان کرنا چاہتے ہیں۔",
+    region: "راؤنڈ جاری ہے",
+  },
   setup: {
     settings: "سیٹنگز",
     on: (n) => (n === 0 ? "سب آف" : `${n} آن`),

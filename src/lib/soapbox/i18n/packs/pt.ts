@@ -129,6 +129,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `Puxe a alavanca ou toque em ${spin}.`,
     lever: "Puxe a alavanca para um tema novo",
   },
+  focus: {
+    notes: "Notas",
+    notesHint: "Opcional: anote os pontos que você quer abordar.",
+    region: "Rodada em andamento",
+  },
   setup: {
     settings: "Configurações",
     on: (n) =>

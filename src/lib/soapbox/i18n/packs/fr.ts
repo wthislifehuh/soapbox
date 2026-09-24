@@ -142,6 +142,11 @@ const strings: Strings = {
       `Tire le levier, ou touche «${NB}${spin}${NB}».`,
     lever: "Tire le levier pour un nouveau sujet",
   },
+  focus: {
+    notes: "Notes",
+    notesHint: `Facultatif${NB}: note les points que tu veux aborder.`,
+    region: "Tour en cours",
+  },
   setup: {
     settings: "Réglages",
     on: (n) =>

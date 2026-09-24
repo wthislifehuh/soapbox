@@ -135,6 +135,11 @@ const strings: Strings = {
       `レバーを引くか、「${spin}」をタップしてください。`,
     lever: "レバーを引いて新しいお題を出す",
   },
+  focus: {
+    notes: "メモ",
+    notesHint: "任意：話したいポイントを書き留めましょう。",
+    region: "練習中",
+  },
   setup: {
     settings: "設定",
     on: (n) => (n === 0 ? "すべてオフ" : `${n}個オン`),

@@ -99,6 +99,13 @@ export interface Strings {
     placeholderTouch: (spin: string) => string;
     lever: string;
   };
+  /** The focus view while a rep runs. */
+  focus: {
+    notes: string;
+    notesHint: string;
+    /** The view's accessible name. */
+    region: string;
+  };
   /** The fold that holds the filters and the on/off settings. */
   setup: {
     settings: string;
@@ -502,6 +509,11 @@ export const EN: Strings = {
     placeholder: "Pull the lever, or press Space.",
     placeholderTouch: (spin) => `Pull the lever, or tap ${spin}.`,
     lever: "Pull the lever for a new prompt",
+  },
+  focus: {
+    notes: "Notes",
+    notesHint: "Optional: jot down the points you want to hit.",
+    region: "Rep in progress",
   },
   setup: {
     settings: "Settings",
@@ -975,6 +987,11 @@ export const MS: Strings = {
     placeholder: "Tarik tuil, atau tekan Space.",
     placeholderTouch: (spin) => `Tarik tuil, atau ketik ${spin}.`,
     lever: "Tarik tuil untuk topik baharu",
+  },
+  focus: {
+    notes: "Nota",
+    notesHint: "Pilihan: catat poin yang anda mahu sampaikan.",
+    region: "Pusingan sedang berjalan",
   },
   setup: {
     settings: "Tetapan",

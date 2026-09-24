@@ -136,6 +136,7 @@ import type { Term } from "@/lib/soapbox/types";
 import type { Workout, WorkoutStep } from "@/lib/soapbox/workouts";
 import { freshSeed } from "@/lib/typewright/rng";
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -147,6 +148,7 @@ import { flushSync } from "react-dom";
 import { CardDetail, CardMeta } from "./CardDetail";
 import { CoachPanel, CoachSettingsPanel, type CoachState } from "./Coach";
 import { FilterBar, RelaxedNote, TimingPills, Toggle } from "./Controls";
+import { FocusNotes, FocusView, OutlineCard } from "./Focus";
 import { FrameworkSteps } from "./FrameworkSteps";
 import { Header } from "./Header";
 import { Lever, type LeverSkin } from "./Lever";
@@ -323,6 +325,8 @@ export function SoapboxApp() {
   const [own, setOwn] = useState<string | null>(null);
   const [outline, setOutline] = useState<string[]>([]);
   const [typed, setTyped] = useState("");
+  /** Notes jotted while thinking, read back while speaking (focus view). */
+  const [repNotes, setRepNotes] = useState("");
   const [notes, setNotes] = useState<ResearchNotes>(EMPTY_NOTES);
 
   // Voice: recording, transcript and the filler counter (plan §10).
@@ -737,6 +741,7 @@ export function SoapboxApp() {
   const resetRepPanels = useCallback(() => {
     setOutline([]);
     setTyped("");
+    setRepNotes("");
   }, []);
 
   const doSpin = useCallback(() => {
@@ -942,6 +947,28 @@ export function SoapboxApp() {
   };
 
   const inWorkoutReview = !!run && !run.finished && rep.phase === "review";
+
+  // ── the focus view: the page clears while a rep runs ─────────────────────
+  const focusRef = useRef<HTMLElement>(null);
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    const before = wasRunning.current;
+    wasRunning.current = running;
+    if (running && !before) {
+      window.scrollTo({ top: 0 });
+      // Focus the view itself, not a button, so Space can never end a talk
+      // by accident and Enter still means "next".
+      focusRef.current?.focus({ preventScroll: true });
+    }
+    if (!running && before && rep.phase === "review") {
+      window.requestAnimationFrame(() =>
+        document.querySelector(".sb-main .sb-controls")?.scrollIntoView({
+          block: "start",
+          behavior: reducedMotion() ? "auto" : "smooth",
+        }),
+      );
+    }
+  }, [running, rep.phase]);
 
   // ── the review, and the line it leaves in the progress log ───────────────
   const spoke = rep.log.find((r) => r.phase === "speak")?.elapsedMs ?? 0;
@@ -1697,6 +1724,32 @@ export function SoapboxApp() {
       ) : null,
   };
 
+  const preparing = rep.phase === "prep" || rep.phase === "think";
+  const focusNotes: ReactNode = !running ? null : mode === "research" &&
+    deckCard ? (
+    <ResearchPad notes={notes} onChange={updateNotes} phase={rep.phase} />
+  ) : isPitch && fw ? (
+    preparing ? (
+      <PitchOutline
+        framework={fw}
+        values={outline}
+        onChange={setOutline}
+        disabled={false}
+      />
+    ) : outline.some((v) => v?.trim()) ? (
+      <OutlineCard framework={fw} values={outline} />
+    ) : null
+  ) : preparing || repNotes.trim() ? (
+    <FocusNotes
+      value={repNotes}
+      onChange={setRepNotes}
+      editable={preparing}
+      placeholder={
+        fw ? fw.beats.map((b) => local(b.label, lang)).join(" → ") : undefined
+      }
+    />
+  ) : null;
+
   const steps: StageSteps = {
     at: !current
       ? 0
@@ -1719,200 +1772,224 @@ export function SoapboxApp() {
         data-running={running ? "" : undefined}
         lang={lang}
       >
-        <Header
-          mode={mode}
-          onMode={changeMode}
-          lang={lang}
-          onLang={changeLang}
-          langBusy={langBusy}
-        />
-
-        {run && (
-          <div className="sb-strip-wrap">
-            <WorkoutStrip
-              workout={run.workout}
-              step={run.step}
-              finished={run.finished}
-              onQuit={() => setRun(null)}
-            />
-          </div>
+        {running && current && (
+          <FocusView
+            ref={focusRef}
+            state={rep}
+            now={now}
+            prompt={cardText(current)}
+            meta={parts.meta}
+            framework={parts.framework?.("column") ?? null}
+            notes={focusNotes}
+            followUp={parts.followUp}
+            live={parts.live}
+            typed={parts.typed}
+            actions={parts.actions}
+          />
         )}
 
-        {dailyActive && daily && !run && (
-          <div className="sb-strip-wrap">
-            <div className="sb-workout-strip sb-daily-strip">
-              <p className="sb-workout-strip-title">
-                {s.daily.strip(formatDay(daily, lang))}
-              </p>
-              {dailyStreak && dailyStreak.current > 0 && (
-                <p className="sb-daily-streak">
-                  {dailyStreak.doneToday && (
-                    <InkTick className="sb-workout-tick" />
+        {!running && (
+          <>
+            <Header
+              mode={mode}
+              onMode={changeMode}
+              lang={lang}
+              onLang={changeLang}
+              langBusy={langBusy}
+            />
+
+            {run && (
+              <div className="sb-strip-wrap">
+                <WorkoutStrip
+                  workout={run.workout}
+                  step={run.step}
+                  finished={run.finished}
+                  onQuit={() => setRun(null)}
+                />
+              </div>
+            )}
+
+            {dailyActive && daily && !run && (
+              <div className="sb-strip-wrap">
+                <div className="sb-workout-strip sb-daily-strip">
+                  <p className="sb-workout-strip-title">
+                    {s.daily.strip(formatDay(daily, lang))}
+                  </p>
+                  {dailyStreak && dailyStreak.current > 0 && (
+                    <p className="sb-daily-streak">
+                      {dailyStreak.doneToday && (
+                        <InkTick className="sb-workout-tick" />
+                      )}
+                      {s.daily.streak(dailyStreak.current)}
+                    </p>
                   )}
-                  {s.daily.streak(dailyStreak.current)}
-                </p>
+                  <button
+                    type="button"
+                    className="sb-btn sb-btn-quiet sb-btn-small"
+                    onClick={() => setDaily(null)}
+                  >
+                    {s.daily.leave}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <main className="sb-main">
+              {sheet === "stage" && <StageSheet parts={parts} steps={steps} />}
+              {sheet === "notebook" && <NotebookSheet parts={parts} />}
+              {sheet === "agenda" && (
+                <AgendaSheet
+                  parts={parts}
+                  length={clock(prepMs + rep.plan.thinkMs + rep.plan.speakMs)}
+                />
               )}
+            </main>
+
+            {workoutsOpen && (
+              <div className="sb-main">
+                <WorkoutList
+                  onStart={startWorkout}
+                  onClose={() => setWorkoutsOpen(false)}
+                />
+              </div>
+            )}
+
+            {progressOpen && (
+              <div className="sb-main">
+                <Progress
+                  history={history}
+                  streak={dailyStreak}
+                  onClear={clearData}
+                  onClose={() => setProgressOpen(false)}
+                />
+              </div>
+            )}
+
+            {coachOpen && (
+              <div className="sb-main">
+                <CoachSettingsPanel
+                  settings={coachSettings}
+                  onSettings={setCoachSettings}
+                  keyVersion={keyVersion}
+                  onKeyChange={() => setKeyVersion((v) => v + 1)}
+                  onClose={() => setCoachOpen(false)}
+                />
+              </div>
+            )}
+
+            <footer className="sb-foot">
               <button
                 type="button"
                 className="sb-btn sb-btn-quiet sb-btn-small"
-                onClick={() => setDaily(null)}
+                onClick={startDaily}
+                disabled={running || !hydrated}
               >
-                {s.daily.leave}
+                {dailyStreak?.doneToday && (
+                  <InkTick className="sb-workout-tick" />
+                )}
+                {s.daily.open}
+                {dailyStreak && dailyStreak.current > 0 && (
+                  <span className="sb-foot-count">
+                    {s.daily.streak(dailyStreak.current)}
+                  </span>
+                )}
               </button>
-            </div>
-          </div>
+              <button
+                type="button"
+                className="sb-btn sb-btn-quiet sb-btn-small"
+                aria-expanded={workoutsOpen}
+                onClick={() => {
+                  setProgressOpen(false);
+                  setCoachOpen(false);
+                  setWorkoutsOpen((o) => !o);
+                }}
+                disabled={running}
+              >
+                {s.workouts.open}
+              </button>
+              <button
+                type="button"
+                className="sb-btn sb-btn-quiet sb-btn-small"
+                aria-expanded={progressOpen}
+                onClick={() => {
+                  setWorkoutsOpen(false);
+                  setCoachOpen(false);
+                  setProgressOpen((o) => !o);
+                }}
+                disabled={running}
+              >
+                {s.progress.open}
+              </button>
+              <button
+                type="button"
+                className="sb-btn sb-btn-quiet sb-btn-small"
+                aria-expanded={coachOpen}
+                onClick={() => {
+                  setWorkoutsOpen(false);
+                  setProgressOpen(false);
+                  setCoachOpen((o) => !o);
+                }}
+              >
+                {s.coach.open}
+              </button>
+              {current && !own && (
+                <button
+                  type="button"
+                  className="sb-btn sb-btn-quiet sb-btn-small"
+                  onClick={copyLink}
+                >
+                  <IconLink />
+                  {copied ? s.footer.copied : s.footer.copy}
+                </button>
+              )}
+              <div className="sb-keys">
+                <button
+                  type="button"
+                  className="sb-btn sb-btn-quiet sb-btn-small"
+                  aria-expanded={keysOpen}
+                  aria-controls="sb-keys-list"
+                  onClick={() => setKeysOpen((o) => !o)}
+                >
+                  <IconKeys />
+                  {s.footer.keys}
+                </button>
+                {keysOpen && (
+                  <dl id="sb-keys-list" className="sb-keys-list">
+                    <div>
+                      <dt>
+                        <kbd>Space</kbd>
+                      </dt>
+                      <dd>{s.footer.keySpin}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <kbd>Enter</kbd>
+                      </dt>
+                      <dd>{s.footer.keyEnter}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <kbd>Esc</kbd>
+                      </dt>
+                      <dd>{s.footer.keyEsc}</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        <kbd>?</kbd>
+                      </dt>
+                      <dd>{s.footer.keyHelp}</dd>
+                    </div>
+                  </dl>
+                )}
+              </div>
+            </footer>
+          </>
         )}
 
-        <main className="sb-main">
-          {sheet === "stage" && <StageSheet parts={parts} steps={steps} />}
-          {sheet === "notebook" && <NotebookSheet parts={parts} />}
-          {sheet === "agenda" && (
-            <AgendaSheet
-              parts={parts}
-              length={clock(prepMs + rep.plan.thinkMs + rep.plan.speakMs)}
-            />
-          )}
-        </main>
-
-        {workoutsOpen && (
-          <div className="sb-main">
-            <WorkoutList
-              onStart={startWorkout}
-              onClose={() => setWorkoutsOpen(false)}
-            />
-          </div>
-        )}
-
-        {progressOpen && (
-          <div className="sb-main">
-            <Progress
-              history={history}
-              streak={dailyStreak}
-              onClear={clearData}
-              onClose={() => setProgressOpen(false)}
-            />
-          </div>
-        )}
-
-        {coachOpen && (
-          <div className="sb-main">
-            <CoachSettingsPanel
-              settings={coachSettings}
-              onSettings={setCoachSettings}
-              keyVersion={keyVersion}
-              onKeyChange={() => setKeyVersion((v) => v + 1)}
-              onClose={() => setCoachOpen(false)}
-            />
-          </div>
-        )}
-
-        <footer className="sb-foot">
-          <button
-            type="button"
-            className="sb-btn sb-btn-quiet sb-btn-small"
-            onClick={startDaily}
-            disabled={running || !hydrated}
-          >
-            {dailyStreak?.doneToday && <InkTick className="sb-workout-tick" />}
-            {s.daily.open}
-            {dailyStreak && dailyStreak.current > 0 && (
-              <span className="sb-foot-count">
-                {s.daily.streak(dailyStreak.current)}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            className="sb-btn sb-btn-quiet sb-btn-small"
-            aria-expanded={workoutsOpen}
-            onClick={() => {
-              setProgressOpen(false);
-              setCoachOpen(false);
-              setWorkoutsOpen((o) => !o);
-            }}
-            disabled={running}
-          >
-            {s.workouts.open}
-          </button>
-          <button
-            type="button"
-            className="sb-btn sb-btn-quiet sb-btn-small"
-            aria-expanded={progressOpen}
-            onClick={() => {
-              setWorkoutsOpen(false);
-              setCoachOpen(false);
-              setProgressOpen((o) => !o);
-            }}
-            disabled={running}
-          >
-            {s.progress.open}
-          </button>
-          <button
-            type="button"
-            className="sb-btn sb-btn-quiet sb-btn-small"
-            aria-expanded={coachOpen}
-            onClick={() => {
-              setWorkoutsOpen(false);
-              setProgressOpen(false);
-              setCoachOpen((o) => !o);
-            }}
-          >
-            {s.coach.open}
-          </button>
-          {current && !own && (
-            <button
-              type="button"
-              className="sb-btn sb-btn-quiet sb-btn-small"
-              onClick={copyLink}
-            >
-              <IconLink />
-              {copied ? s.footer.copied : s.footer.copy}
-            </button>
-          )}
-          <div className="sb-keys">
-            <button
-              type="button"
-              className="sb-btn sb-btn-quiet sb-btn-small"
-              aria-expanded={keysOpen}
-              aria-controls="sb-keys-list"
-              onClick={() => setKeysOpen((o) => !o)}
-            >
-              <IconKeys />
-              {s.footer.keys}
-            </button>
-            {keysOpen && (
-              <dl id="sb-keys-list" className="sb-keys-list">
-                <div>
-                  <dt>
-                    <kbd>Space</kbd>
-                  </dt>
-                  <dd>{s.footer.keySpin}</dd>
-                </div>
-                <div>
-                  <dt>
-                    <kbd>Enter</kbd>
-                  </dt>
-                  <dd>{s.footer.keyEnter}</dd>
-                </div>
-                <div>
-                  <dt>
-                    <kbd>Esc</kbd>
-                  </dt>
-                  <dd>{s.footer.keyEsc}</dd>
-                </div>
-                <div>
-                  <dt>
-                    <kbd>?</kbd>
-                  </dt>
-                  <dd>{s.footer.keyHelp}</dd>
-                </div>
-              </dl>
-            )}
-          </div>
-          <p className="sb-live" aria-live="polite">
-            {announce}
-          </p>
-        </footer>
+        {/* Outside both views, so announcements survive the swap. */}
+        <p className="sb-live" aria-live="polite">
+          {announce}
+        </p>
       </div>
     </StringsProvider>
   );

@@ -133,6 +133,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `Zieh am Hebel oder tipp auf „${spin}“.`,
     lever: "Am Hebel ziehen für ein neues Thema",
   },
+  focus: {
+    notes: "Notizen",
+    notesHint: "Optional: Notier dir die Punkte, die du ansprechen willst.",
+    region: "Runde läuft",
+  },
   setup: {
     settings: "Einstellungen",
     on: (n) => (n === 0 ? "alle aus" : `${n} an`),

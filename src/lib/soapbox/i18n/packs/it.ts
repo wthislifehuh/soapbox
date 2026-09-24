@@ -131,6 +131,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `Tira la leva o tocca ${spin}.`,
     lever: "Tira la leva per un nuovo tema",
   },
+  focus: {
+    notes: "Appunti",
+    notesHint: "Facoltativo: annota i punti che vuoi toccare.",
+    region: "Giro in corso",
+  },
   setup: {
     settings: "Impostazioni",
     on: (n) =>

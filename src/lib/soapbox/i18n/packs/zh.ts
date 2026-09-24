@@ -130,6 +130,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `拉动拉杆，或点一下“${spin}”。`,
     lever: "拉动拉杆，换一道新题",
   },
+  focus: {
+    notes: "笔记",
+    notesHint: "可选：记下你想讲的要点。",
+    region: "正在练习",
+  },
   setup: {
     settings: "设置",
     on: (n) => (n === 0 ? "全部关闭" : `已开启${n}项`),

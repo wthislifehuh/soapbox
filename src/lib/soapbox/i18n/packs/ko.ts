@@ -128,6 +128,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `레버를 당기거나 “${spin}” 버튼을 탭하세요.`,
     lever: "레버를 당겨 새 주제 받기",
   },
+  focus: {
+    notes: "메모",
+    notesHint: "선택 사항: 말하고 싶은 요점을 적어 두세요.",
+    region: "연습 중",
+  },
   setup: {
     settings: "설정",
     on: (n) => (n === 0 ? "모두 꺼짐" : `${n}개 켜짐`),

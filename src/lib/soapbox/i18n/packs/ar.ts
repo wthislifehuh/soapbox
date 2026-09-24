@@ -142,6 +142,11 @@ const strings: Strings = {
     placeholderTouch: (spin) => `اسحب الذراع، أو انقر على «${spin}».`,
     lever: "اسحب الذراع لموضوع جديد",
   },
+  focus: {
+    notes: "ملاحظات",
+    notesHint: "اختياري: دوّن النقاط التي تريد تناولها.",
+    region: "جولة جارية",
+  },
   setup: {
     settings: "الإعدادات",
     on: (n) => (n === 0 ? "الكل معطّل" : `المفعّل: ${n}`),
