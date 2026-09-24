@@ -105,6 +105,8 @@ export interface Strings {
     notesHint: string;
     /** The view's accessible name. */
     region: string;
+    /** Thinking with Record on: speaking starts the talk. */
+    voiceStart: string;
   };
   /** The fold that holds the filters and the on/off settings. */
   setup: {
@@ -514,6 +516,7 @@ export const EN: Strings = {
     notes: "Notes",
     notesHint: "Optional: jot down the points you want to hit.",
     region: "Rep in progress",
+    voiceStart: "Start talking and the clock switches to your talk.",
   },
   setup: {
     settings: "Settings",
@@ -992,6 +995,7 @@ export const MS: Strings = {
     notes: "Nota",
     notesHint: "Pilihan: catat poin yang anda mahu sampaikan.",
     region: "Pusingan sedang berjalan",
+    voiceStart: "Mula bercakap dan jam akan bertukar kepada ucapan anda.",
   },
   setup: {
     settings: "Tetapan",

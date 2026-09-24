@@ -135,6 +135,7 @@ const strings: Strings = {
     notes: "Appunti",
     notesHint: "Facoltativo: annota i punti che vuoi toccare.",
     region: "Giro in corso",
+    voiceStart: "Inizia a parlare e il timer passa al tuo intervento.",
   },
   setup: {
     settings: "Impostazioni",

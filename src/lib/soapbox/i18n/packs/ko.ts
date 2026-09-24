@@ -132,6 +132,7 @@ const strings: Strings = {
     notes: "메모",
     notesHint: "선택 사항: 말하고 싶은 요점을 적어 두세요.",
     region: "연습 중",
+    voiceStart: "말을 시작하면 타이머가 발표 단계로 바뀌어요.",
   },
   setup: {
     settings: "설정",

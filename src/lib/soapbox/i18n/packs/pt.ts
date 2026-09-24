@@ -133,6 +133,7 @@ const strings: Strings = {
     notes: "Notas",
     notesHint: "Opcional: anote os pontos que você quer abordar.",
     region: "Rodada em andamento",
+    voiceStart: "Comece a falar e o relógio passa para a sua fala.",
   },
   setup: {
     settings: "Configurações",

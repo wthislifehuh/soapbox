@@ -137,6 +137,7 @@ const strings: Strings = {
     notes: "Notizen",
     notesHint: "Optional: Notier dir die Punkte, die du ansprechen willst.",
     region: "Runde läuft",
+    voiceStart: "Fang an zu sprechen, dann wechselt die Uhr zu deinem Vortrag.",
   },
   setup: {
     settings: "Einstellungen",

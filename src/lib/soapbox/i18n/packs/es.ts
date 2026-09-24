@@ -134,6 +134,7 @@ const strings: Strings = {
     notes: "Notas",
     notesHint: "Opcional: apunta las ideas que quieres tocar.",
     region: "Ronda en curso",
+    voiceStart: "Empieza a hablar y el reloj pasará a tu intervención.",
   },
   setup: {
     settings: "Ajustes",

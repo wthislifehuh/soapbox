@@ -134,6 +134,7 @@ const strings: Strings = {
     notes: "笔记",
     notesHint: "可选：记下你想讲的要点。",
     region: "正在练习",
+    voiceStart: "开口说话，计时器就会切换到发言阶段。",
   },
   setup: {
     settings: "设置",

@@ -3927,3 +3927,34 @@
         transition: none;
     }
 }
+
+/* Listening for the first word: a quiet line with a slow breathing dot. */
+.sb-focus-listen {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-focus-listen-dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--sb-go);
+    animation: sb-listen 1.6s ease-in-out infinite;
+}
+
+@keyframes sb-listen {
+    50% {
+        opacity: 0.35;
+        transform: scale(0.8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sb-focus-listen-dot {
+        animation: none;
+    }
+}

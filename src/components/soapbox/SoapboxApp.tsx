@@ -19,6 +19,7 @@
 
 import { fillers as countFillers } from "@/lib/soapbox/analysis";
 import { analyseLevels } from "@/lib/soapbox/audio/levels";
+import { VoiceListener } from "@/lib/soapbox/audio/listener";
 import {
   Recorder,
   type RecorderError,
@@ -948,6 +949,36 @@ export function SoapboxApp() {
 
   const inWorkoutReview = !!run && !run.finished && rep.phase === "review";
 
+  // ── start talking and the talk begins ────────────────────────────────────
+  // Only while thinking, unpaused, with Record on (the visitor already chose
+  // to use the microphone) and not typing. Reads loudness only; stops the
+  // moment the talk starts, the rep pauses or stops.
+  const [listening, setListening] = useState(false);
+  const voiceStart =
+    rep.phase === "think" &&
+    rep.pausedAt === null &&
+    prefs.record &&
+    recordAble &&
+    !prefs.silent;
+  useEffect(() => {
+    if (!voiceStart) {
+      setListening(false);
+      return;
+    }
+    let alive = true;
+    const listener = new VoiceListener(() => {
+      if (alive) act("next");
+    });
+    listener.start().then((ok) => {
+      if (alive) setListening(ok);
+    });
+    return () => {
+      alive = false;
+      listener.stop();
+      setListening(false);
+    };
+  }, [voiceStart, act]);
+
   // ── the focus view: the page clears while a rep runs ─────────────────────
   const focusRef = useRef<HTMLElement>(null);
   const wasRunning = useRef(false);
@@ -1777,6 +1808,7 @@ export function SoapboxApp() {
             ref={focusRef}
             state={rep}
             now={now}
+            listening={listening}
             prompt={cardText(current)}
             meta={parts.meta}
             framework={parts.framework?.("column") ?? null}

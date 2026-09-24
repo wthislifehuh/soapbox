@@ -139,6 +139,7 @@ const strings: Strings = {
     notes: "メモ",
     notesHint: "任意：話したいポイントを書き留めましょう。",
     region: "練習中",
+    voiceStart: "話し始めると、タイマーがスピーチに切り替わります。",
   },
   setup: {
     settings: "設定",

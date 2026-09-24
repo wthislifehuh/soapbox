@@ -146,6 +146,7 @@ const strings: Strings = {
     notes: "ملاحظات",
     notesHint: "اختياري: دوّن النقاط التي تريد تناولها.",
     region: "جولة جارية",
+    voiceStart: "ابدأ الكلام وسينتقل المؤقت إلى وقت حديثك.",
   },
   setup: {
     settings: "الإعدادات",

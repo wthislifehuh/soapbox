@@ -161,6 +161,8 @@ export function OutlineCard({
 interface FocusProps {
   state: RepState;
   now: number;
+  /** Listening for the first word: speaking will start the talk. */
+  listening: boolean;
   /** The prompt, or the follow-up question while one is being answered. */
   prompt: string;
   /** The card's small print (category, difficulty). */
@@ -178,6 +180,7 @@ export const FocusView = forwardRef<HTMLElement, FocusProps>(function FocusView(
   {
     state,
     now,
+    listening,
     prompt,
     meta,
     framework,
@@ -215,6 +218,12 @@ export const FocusView = forwardRef<HTMLElement, FocusProps>(function FocusView(
           <div className="sb-focus-main">
             {followUp}
             <FocusRing state={state} now={now} />
+            {listening && state.phase === "think" && (
+              <p className="sb-focus-listen">
+                <span className="sb-focus-listen-dot" aria-hidden="true" />
+                {s.focus.voiceStart}
+              </p>
+            )}
             {live}
             <div className="sb-focus-actions">{actions}</div>
             {typed}

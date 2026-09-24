@@ -146,6 +146,7 @@ const strings: Strings = {
     notes: "Notes",
     notesHint: `Facultatif${NB}: note les points que tu veux aborder.`,
     region: "Tour en cours",
+    voiceStart: "Commence à parler et le chrono passe à ta prise de parole.",
   },
   setup: {
     settings: "Réglages",
