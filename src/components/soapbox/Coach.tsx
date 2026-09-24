@@ -263,7 +263,7 @@ export function CoachSettingsPanel({
         <div className="sb-coach-key-row">
           <select
             id={`${id}-model`}
-            className="sb-input"
+            className={options.length ? "sb-input cursor-target" : "sb-input"}
             value={options.some((m) => m.id === chosen) ? chosen : ""}
             onChange={(e) => setModel(e.target.value)}
             disabled={options.length === 0}

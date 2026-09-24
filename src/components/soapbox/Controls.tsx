@@ -49,7 +49,7 @@ interface PillProps {
 export function Pill({ label, value, options, onChange, disabled }: PillProps) {
   const id = useId();
   return (
-    <span className="sb-pill">
+    <span className={disabled ? "sb-pill" : "sb-pill cursor-target"}>
       <label htmlFor={id} className="sb-pill-label">
         {label}
       </label>

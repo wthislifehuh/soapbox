@@ -8,6 +8,12 @@
  * .sb-root in soapbox.css, and the one face only this route uses (Mansalva,
  * the hand-lettered accent) is loaded here rather than in the root layout, so
  * no other page pays for it.
+ *
+ * `data-cursor-targets` opts the route into the site's TargetCursor, as on
+ * /spinlah: every link and enabled button below locks the reticle, and the
+ * global rule in globals.css keeps the OS pointer hidden over controls that
+ * set their own `cursor`. The filter pills opt in with `.cursor-target`
+ * themselves, so the lock frames the whole pill rather than its <select>.
  */
 
 import type { Metadata } from "next";
@@ -30,5 +36,9 @@ export const metadata: Metadata = {
 export default function SoapboxLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  return <div className={`sb-root ${hand.variable}`}>{children}</div>;
+  return (
+    <div data-cursor-targets className={`sb-root ${hand.variable}`}>
+      {children}
+    </div>
+  );
 }
