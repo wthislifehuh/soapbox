@@ -131,7 +131,17 @@ const strings: Strings = {
   reel: {
     loading: "お題を読み込み中…",
     placeholder: "レバーを引くか、Space を押してください。",
+    placeholderTouch: (spin) =>
+      `レバーを引くか、「${spin}」をタップしてください。`,
     lever: "レバーを引いて新しいお題を出す",
+  },
+  setup: {
+    settings: "設定",
+    on: (n) => (n === 0 ? "すべてオフ" : `${n}個オン`),
+    adjust: "調整",
+    done: "完了",
+    during: "練習中",
+    capture: "録音と文字起こし",
   },
   steps: {
     label: "遊び方",
@@ -357,8 +367,16 @@ const strings: Strings = {
     open: "コーチ",
     close: "コーチ設定を閉じる",
     heading: "コーチ",
-    intro:
-      "任意の機能で、あなた自身の API キーで動きます。話した内容はこのブラウザから、選んだプロバイダーへ直接送られます。joeee.dev がキーや文字起こしを見ることはなく、音声が端末から出ることもありません。",
+    lead: "自分専用のスピーチコーチを持ちましょう。",
+    what: "1回話し終えると、コーチが話した内容を読んで、文法の直し、フィラーやぼかし表現で損をしているところ、冒頭から締めまでのバランス、そして次に試せるもっと締まった言い方を返してくれます。",
+    stepsLabel: "使い方",
+    steps: [
+      "プロバイダーを選び、そこで取得した API キーを貼り付けます。",
+      "リアルタイム文字起こしをオンにして1回話すか、入力で答えます。",
+      "ふり返りの下にある「コーチに聞く」を押します。",
+    ],
+    privacy:
+      "あなた自身のキーで動き、このブラウザからプロバイダーへ直接つながります。joeee.dev がキーや話した内容を見ることはなく、音声が端末から出ることもありません。",
     provider: "プロバイダー",
     providers: {
       gemini: "Gemini",
@@ -418,7 +436,7 @@ const strings: Strings = {
     sends: (provider) =>
       `音声ではなく、話した内容の文字だけを ${provider} に送ります。`,
     capped: "送信されるのは最初の1,500語までです。",
-    structure: "構成",
+    structure: "フレームワーク",
     present: "あり",
     missing: "なし",
     pointFirst: "結論から",
@@ -432,6 +450,20 @@ const strings: Strings = {
     curveball: "聞かれそうな追加質問",
     from: (model) =>
       `${model} より。AI のコーチングは間違うこともあります。最後はあなたの判断で。`,
+    askHint:
+      "文法の直し、フィラーと自信についてのヒント、話の配分、もっと締まった言い方。",
+    grammar: "文法",
+    grammarNone: "直すべき文法の誤りはありません。",
+    before: "修正前",
+    after: "修正後",
+    fillerRate: "フィラーの頻度",
+    flagged: (n) => `${n}件を指摘`,
+    fillersNone: "指摘されたフィラーはありません。",
+    confidence: "自信",
+    hedgeCount: (n) => `ぼかし表現${n}回`,
+    hedgesNone: "ぼかし表現はありません。要点がしっかり伝わりました。",
+    speechStructure: "話の構成",
+    parts: { open: "冒頭", body: "本論", close: "締め" },
   },
   footer: {
     copy: "このお題のリンクをコピー",

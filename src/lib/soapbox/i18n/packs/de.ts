@@ -130,7 +130,16 @@ const strings: Strings = {
   reel: {
     loading: "Stapel wird geladen…",
     placeholder: "Zieh am Hebel oder drück die Leertaste.",
+    placeholderTouch: (spin) => `Zieh am Hebel oder tipp auf „${spin}“.`,
     lever: "Am Hebel ziehen für ein neues Thema",
+  },
+  setup: {
+    settings: "Einstellungen",
+    on: (n) => (n === 0 ? "alle aus" : `${n} an`),
+    adjust: "Anpassen",
+    done: "Fertig",
+    during: "Während der Runde",
+    capture: "Aufnahme und Transkript",
   },
   steps: {
     label: "So geht's",
@@ -364,8 +373,16 @@ const strings: Strings = {
     open: "Coach",
     close: "Coach-Einstellungen schließen",
     heading: "Coach",
-    intro:
-      "Optional, und er läuft über deinen eigenen API-Schlüssel: Deine Worte gehen direkt von diesem Browser zum Anbieter deiner Wahl. joeee.dev sieht weder den Schlüssel noch das Transkript, und der Ton verlässt nie dein Gerät.",
+    lead: "Hol dir deinen eigenen Sprechcoach.",
+    what: "Nach einer Runde liest der Coach, was du gesagt hast. Zurück bekommst du Grammatikkorrekturen, was dich deine Füllwörter und Weichmacher kosten, wie ausgewogen deine Rede vom Einstieg bis zum Schluss war, und eine straffere Fassung fürs nächste Mal.",
+    stepsLabel: "So geht's",
+    steps: [
+      "Wähl einen Anbieter, hol dir dort einen API-Schlüssel und füg ihn ein.",
+      "Mach eine Runde mit eingeschaltetem Live-Transkript oder tipp deine Antwort.",
+      "Drück unter der Auswertung auf „Coach fragen“.",
+    ],
+    privacy:
+      "Er läuft über deinen eigenen Schlüssel, direkt von diesem Browser zum Anbieter. joeee.dev sieht weder den Schlüssel noch deine Worte, und der Ton verlässt nie dein Gerät.",
     provider: "Anbieter",
     providers: {
       gemini: "Gemini",
@@ -432,7 +449,7 @@ const strings: Strings = {
       "Hinterleg deinen Schlüssel in den Coach-Einstellungen, um den Coach zu fragen.",
     sends: (provider) => `Schickt deine Worte, nicht den Ton, an ${provider}.`,
     capped: "Nur die ersten 1.500 Wörter werden geschickt.",
-    structure: "Struktur",
+    structure: "Gerüst",
     present: "da",
     missing: "fehlt",
     pointFirst: "Kernaussage zuerst",
@@ -446,6 +463,20 @@ const strings: Strings = {
     curveball: "Eine mögliche Nachfrage",
     from: (model) =>
       `Von ${model}. KI-Coaching kann danebenliegen; du entscheidest.`,
+    askHint:
+      "Grammatikkorrekturen, Tipps zu Füllwörtern und Souveränität, wie ausgewogen deine Rede war, und eine straffere Fassung.",
+    grammar: "Grammatik",
+    grammarNone: "Keine Grammatikfehler, die sich zu korrigieren lohnen.",
+    before: "Vorher",
+    after: "Nachher",
+    fillerRate: "Füllwortquote",
+    flagged: (n) => `${n} markiert`,
+    fillersNone: "Keine Füllwörter markiert.",
+    confidence: "Souveränität",
+    hedgeCount: (n) => `${n} Weichmacher`,
+    hedgesNone: "Keine Weichmacher. Deine Punkte saßen.",
+    speechStructure: "Aufbau der Rede",
+    parts: { open: "Einstieg", body: "Hauptteil", close: "Schluss" },
   },
   footer: {
     copy: "Link zu diesem Thema kopieren",

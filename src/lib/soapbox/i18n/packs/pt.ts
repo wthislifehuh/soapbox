@@ -126,7 +126,17 @@ const strings: Strings = {
   reel: {
     loading: "Embaralhando os cartões…",
     placeholder: "Puxe a alavanca ou aperte Espaço.",
+    placeholderTouch: (spin) => `Puxe a alavanca ou toque em ${spin}.`,
     lever: "Puxe a alavanca para um tema novo",
+  },
+  setup: {
+    settings: "Configurações",
+    on: (n) =>
+      n === 0 ? "tudo desligado" : `${n} ${plural(n, "ligado", "ligados")}`,
+    adjust: "Ajustar",
+    done: "Pronto",
+    during: "Durante a rodada",
+    capture: "Gravação e transcrição",
   },
   steps: {
     label: "Como funciona",
@@ -362,8 +372,16 @@ const strings: Strings = {
     open: "Coach",
     close: "Fechar configurações do coach",
     heading: "Coach",
-    intro:
-      "Opcional, e funciona com a sua própria chave de API: suas palavras vão direto deste navegador para o provedor que você escolher. O joeee.dev nunca vê a chave nem a transcrição, e o áudio nunca sai do seu dispositivo.",
+    lead: "Tenha seu próprio coach de oratória.",
+    what: "Depois de uma rodada, o coach lê o que você disse e devolve correções de gramática, quanto suas muletas e atenuantes estão custando, como sua fala se distribuiu da abertura ao fechamento e uma versão mais enxuta para tentar da próxima vez.",
+    stepsLabel: "Como funciona",
+    steps: [
+      "Escolha um provedor e cole uma chave de API dele.",
+      "Faça uma rodada com a transcrição ao vivo ligada ou digite sua resposta.",
+      "Aperte Perguntar ao coach, abaixo da análise da rodada.",
+    ],
+    privacy:
+      "Funciona com a sua própria chave, direto deste navegador para o provedor. O joeee.dev nunca vê a chave nem suas palavras, e o áudio nunca sai do seu dispositivo.",
     provider: "Provedor",
     providers: {
       gemini: "Gemini",
@@ -424,7 +442,7 @@ const strings: Strings = {
     needsKey: "Adicione sua chave nas configurações do coach para perguntar.",
     sends: (provider) => `Envia suas palavras, não o áudio, para ${provider}.`,
     capped: "Só as primeiras 1.500 palavras são enviadas.",
-    structure: "Estrutura",
+    structure: "Método",
     present: "tem",
     missing: "falta",
     pointFirst: "Ponto primeiro",
@@ -438,6 +456,20 @@ const strings: Strings = {
     curveball: "Uma pergunta extra que podem fazer",
     from: (model) =>
       `Do ${model}. O coaching de IA pode errar; a decisão é sua.`,
+    askHint:
+      "Correções de gramática, dicas sobre muletas e confiança, como sua fala se distribuiu e uma versão mais enxuta.",
+    grammar: "Gramática",
+    grammarNone: "Nenhum deslize de gramática que valha corrigir.",
+    before: "Antes",
+    after: "Depois",
+    fillerRate: "Frequência de muletas",
+    flagged: (n) => `${n} ${plural(n, "marcada", "marcadas")}`,
+    fillersNone: "Nenhuma muleta marcada.",
+    confidence: "Confiança",
+    hedgeCount: (n) => `${n} ${plural(n, "atenuante", "atenuantes")}`,
+    hedgesNone: "Nenhum atenuante. Seus pontos chegaram com força.",
+    speechStructure: "Estrutura da fala",
+    parts: { open: "Abertura", body: "Desenvolvimento", close: "Fechamento" },
   },
   footer: {
     copy: "Copiar o link deste tema",

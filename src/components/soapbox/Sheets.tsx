@@ -254,12 +254,17 @@ export function AgendaSheet({ parts, length }: AgendaProps) {
                 {parts.live}
                 {parts.actions}
               </div>
-              {parts.typed}
-              {parts.review}
-              {parts.coach}
             </div>
           </li>
         </ol>
+
+        {/* What the rep grows (the typed answer, the review, the coach) gets
+            the sheet's full width rather than the Time item's column. */}
+        <div className="sb-agenda-after">
+          {parts.typed}
+          {parts.review}
+          {parts.coach}
+        </div>
 
         <aside className="sb-agenda-margin">
           <LeverNote>{s.notes.agenda}</LeverNote>

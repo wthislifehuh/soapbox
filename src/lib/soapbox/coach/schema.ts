@@ -11,8 +11,29 @@
  * A reply that doesn't validate is never half-rendered.
  */
 
+export interface GrammarFix {
+  /** The phrase as they said it. */
+  before: string;
+  after: string;
+  why: string;
+}
+
+export interface SpeechShape {
+  /** Whole-number shares of the talk, summing to 100. */
+  open: number;
+  body: number;
+  close: number;
+  note: string;
+}
+
 export interface CoachResult {
   headline: string;
+  grammar: GrammarFix[];
+  structure: SpeechShape;
+  /** Advice on the fillers the page counted. */
+  fillerTip: string;
+  /** Advice on the hedges the page counted. */
+  confidenceTip: string;
   framework: { beat: string; present: boolean; quote: string | null }[];
   pointFirst: { ok: boolean; note: string };
   /** Pitches only. */
@@ -26,6 +47,7 @@ export interface CoachResult {
 
 const str = { type: "string" } as const;
 const bool = { type: "boolean" } as const;
+const int = { type: "integer" } as const;
 
 function object(properties: Record<string, unknown>) {
   return {
@@ -38,6 +60,13 @@ function object(properties: Record<string, unknown>) {
 
 export const COACH_SCHEMA = object({
   headline: str,
+  grammar: {
+    type: "array",
+    items: object({ before: str, after: str, why: str }),
+  },
+  structure: object({ open: int, body: int, close: int, note: str }),
+  fillerTip: str,
+  confidenceTip: str,
   framework: {
     type: "array",
     items: object({ beat: str, present: bool, quote: str }),
@@ -55,6 +84,29 @@ export const COACH_SCHEMA = object({
 });
 
 const MAX_LIST = 2;
+const MAX_GRAMMAR = 3;
+
+/**
+ * Three shares to whole percentages that add up to 100, however the model
+ * rounded them. Null when there is nothing to divide.
+ */
+export function toShares(
+  open: unknown,
+  body: unknown,
+  close: unknown,
+): { open: number; body: number; close: number } | null {
+  const raw = [open, body, close].map((v) =>
+    typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0,
+  );
+  const total = raw[0] + raw[1] + raw[2];
+  if (total <= 0) return null;
+  const pct = raw.map((v) => Math.round((v / total) * 100));
+  // Put any rounding remainder on the largest part.
+  const drift = 100 - (pct[0] + pct[1] + pct[2]);
+  const largest = pct.indexOf(Math.max(...pct));
+  pct[largest] += drift;
+  return { open: pct[0], body: pct[1], close: pct[2] };
+}
 const MAX_TEXT = 1_200;
 
 function text(v: unknown, max = MAX_TEXT): string | null {
@@ -73,7 +125,29 @@ export function validateCoach(raw: unknown): CoachResult | null {
   const headline = text(raw.headline, 400);
   const tighterVersion = text(raw.tighterVersion);
   const curveball = text(raw.curveball, 400);
+  const fillerTip = text(raw.fillerTip, 400);
+  const confidenceTip = text(raw.confidenceTip, 400);
   if (!headline || !tighterVersion || !curveball) return null;
+  if (!fillerTip || !confidenceTip) return null;
+
+  if (!Array.isArray(raw.grammar)) return null;
+  const grammar: GrammarFix[] = [];
+  for (const g of raw.grammar) {
+    if (!isObj(g)) return null;
+    const before = text(g.before, 300);
+    const after = text(g.after, 300);
+    const why = text(g.why, 400);
+    if (!before || !after || !why) return null;
+    // A "fix" that changes nothing is noise, not a correction.
+    if (before.toLowerCase() !== after.toLowerCase())
+      grammar.push({ before, after, why });
+  }
+
+  const st = raw.structure;
+  if (!isObj(st)) return null;
+  const shares = toShares(st.open, st.body, st.close);
+  const stNote = text(st.note, 400);
+  if (!shares || !stNote) return null;
 
   if (!Array.isArray(raw.framework)) return null;
   const framework: CoachResult["framework"] = [];
@@ -123,6 +197,10 @@ export function validateCoach(raw: unknown): CoachResult | null {
 
   return {
     headline,
+    grammar: grammar.slice(0, MAX_GRAMMAR),
+    structure: { ...shares, note: stNote },
+    fillerTip,
+    confidenceTip,
     framework,
     pointFirst: { ok: pf.ok, note: pfNote },
     ask,

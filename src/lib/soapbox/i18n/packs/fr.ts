@@ -138,7 +138,18 @@ const strings: Strings = {
   reel: {
     loading: "On bat les cartes…",
     placeholder: "Tire le levier, ou appuie sur Espace.",
+    placeholderTouch: (spin) =>
+      `Tire le levier, ou touche «${NB}${spin}${NB}».`,
     lever: "Tire le levier pour un nouveau sujet",
+  },
+  setup: {
+    settings: "Réglages",
+    on: (n) =>
+      n === 0 ? "tout désactivé" : `${n}${NB}${pl(n, "activé", "activés")}`,
+    adjust: "Modifier",
+    done: "Terminé",
+    during: "Pendant le tour",
+    capture: "Enregistrement et transcription",
   },
   steps: {
     label: "Comment ça marche",
@@ -374,7 +385,16 @@ const strings: Strings = {
     open: "Coach",
     close: "Fermer les réglages du coach",
     heading: "Coach",
-    intro: `Facultatif, et il fonctionne avec ta propre clé API${NB}: tes mots vont directement de ce navigateur au fournisseur que tu choisis. joeee.dev ne voit jamais la clé ni la transcription, et l'audio ne quitte jamais ton appareil.`,
+    lead: "Offre-toi ton propre coach de prise de parole.",
+    what: "Après un tour, le coach lit ce que tu as dit et te rend des corrections de grammaire, ce que te coûtent tes mots parasites et tes précautions oratoires, l'équilibre de ton intervention de l'ouverture à la conclusion, et une version plus serrée à essayer la prochaine fois.",
+    stepsLabel: "Comment ça marche",
+    steps: [
+      "Choisis un fournisseur et colle une clé API obtenue chez lui.",
+      "Fais un tour avec la transcription en direct activée, ou écris ta réponse.",
+      "Appuie sur Demander au coach, sous le bilan.",
+    ],
+    privacy:
+      "Il fonctionne avec ta propre clé, directement de ce navigateur au fournisseur. joeee.dev ne voit jamais la clé ni tes mots, et l'audio ne quitte jamais ton appareil.",
     provider: "Fournisseur",
     providers: {
       gemini: "Gemini",
@@ -434,7 +454,7 @@ const strings: Strings = {
     needsKey: "Ajoute ta clé dans les réglages du coach pour lui demander.",
     sends: (provider) => `Envoie tes mots, pas l'audio, à ${provider}.`,
     capped: "Seuls les 1\u202f500 premiers mots sont envoyés.",
-    structure: "Structure",
+    structure: "Méthode",
     present: "présent",
     missing: "absent",
     pointFirst: "L'idée d'abord",
@@ -448,6 +468,21 @@ const strings: Strings = {
     curveball: "Une relance possible",
     from: (model) =>
       `De ${model}. Le coaching par IA peut se tromper${NB}; c'est toi qui décides.`,
+    askHint:
+      "Corrections de grammaire, conseils sur les mots parasites et l'assurance, l'équilibre de ton intervention et une version plus serrée.",
+    grammar: "Grammaire",
+    grammarNone: "Aucune faute de grammaire à corriger.",
+    before: "Avant",
+    after: "Après",
+    fillerRate: "Taux de mots parasites",
+    flagged: (n) => `${n}${NB}${pl(n, "relevé", "relevés")}`,
+    fillersNone: "Aucun mot parasite relevé.",
+    confidence: "Assurance",
+    hedgeCount: (n) =>
+      `${n}${NB}${pl(n, "précaution oratoire", "précautions oratoires")}`,
+    hedgesNone: "Aucune précaution oratoire. Tes idées ont porté.",
+    speechStructure: "Structure du discours",
+    parts: { open: "Ouverture", body: "Développement", close: "Conclusion" },
   },
   footer: {
     copy: "Copier le lien vers ce sujet",

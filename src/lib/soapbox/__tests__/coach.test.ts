@@ -17,7 +17,12 @@ import {
 } from "../coach/prompt";
 import { CoachError, classify } from "../coach/providers/types";
 import { listModels, runCoach } from "../coach/run";
-import { COACH_SCHEMA, parseCoach, validateCoach } from "../coach/schema";
+import {
+  COACH_SCHEMA,
+  parseCoach,
+  toShares,
+  validateCoach,
+} from "../coach/schema";
 
 // ── mocked SDKs: record what each adapter sends ───────────────────────────
 const calls: Record<string, unknown[]> = {
@@ -117,6 +122,17 @@ vi.mock("openai", () => ({
 
 const GOOD = {
   headline: "Lead with the recommendation.",
+  grammar: [
+    {
+      before: "me and my seatmate was talking",
+      after: "my seatmate and I were talking",
+      why: "A plural subject takes a plural verb.",
+    },
+    { before: "It was fine", after: "it was fine", why: "Only case changed." },
+  ],
+  structure: { open: 30, body: 60, close: 12, note: "The close is rushed." },
+  fillerTip: "Pause instead of saying um.",
+  confidenceTip: "Cut I guess and end on a full stop.",
   framework: [
     { beat: "Point", present: true, quote: "I think we should switch" },
     { beat: "Example", present: false, quote: "" },
@@ -178,6 +194,23 @@ describe("coach schema", () => {
       ask: { applies: true, ok: true, note: "You asked for approval." },
     });
     expect(pitch?.ask).toEqual({ ok: true, note: "You asked for approval." });
+  });
+
+  it("keeps real grammar fixes, drops ones that change nothing, and evens the shares to 100", () => {
+    const r = validateCoach(GOOD);
+    expect(r?.grammar).toEqual([GOOD.grammar[0]]);
+    const st = r?.structure;
+    expect(st ? st.open + st.body + st.close : 0).toBe(100);
+    expect(toShares(1, 1, 1)).toEqual({ open: 34, body: 33, close: 33 });
+    expect(toShares(0, 0, 0)).toBeNull();
+    expect(toShares(-5, "x", 50)).toEqual({ open: 0, body: 0, close: 100 });
+    expect(
+      validateCoach({
+        ...GOOD,
+        structure: { open: 0, body: 0, close: 0, note: "x" },
+      }),
+    ).toBeNull();
+    expect(validateCoach({ ...GOOD, fillerTip: "" })).toBeNull();
   });
 
   it("rejects a reply that is missing a piece or has the wrong types", () => {

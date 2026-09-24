@@ -9,6 +9,7 @@
  * remembered key is never used on page load.
  */
 
+import type { Tally } from "@/lib/soapbox/analysis";
 import {
   type CoachSettings,
   forgetKey,
@@ -28,6 +29,7 @@ import {
 } from "@/lib/soapbox/coach/providers/types";
 import { listModels } from "@/lib/soapbox/coach/run";
 import type { CoachResult } from "@/lib/soapbox/coach/schema";
+import type { Review } from "@/lib/soapbox/review";
 import { useEffect, useId, useState } from "react";
 import { IconClose, InkTick } from "./ink";
 import { useS } from "./strings-context";
@@ -168,7 +170,17 @@ export function CoachSettingsPanel({
           {c.close}
         </button>
       </div>
-      <p className="sb-coach-intro">{c.intro}</p>
+      <div className="sb-coach-pitch">
+        <p className="sb-coach-lead">{c.lead}</p>
+        <p className="sb-coach-intro">{c.what}</p>
+        <h3 className="sb-field-label">{c.stepsLabel}</h3>
+        <ol className="sb-coach-steps">
+          {c.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p className="sb-note sb-coach-privacy">{c.privacy}</p>
+      </div>
 
       <fieldset className="sb-coach-providers">
         <legend className="sb-field-label">{c.provider}</legend>
@@ -314,6 +326,8 @@ interface PanelProps {
   readiness: "ready" | "no-words" | "no-key";
   providerLabel: string;
   capped: boolean;
+  /** The page's own counts (fillers, hedges), shown beside the coach's tips. */
+  review: Review;
   onAsk: () => void;
   onSettings: () => void;
 }
@@ -330,6 +344,7 @@ export function CoachPanel({
   readiness,
   providerLabel,
   capped,
+  review,
   onAsk,
   onSettings,
 }: PanelProps) {
@@ -364,12 +379,15 @@ export function CoachPanel({
               {c.settings}
             </button>
           )}
-          <p className="sb-field-hint">
-            {readiness === "ready" && c.sends(providerLabel)}
-            {readiness === "ready" && capped && ` ${c.capped}`}
-            {readiness === "no-words" && c.needsWords}
-            {readiness === "no-key" && c.needsKey}
-          </p>
+          <div className="sb-coach-ask-text">
+            <p className="sb-coach-ask-hint">{c.askHint}</p>
+            <p className="sb-field-hint">
+              {readiness === "ready" && c.sends(providerLabel)}
+              {readiness === "ready" && capped && ` ${c.capped}`}
+              {readiness === "no-words" && c.needsWords}
+              {readiness === "no-key" && c.needsKey}
+            </p>
+          </div>
         </div>
       )}
 
@@ -397,7 +415,11 @@ export function CoachPanel({
           </div>
         )}
         {state.status === "done" && (
-          <CoachResultView result={state.result} model={state.model} />
+          <CoachResultView
+            result={state.result}
+            model={state.model}
+            review={review}
+          />
         )}
       </div>
     </section>
@@ -412,16 +434,111 @@ function Mark({ ok }: { ok: boolean }) {
   );
 }
 
+/** The words the page counted, as quoted chips: "um" ×2. */
+function Chips({ tally }: { tally: Tally | null }) {
+  if (!tally || tally.total === 0) return null;
+  return (
+    <ul className="sb-coach-chips">
+      {tally.byPhrase.map((p) => (
+        <li key={p.phrase}>
+          <q>{p.phrase}</q>
+          <span className="sb-coach-times">×{p.count}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function CoachResultView({
   result,
   model,
-}: { result: CoachResult; model: string }) {
+  review,
+}: { result: CoachResult; model: string; review: Review }) {
   const s = useS();
   const c = s.coach;
   const r = result;
+  const fillerTotal = review.fillers?.total ?? 0;
+  const hedgeTotal = review.hedges?.total ?? 0;
+  const shape = (["open", "body", "close"] as const).map((part) => ({
+    part,
+    label: c.parts[part],
+    pct: r.structure[part],
+  }));
   return (
     <div className="sb-coach-result">
       <p className="sb-coach-headline">{r.headline}</p>
+
+      <div className="sb-coach-measures">
+        <div className="sb-coach-measure" data-measure="grammar">
+          <h3 className="sb-coach-label">{c.grammar}</h3>
+          {r.grammar.length === 0 ? (
+            <p className="sb-coach-note">{c.grammarNone}</p>
+          ) : (
+            <ol className="sb-coach-grammar">
+              {r.grammar.map((g) => (
+                <li key={g.before}>
+                  <p className="sb-coach-note">{g.why}</p>
+                  <dl className="sb-coach-ba">
+                    <div>
+                      <dt>{c.before}</dt>
+                      <dd>
+                        <del>{g.before}</del>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{c.after}</dt>
+                      <dd>
+                        <ins>{g.after}</ins>
+                      </dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+
+        <div className="sb-coach-measure" data-measure="fillers">
+          <h3 className="sb-coach-label">{c.fillerRate}</h3>
+          <p className="sb-coach-count">
+            {fillerTotal ? c.flagged(fillerTotal) : c.fillersNone}
+          </p>
+          <Chips tally={review.fillers} />
+          <p className="sb-coach-note">{r.fillerTip}</p>
+        </div>
+
+        <div className="sb-coach-measure" data-measure="confidence">
+          <h3 className="sb-coach-label">{c.confidence}</h3>
+          <p className="sb-coach-count">
+            {hedgeTotal ? c.hedgeCount(hedgeTotal) : c.hedgesNone}
+          </p>
+          <Chips tally={review.hedges} />
+          <p className="sb-coach-note">{r.confidenceTip}</p>
+        </div>
+
+        <div className="sb-coach-measure" data-measure="structure">
+          <h3 className="sb-coach-label">{c.speechStructure}</h3>
+          <div className="sb-coach-shape" aria-hidden="true">
+            {shape.map((p) => (
+              <span
+                key={p.part}
+                data-part={p.part}
+                style={{ flexGrow: Math.max(p.pct, 1) }}
+              />
+            ))}
+          </div>
+          <ul className="sb-coach-shape-legend">
+            {shape.map((p) => (
+              <li key={p.part} data-part={p.part}>
+                <span className="sb-coach-swatch" aria-hidden="true" />
+                {p.label}
+                <strong>{p.pct}%</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="sb-coach-note">{r.structure.note}</p>
+        </div>
+      </div>
 
       {r.framework.length > 0 && (
         <div className="sb-coach-block">

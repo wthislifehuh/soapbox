@@ -42,6 +42,11 @@ import {
   resolveDeck,
 } from "@/lib/soapbox/cards";
 import {
+  CORPORATE_DRILL_INFO,
+  VOCAB_LEVEL_LABELS,
+  categoryFor,
+} from "@/lib/soapbox/categories";
+import {
   type CoachSettings,
   DEFAULT_COACH_SETTINGS,
   forgetAllKeys,
@@ -151,6 +156,7 @@ import { LightsBand, RepClock } from "./RepClock";
 import { FollowUpCard, OwnIdea, PitchOutline, TypeInstead } from "./RepPanels";
 import { ResearchPad } from "./ResearchPad";
 import { LiveMeter, ReviewPanel } from "./ReviewPanel";
+import { OptionGroup, Setup } from "./Setup";
 import {
   AgendaSheet,
   NotebookSheet,
@@ -260,6 +266,8 @@ export function SoapboxApp() {
   const [hydrated, setHydrated] = useState(false);
   /** A language pack is being fetched. */
   const [langBusy, setLangBusy] = useState(false);
+  /** No hover and a coarse pointer: a phone or tablet, with no Space key to press. */
+  const [touch, setTouch] = useState(false);
   const { mode, filters, lang } = prefs;
   const s = stringsFor(lang);
 
@@ -403,6 +411,7 @@ export function SoapboxApp() {
       setPendingTick((t) => t + 1);
     }
     setPrefs(next);
+    setTouch(window.matchMedia("(hover: none) and (pointer: coarse)").matches);
     setVoiceAble(canSpeak());
     setRecordAble(recordingSupported());
     setTranscriptAble(transcriptionSupported());
@@ -1161,6 +1170,8 @@ export function SoapboxApp() {
         wordsPerMinute: review.wpm,
         fillers: review.fillers?.total ?? null,
         firstWordMs: review.firstSoundMs,
+        fillerWords: review.fillers?.byPhrase ?? [],
+        hedgeWords: review.hedges?.byPhrase ?? [],
       },
     };
     try {
@@ -1233,7 +1244,11 @@ export function SoapboxApp() {
         : null;
 
   const sheet = SHEET_FOR[mode];
-  const placeholder = !hydrated ? s.reel.loading : s.reel.placeholder;
+  const placeholder = !hydrated
+    ? s.reel.loading
+    : touch
+      ? s.reel.placeholderTouch(s.actions.spin)
+      : s.reel.placeholder;
   const paused = rep.pausedAt !== null;
   const prepMs = rep.plan.prepMs ?? 0;
 
@@ -1393,112 +1408,171 @@ export function SoapboxApp() {
       />
     ) : null;
 
+  // ── the setup fold's one-line summary (phones) and settings count ─────────
+  const primaryFilter = (() => {
+    switch (mode) {
+      case "random":
+      case "interview":
+      case "research": {
+        const id = filters[mode].category;
+        const cat = id === "all" ? undefined : categoryFor(mode, id);
+        return cat ? local(cat.label, lang) : s.filters.anything;
+      }
+      case "vocab": {
+        const level = filters.vocab.level;
+        return level === "all"
+          ? s.filters.anything
+          : local(VOCAB_LEVEL_LABELS[level], lang);
+      }
+      case "corporate":
+        return local(CORPORATE_DRILL_INFO[filters.corporate.drill].label, lang);
+    }
+  })();
+  const setupSummary = [
+    primaryFilter,
+    prepMs > 0 ? `${s.filters.research} ${s.duration.short(prepMs)}` : null,
+    `${s.filters.think} ${s.duration.short(rep.plan.thinkMs)}`,
+    `${s.filters.speak} ${s.duration.short(rep.plan.speakMs)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const settingsOn = [
+    followUps > 0,
+    prefs.silent,
+    voiceAble && !prefs.muted,
+    recordAble && prefs.record,
+    transcriptAble && prefs.transcript,
+    transcriptAble && prefs.transcript && prefs.buzzer,
+  ].filter(Boolean).length;
+
   const parts: SheetParts = {
     filters: (
-      <div className="sb-filterbar">
-        <div className="sb-settings">
-          <FilterBar
-            mode={mode}
-            filters={filters}
-            onChange={(f) => setPrefs((p) => ({ ...p, filters: f }))}
-            disabled={running || !!step}
-          />
-          <TimingPills
-            timing={timing}
-            onChange={setTiming}
-            withPrep={mode === "research"}
-            disabled={running || !!step}
-          />
-        </div>
-        <div className="sb-options">
-          <Toggle
-            label={s.options.followUps}
-            on={followUps > 0}
-            onChange={(on) =>
-              setPrefs((p) => ({
-                ...p,
-                followUps: { ...p.followUps, [tKey]: on },
-              }))
-            }
-            disabled={running || !!step || interruptions > 0}
-          />
-          <Toggle
-            label={s.options.typeInstead}
-            on={prefs.silent}
-            onChange={(on) => setPrefs((p) => ({ ...p, silent: on }))}
-            disabled={running}
-          />
-          {voiceAble && (
-            <Toggle
-              label={s.options.voice}
-              on={!prefs.muted}
-              onChange={(on) => {
-                if (!on) stopSpeaking();
-                setPrefs((p) => ({ ...p, muted: !on }));
-              }}
+      <Setup
+        summary={setupSummary}
+        onCount={settingsOn}
+        filters={
+          <>
+            <FilterBar
+              mode={mode}
+              filters={filters}
+              onChange={(f) => setPrefs((p) => ({ ...p, filters: f }))}
+              disabled={running || !!step}
             />
-          )}
-        </div>
-        <div className="sb-options">
-          {recordAble && (
-            <Toggle
-              label={s.voice.record}
-              on={prefs.record}
-              onChange={(on) => setPrefs((p) => ({ ...p, record: on }))}
-              disabled={running}
+            <TimingPills
+              timing={timing}
+              onChange={setTiming}
+              withPrep={mode === "research"}
+              disabled={running || !!step}
             />
-          )}
-          <Toggle
-            label={s.voice.transcript}
-            on={prefs.transcript && transcriptAble}
-            onChange={(on) => setPrefs((p) => ({ ...p, transcript: on }))}
-            disabled={running || !transcriptAble}
-          />
-          {prefs.transcript && transcriptAble && (
-            <Toggle
-              label={s.voice.buzzer}
-              on={prefs.buzzer}
-              onChange={(on) => setPrefs((p) => ({ ...p, buzzer: on }))}
-              disabled={running}
-            />
-          )}
-        </div>
-        {prefs.record && recordAble && (
-          <p className="sb-note sb-voice-note">{s.voice.recordHint}</p>
-        )}
-        {prefs.transcript && transcriptAble && (
-          <p className="sb-note sb-voice-note">{s.voice.transcriptHint}</p>
-        )}
-        {hydrated && !transcriptAble && prefs.transcript && (
-          <p className="sb-note sb-voice-note">
-            {s.voice.transcriptUnsupported}
-          </p>
-        )}
-        {voiceError && (
-          <output className="sb-note sb-voice-error">
-            {voiceError === "denied"
-              ? s.voice.micDenied
-              : voiceError === "unavailable"
-                ? s.voice.micUnavailable
-                : s.voice.recordUnsupported}
-          </output>
-        )}
-        {transcriptError && (
-          <output className="sb-note sb-voice-error">
-            {transcriptError === "denied"
-              ? s.voice.transcriptDenied
-              : transcriptError === "network"
-                ? s.voice.network
-                : s.voice.transcriptUnsupported}
-          </output>
-        )}
-        <RelaxedNote relaxed={deck.relaxed} />
-        {contentLang(mode, lang) !== lang && (
-          <p className="sb-note" lang={lang}>
-            {s.filters.englishCards}
-          </p>
-        )}
-      </div>
+          </>
+        }
+        options={
+          <>
+            <OptionGroup label={s.setup.during}>
+              <Toggle
+                label={s.options.followUps}
+                on={followUps > 0}
+                onChange={(on) =>
+                  setPrefs((p) => ({
+                    ...p,
+                    followUps: { ...p.followUps, [tKey]: on },
+                  }))
+                }
+                disabled={running || !!step || interruptions > 0}
+              />
+              <Toggle
+                label={s.options.typeInstead}
+                on={prefs.silent}
+                onChange={(on) => setPrefs((p) => ({ ...p, silent: on }))}
+                disabled={running}
+              />
+              {voiceAble && (
+                <Toggle
+                  label={s.options.voice}
+                  on={!prefs.muted}
+                  onChange={(on) => {
+                    if (!on) stopSpeaking();
+                    setPrefs((p) => ({ ...p, muted: !on }));
+                  }}
+                />
+              )}
+            </OptionGroup>
+            <OptionGroup
+              label={s.setup.capture}
+              hints={
+                <>
+                  {prefs.record && recordAble && (
+                    <p className="sb-note sb-voice-note">
+                      {s.voice.recordHint}
+                    </p>
+                  )}
+                  {prefs.transcript && transcriptAble && (
+                    <p className="sb-note sb-voice-note">
+                      {s.voice.transcriptHint}
+                    </p>
+                  )}
+                  {hydrated && !transcriptAble && (
+                    <p className="sb-note sb-voice-note">
+                      {s.voice.transcriptUnsupported}
+                    </p>
+                  )}
+                </>
+              }
+            >
+              {recordAble && (
+                <Toggle
+                  label={s.voice.record}
+                  on={prefs.record}
+                  onChange={(on) => setPrefs((p) => ({ ...p, record: on }))}
+                  disabled={running}
+                />
+              )}
+              <Toggle
+                label={s.voice.transcript}
+                on={prefs.transcript && transcriptAble}
+                onChange={(on) => setPrefs((p) => ({ ...p, transcript: on }))}
+                disabled={running || !transcriptAble}
+              />
+              {prefs.transcript && transcriptAble && (
+                <Toggle
+                  label={s.voice.buzzer}
+                  on={prefs.buzzer}
+                  onChange={(on) => setPrefs((p) => ({ ...p, buzzer: on }))}
+                  disabled={running}
+                />
+              )}
+            </OptionGroup>
+          </>
+        }
+        notes={
+          <>
+            {voiceError && (
+              <output className="sb-note sb-voice-error">
+                {voiceError === "denied"
+                  ? s.voice.micDenied
+                  : voiceError === "unavailable"
+                    ? s.voice.micUnavailable
+                    : s.voice.recordUnsupported}
+              </output>
+            )}
+            {transcriptError && (
+              <output className="sb-note sb-voice-error">
+                {transcriptError === "denied"
+                  ? s.voice.transcriptDenied
+                  : transcriptError === "network"
+                    ? s.voice.network
+                    : s.voice.transcriptUnsupported}
+              </output>
+            )}
+            <RelaxedNote relaxed={deck.relaxed} />
+            {contentLang(mode, lang) !== lang && (
+              <p className="sb-note" lang={lang}>
+                {s.filters.englishCards}
+              </p>
+            )}
+          </>
+        }
+      />
     ),
     reel: (
       <PromptReel
@@ -1575,6 +1649,7 @@ export function SoapboxApp() {
           readiness={coachReadiness}
           providerLabel={s.coach.providers[coachProvider]}
           capped={capTranscript(coachText).capped}
+          review={review}
           onAsk={askCoach}
           onSettings={openCoachSettings}
         />

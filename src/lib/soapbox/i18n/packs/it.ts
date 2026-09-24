@@ -128,7 +128,17 @@ const strings: Strings = {
   reel: {
     loading: "Sto mescolando il mazzo…",
     placeholder: "Tira la leva o premi Spazio.",
+    placeholderTouch: (spin) => `Tira la leva o tocca ${spin}.`,
     lever: "Tira la leva per un nuovo tema",
+  },
+  setup: {
+    settings: "Impostazioni",
+    on: (n) =>
+      n === 0 ? "tutto disattivo" : `${n} ${pl(n, "attivo", "attivi")}`,
+    adjust: "Modifica",
+    done: "Fatto",
+    during: "Durante il giro",
+    capture: "Registrazione e trascrizione",
   },
   steps: {
     label: "Come funziona",
@@ -364,8 +374,16 @@ const strings: Strings = {
     open: "Coach",
     close: "Chiudi le impostazioni del coach",
     heading: "Coach",
-    intro:
-      "Facoltativo, e funziona con la tua chiave API: le tue parole vanno direttamente da questo browser al fornitore che scegli. joeee.dev non vede mai né la chiave né la trascrizione, e l'audio non lascia mai il tuo dispositivo.",
+    lead: "Un coach tutto tuo per parlare meglio.",
+    what: "Dopo un giro, il coach legge quello che hai detto e ti restituisce le correzioni di grammatica, quanto ti costano intercalari e attenuazioni, com'era bilanciato il tuo discorso dall'apertura alla chiusura e una versione più asciutta da provare la prossima volta.",
+    stepsLabel: "Come funziona",
+    steps: [
+      "Scegli un fornitore e incolla una sua chiave API.",
+      "Fai un giro con la trascrizione dal vivo attiva, oppure scrivi la risposta.",
+      "Premi Chiedi al coach, sotto il riepilogo del giro.",
+    ],
+    privacy:
+      "Funziona con la tua chiave, direttamente da questo browser al fornitore. joeee.dev non vede mai né la chiave né le tue parole, e l'audio non lascia mai il tuo dispositivo.",
     provider: "Fornitore",
     providers: {
       gemini: "Gemini",
@@ -427,7 +445,7 @@ const strings: Strings = {
       "Aggiungi la tua chiave nelle impostazioni del coach per chiedergli un parere.",
     sends: (provider) => `Invia le tue parole, non l'audio, a ${provider}.`,
     capped: "Vengono inviate solo le prime 1.500 parole.",
-    structure: "Struttura",
+    structure: "Metodo",
     present: "c'è",
     missing: "manca",
     pointFirst: "Prima il punto",
@@ -441,6 +459,20 @@ const strings: Strings = {
     curveball: "Una domanda che potrebbero farti",
     from: (model) =>
       `Da ${model}. Il coaching dell'IA può sbagliare; decidi tu.`,
+    askHint:
+      "Correzioni di grammatica, consigli su intercalari e sicurezza, com'era bilanciato il discorso e una versione più asciutta.",
+    grammar: "Grammatica",
+    grammarNone: "Nessun errore di grammatica da correggere.",
+    before: "Prima",
+    after: "Dopo",
+    fillerRate: "Frequenza degli intercalari",
+    flagged: (n) => `${n} ${pl(n, "segnalato", "segnalati")}`,
+    fillersNone: "Nessun intercalare segnalato.",
+    confidence: "Sicurezza",
+    hedgeCount: (n) => `${n} ${pl(n, "attenuazione", "attenuazioni")}`,
+    hedgesNone: "Nessuna attenuazione. I tuoi punti sono arrivati.",
+    speechStructure: "Struttura del discorso",
+    parts: { open: "Apertura", body: "Corpo", close: "Chiusura" },
   },
   footer: {
     copy: "Copia il link a questo tema",

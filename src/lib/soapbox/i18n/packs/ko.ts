@@ -125,7 +125,16 @@ const strings: Strings = {
   reel: {
     loading: "카드를 불러오는 중…",
     placeholder: "레버를 당기거나 Space를 누르세요.",
+    placeholderTouch: (spin) => `레버를 당기거나 “${spin}” 버튼을 탭하세요.`,
     lever: "레버를 당겨 새 주제 받기",
+  },
+  setup: {
+    settings: "설정",
+    on: (n) => (n === 0 ? "모두 꺼짐" : `${n}개 켜짐`),
+    adjust: "조정",
+    done: "완료",
+    during: "연습하는 동안",
+    capture: "녹음과 자막",
   },
   steps: {
     label: "진행 방법",
@@ -348,8 +357,16 @@ const strings: Strings = {
     open: "코치",
     close: "코치 설정 닫기",
     heading: "코치",
-    intro:
-      "선택 기능이고, 본인의 API 키로 작동해요. 내가 한 말은 이 브라우저에서 선택한 제공업체로 바로 전송돼요. joeee.dev는 키도 자막도 보지 않으며, 오디오는 기기 밖으로 나가지 않아요.",
+    lead: "나만의 스피치 코치를 만나 보세요.",
+    what: "한 회 연습을 마치면 코치가 내가 한 말을 읽고 문법 교정, 군말과 얼버무림 때문에 잃는 점, 시작부터 마무리까지의 균형, 그리고 다음에 시도해 볼 더 간결한 버전을 돌려줘요.",
+    stepsLabel: "사용 방법",
+    steps: [
+      "제공업체를 고르고, 그곳에서 받은 API 키를 붙여 넣으세요.",
+      "실시간 자막을 켜고 한 회 연습하거나, 답변을 타이핑하세요.",
+      "연습 결과 아래의 “코치에게 묻기” 버튼을 누르세요.",
+    ],
+    privacy:
+      "본인의 키로 작동하고, 이 브라우저에서 제공업체로 바로 연결돼요. joeee.dev는 키도 내가 한 말도 보지 않으며, 오디오는 기기 밖으로 나가지 않아요.",
     provider: "제공업체",
     providers: {
       gemini: "Gemini",
@@ -407,7 +424,7 @@ const strings: Strings = {
     needsKey: "코치에게 물으려면 코치 설정에서 키를 추가하세요.",
     sends: (provider) => `오디오가 아닌, 내가 한 말만 ${provider}에 보내요.`,
     capped: "처음 1,500단어만 전송돼요.",
-    structure: "구조",
+    structure: "프레임워크",
     present: "있음",
     missing: "없음",
     pointFirst: "요점 먼저",
@@ -421,6 +438,19 @@ const strings: Strings = {
     curveball: "나올 법한 후속 질문",
     from: (model) =>
       `${model}의 코칭이에요. AI 코칭은 틀릴 수 있으니 판단은 직접 하세요.`,
+    askHint: "문법 교정, 군말과 자신감 팁, 말의 균형, 더 간결한 버전.",
+    grammar: "문법",
+    grammarNone: "고칠 만한 문법 실수가 없어요.",
+    before: "수정 전",
+    after: "수정 후",
+    fillerRate: "군말 빈도",
+    flagged: (n) => `${n}개 지적`,
+    fillersNone: "지적된 군말이 없어요.",
+    confidence: "자신감",
+    hedgeCount: (n) => `얼버무림 ${n}번`,
+    hedgesNone: "얼버무림이 없어요. 요점이 잘 전달됐어요.",
+    speechStructure: "스피치 구조",
+    parts: { open: "도입", body: "본론", close: "마무리" },
   },
   footer: {
     copy: "이 주제 링크 복사",

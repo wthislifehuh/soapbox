@@ -92,7 +92,23 @@ export interface Strings {
     nextRep: (label: string) => string;
     finishWorkout: string;
   };
-  reel: { loading: string; placeholder: string; lever: string };
+  reel: {
+    loading: string;
+    placeholder: string;
+    /** Phones and tablets: no Space key, so name the button instead. */
+    placeholderTouch: (spin: string) => string;
+    lever: string;
+  };
+  /** The fold that holds the filters and the on/off settings. */
+  setup: {
+    settings: string;
+    on: (n: number) => string;
+    /** The phone summary's button: open and close. */
+    adjust: string;
+    done: string;
+    during: string;
+    capture: string;
+  };
   steps: {
     label: string;
     spin: string;
@@ -286,7 +302,11 @@ export interface Strings {
     open: string;
     close: string;
     heading: string;
-    intro: string;
+    lead: string;
+    what: string;
+    stepsLabel: string;
+    steps: readonly string[];
+    privacy: string;
     provider: string;
     providers: Record<ProviderId, string>;
     key: string;
@@ -330,6 +350,20 @@ export interface Strings {
     tighter: string;
     curveball: string;
     from: (model: string) => string;
+    /** One line under Ask the coach: what you get. */
+    askHint: string;
+    grammar: string;
+    grammarNone: string;
+    before: string;
+    after: string;
+    fillerRate: string;
+    flagged: (n: number) => string;
+    fillersNone: string;
+    confidence: string;
+    hedgeCount: (n: number) => string;
+    hedgesNone: string;
+    speechStructure: string;
+    parts: Record<"open" | "body" | "close", string>;
   };
   footer: {
     copy: string;
@@ -466,7 +500,16 @@ export const EN: Strings = {
   reel: {
     loading: "Loading the deck…",
     placeholder: "Pull the lever, or press Space.",
+    placeholderTouch: (spin) => `Pull the lever, or tap ${spin}.`,
     lever: "Pull the lever for a new prompt",
+  },
+  setup: {
+    settings: "Settings",
+    on: (n) => (n === 0 ? "all off" : `${n} on`),
+    adjust: "Adjust",
+    done: "Done",
+    during: "During the rep",
+    capture: "Recording and transcript",
   },
   steps: {
     label: "How it works",
@@ -695,8 +738,16 @@ export const EN: Strings = {
     open: "Coach",
     close: "Close coach settings",
     heading: "Coach",
-    intro:
-      "Optional, and it runs on your own API key: your words go straight from this browser to the provider you pick. joeee.dev never sees the key or the transcript, and the audio never leaves your device.",
+    lead: "Get your own speaking coach.",
+    what: "After a rep, the coach reads what you said and hands back grammar fixes, what your fillers and hedges are costing you, how your talk was balanced from open to close, and a tighter version to try next time.",
+    stepsLabel: "How it works",
+    steps: [
+      "Pick a provider and paste an API key from it.",
+      "Do a rep with the live transcript on, or type your answer.",
+      "Press Ask the coach under the review.",
+    ],
+    privacy:
+      "It runs on your own key, straight from this browser to the provider. joeee.dev never sees the key or your words, and the audio never leaves your device.",
     provider: "Provider",
     providers: {
       gemini: "Gemini",
@@ -756,7 +807,7 @@ export const EN: Strings = {
     needsKey: "Add your key in Coach settings to ask the coach.",
     sends: (provider) => `Sends your words, not the audio, to ${provider}.`,
     capped: "Only the first 1,500 words are sent.",
-    structure: "Structure",
+    structure: "Framework",
     present: "there",
     missing: "missing",
     pointFirst: "Point first",
@@ -769,6 +820,20 @@ export const EN: Strings = {
     tighter: "A tighter version",
     curveball: "A follow-up they might ask",
     from: (model) => `From ${model}. AI coaching can be wrong; your call.`,
+    askHint:
+      "Grammar fixes, filler and confidence tips, how your talk was balanced, and a tighter version.",
+    grammar: "Grammar",
+    grammarNone: "No grammar slips worth fixing.",
+    before: "Before",
+    after: "After",
+    fillerRate: "Filler rate",
+    flagged: (n) => `${n} flagged`,
+    fillersNone: "No fillers flagged.",
+    confidence: "Confidence",
+    hedgeCount: (n) => `${n} hedge${n === 1 ? "" : "s"}`,
+    hedgesNone: "No hedges. Your points landed.",
+    speechStructure: "Speech structure",
+    parts: { open: "Open", body: "Body", close: "Close" },
   },
   footer: {
     copy: "Copy link to this prompt",
@@ -908,7 +973,16 @@ export const MS: Strings = {
   reel: {
     loading: "Memuatkan dek…",
     placeholder: "Tarik tuil, atau tekan Space.",
+    placeholderTouch: (spin) => `Tarik tuil, atau ketik ${spin}.`,
     lever: "Tarik tuil untuk topik baharu",
+  },
+  setup: {
+    settings: "Tetapan",
+    on: (n) => (n === 0 ? "semua mati" : `${n} hidup`),
+    adjust: "Ubah",
+    done: "Siap",
+    during: "Semasa pusingan",
+    capture: "Rakaman dan transkrip",
   },
   steps: {
     label: "Cara bermain",
@@ -1141,8 +1215,16 @@ export const MS: Strings = {
     open: "Jurulatih",
     close: "Tutup tetapan jurulatih",
     heading: "Jurulatih",
-    intro:
-      "Pilihan, dan ia menggunakan kunci API anda sendiri: kata-kata anda dihantar terus dari pelayar ini kepada penyedia yang anda pilih. joeee.dev tidak pernah melihat kunci atau transkrip, dan audio tidak pernah meninggalkan peranti anda.",
+    lead: "Dapatkan jurulatih bercakap anda sendiri.",
+    what: "Selepas satu pusingan, jurulatih membaca apa yang anda katakan dan memberi pembetulan tatabahasa, kesan kata pengisi dan kata berlapik anda, keseimbangan ucapan dari pembuka hingga penutup, dan versi yang lebih padat untuk dicuba seterusnya.",
+    stepsLabel: "Cara ia berfungsi",
+    steps: [
+      "Pilih penyedia dan tampal kunci API daripadanya.",
+      "Buat satu pusingan dengan transkrip langsung dihidupkan, atau taip jawapan anda.",
+      "Tekan Tanya jurulatih di bawah ulasan.",
+    ],
+    privacy:
+      "Ia menggunakan kunci anda sendiri, terus dari pelayar ini kepada penyedia. joeee.dev tidak pernah melihat kunci atau kata-kata anda, dan audio tidak pernah meninggalkan peranti anda.",
     provider: "Penyedia",
     providers: {
       gemini: "Gemini",
@@ -1202,7 +1284,7 @@ export const MS: Strings = {
     sends: (provider) =>
       `Menghantar kata-kata anda, bukan audio, kepada ${provider}.`,
     capped: "Hanya 1,500 perkataan pertama dihantar.",
-    structure: "Struktur",
+    structure: "Rangka",
     present: "ada",
     missing: "tiada",
     pointFirst: "Poin dahulu",
@@ -1216,6 +1298,20 @@ export const MS: Strings = {
     curveball: "Soalan susulan yang mungkin ditanya",
     from: (model) =>
       `Daripada ${model}. Bimbingan AI boleh salah; anda yang putuskan.`,
+    askHint:
+      "Pembetulan tatabahasa, tip kata pengisi dan keyakinan, keseimbangan ucapan, dan versi yang lebih padat.",
+    grammar: "Tatabahasa",
+    grammarNone: "Tiada kesilapan tatabahasa yang perlu dibetulkan.",
+    before: "Sebelum",
+    after: "Selepas",
+    fillerRate: "Kadar kata pengisi",
+    flagged: (n) => `${n} dikesan`,
+    fillersNone: "Tiada kata pengisi dikesan.",
+    confidence: "Keyakinan",
+    hedgeCount: (n) => `${n} kata berlapik`,
+    hedgesNone: "Tiada kata berlapik. Poin anda sampai.",
+    speechStructure: "Struktur ucapan",
+    parts: { open: "Pembuka", body: "Isi", close: "Penutup" },
   },
   footer: {
     copy: "Salin pautan topik ini",

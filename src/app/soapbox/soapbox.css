@@ -1265,6 +1265,7 @@
 
 .sb-page-top {
     grid-area: top;
+    min-width: 0;
     padding-bottom: 1.25rem;
 }
 
@@ -3063,4 +3064,583 @@
     .sb-lang-select {
         max-width: 6.25rem;
     }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  SETUP — the fold that holds filters, timing and the on/off settings
+ *
+ *  Desktop: the pills stay in view and the settings fold behind one button
+ *  at the end of the row. Phone: everything folds behind a one-line summary.
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-setup {
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.sb-setup-summary {
+    display: none;
+}
+
+.sb-setup-body {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.sb-setup-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding-inline: 0.95rem 0.8rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 999px;
+    background: var(--sb-sheet);
+    font: 500 0.88rem/1 var(--sb-sans);
+    color: var(--sb-ink);
+    cursor: pointer;
+    transition: border-color 160ms ease;
+}
+
+.sb-setup-toggle:hover,
+.sb-setup-toggle[aria-expanded="true"] {
+    border-color: var(--sb-brown);
+}
+
+.sb-setup-toggle:focus-visible,
+.sb-setup-summary:focus-visible {
+    outline: 2px solid var(--sb-brown);
+    outline-offset: 2px;
+}
+
+.sb-setup-count {
+    font-family: var(--sb-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sb-brown);
+}
+
+.sb-setup-caret {
+    width: 0.8rem;
+    height: 0.8rem;
+    color: var(--sb-brown);
+    transition: transform 220ms var(--sb-ease);
+}
+
+.sb-setup-toggle[aria-expanded="true"] .sb-setup-caret,
+.sb-setup-summary[aria-expanded="true"] .sb-setup-caret {
+    transform: rotate(180deg);
+}
+
+.sb-setup-options {
+    display: none;
+}
+
+.sb-setup[data-options] .sb-setup-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 0.9rem 2rem;
+    padding: 0.9rem 1.1rem 1rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 14px;
+    background: var(--sb-paper);
+    animation: sb-fold-in 240ms var(--sb-ease) both;
+}
+
+.sb-option-group {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+.sb-option-group legend {
+    float: inline-start;
+    width: 100%;
+    margin-bottom: 0.1rem;
+    padding: 0;
+}
+
+.sb-option-group .sb-voice-note {
+    max-width: 44ch;
+}
+
+@keyframes sb-fold-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sb-setup[data-options] .sb-setup-options,
+    .sb-setup[data-open] .sb-setup-body {
+        animation: none;
+    }
+}
+
+/* Keyboard shortcuts mean nothing on a touch screen. */
+@media (hover: none) and (pointer: coarse) {
+    .sb-keys {
+        display: none;
+    }
+}
+
+@media (max-width: 40rem) {
+    .sb-setup-summary {
+        display: flex;
+        min-width: 0;
+        max-width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 100%;
+        min-height: 2.75rem;
+        padding-block: 0.35rem;
+        padding-inline: 0.95rem 0.4rem;
+        border: 1px solid var(--sb-rule-strong);
+        border-radius: 999px;
+        background: var(--sb-sheet);
+        text-align: start;
+        cursor: pointer;
+    }
+
+    .sb-setup-summary-text {
+        min-width: 0;
+        overflow: hidden;
+        font: 500 0.88rem/1.2 var(--sb-sans);
+        color: var(--sb-ink);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sb-setup-summary-cta {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 0.3rem;
+        min-height: 2rem;
+        padding-inline: 0.75rem 0.6rem;
+        border-radius: 999px;
+        background: var(--sb-paper);
+        box-shadow: inset 0 0 0 1px var(--sb-rule);
+        font-family: var(--sb-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--sb-brown);
+    }
+
+    .sb-setup-body {
+        display: none;
+    }
+
+    .sb-setup[data-open] .sb-setup-body {
+        display: grid;
+        gap: 1rem;
+        padding: 0.9rem;
+        border: 1px solid var(--sb-rule-strong);
+        border-radius: 16px;
+        background: var(--sb-paper);
+        animation: sb-fold-in 240ms var(--sb-ease) both;
+    }
+
+    /* Inside the phone fold every pill takes a full grid cell. */
+    .sb-setup .sb-settings,
+    .sb-setup .sb-filters,
+    .sb-setup .sb-timing {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    /* Filters carry long values ("Roast a popular thing"): one per row.
+       Timing values are short: two per row. */
+    .sb-setup .sb-settings,
+    .sb-setup .sb-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sb-setup .sb-pill {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sb-setup .sb-pill select {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .sb-setup-toggle {
+        display: none;
+    }
+
+    .sb-setup-options,
+    .sb-setup[data-options] .sb-setup-options {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding: 0;
+        border: 0;
+        background: none;
+        animation: none;
+    }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  AGENDA — fit the whole meeting on one screen
+ *
+ *  Title and meta share a line; on wide screens Topic takes the left column
+ *  and Structure and Time stack on the right, so all three items sit above
+ *  the fold. What a rep grows (review, coach) runs full width underneath.
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-agenda {
+    grid-template-areas:
+        "head head"
+        "items margin"
+        "after after";
+}
+
+.sb-agenda-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 2rem;
+}
+
+.sb-agenda-head > .sb-agenda-meta {
+    padding-bottom: 0.35rem;
+}
+
+.sb-agenda-head > .sb-setup {
+    grid-column: 1 / -1;
+}
+
+.sb-agenda-title {
+    font-size: clamp(2.4rem, 4.4vw, 3.4rem);
+}
+
+.sb-agenda-after {
+    grid-area: after;
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.sb-agenda-after:empty {
+    display: none;
+}
+
+.sb-sheet[data-sheet="agenda"] {
+    --sb-row: 5.75rem;
+}
+
+.sb-sheet[data-sheet="agenda"] .sb-item {
+    padding: 1.1rem 0;
+}
+
+.sb-sheet[data-sheet="agenda"] .sb-item-head {
+    margin-bottom: 0.5rem;
+}
+
+@media (min-width: 72rem) {
+    .sb-agenda {
+        width: min(100%, 82rem);
+    }
+
+    .sb-items {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        grid-template-areas:
+            "topic structure"
+            "time structure";
+        column-gap: 2.5rem;
+        align-content: start;
+    }
+
+    .sb-item[data-item="topic"] {
+        grid-area: topic;
+        align-self: start;
+    }
+
+    /* Structure grows with the card (a term's meaning, a pitch outline), so it
+       owns the right column and never pushes Time down. */
+    .sb-item[data-item="structure"] {
+        grid-area: structure;
+        align-self: stretch;
+        padding-inline-start: 2.5rem;
+        border-inline-start: 1px solid var(--sb-rule-strong);
+        border-bottom: 0;
+    }
+
+    .sb-item[data-item="time"] {
+        grid-area: time;
+        align-self: start;
+        border-bottom: 0;
+    }
+}
+
+@media (max-width: 48rem) {
+    .sb-agenda {
+        grid-template-areas:
+            "head"
+            "items"
+            "after";
+    }
+
+    .sb-agenda-head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The doodled lever sits in the corner beside the title; only the title
+       and meta make room for it, the fold below runs full width. */
+    .sb-agenda-title,
+    .sb-agenda-meta {
+        padding-inline-end: 4.5rem;
+    }
+
+    .sb-agenda-margin {
+        top: 1.1rem;
+    }
+
+    .sb-lever[data-skin="doodle"] .sb-lever-art {
+        width: 3.75rem;
+        height: 5.9rem;
+    }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  COACH — what it does, how it works; and the four measures
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-coach-pitch {
+    display: grid;
+    gap: 0.55rem;
+    max-width: 62ch;
+}
+
+.sb-coach-lead {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-size: clamp(1.45rem, 2.4vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+    color: var(--sb-ink);
+}
+
+.sb-coach-pitch .sb-coach-intro {
+    font-size: 0.98rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-coach-pitch .sb-field-label {
+    margin-top: 0.4rem;
+}
+
+.sb-coach-steps {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-inline-start: 1.4rem;
+    /* The site reset strips list styles; these steps are numbered on purpose. */
+    list-style: decimal;
+    color: var(--sb-ink);
+}
+
+.sb-coach-steps li::marker {
+    font-family: var(--sb-mono);
+    color: var(--sb-brown);
+}
+
+.sb-coach-privacy {
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+}
+
+.sb-coach-ask-text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1 1 18rem;
+}
+
+.sb-coach-ask-hint {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--sb-ink);
+}
+
+/* The four measures: ruled sections, two columns where there is room. */
+.sb-coach-measures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 0 2.25rem;
+}
+
+.sb-coach-measure {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    padding: 0.9rem 0 1rem;
+    border-top: 1px solid var(--sb-rule-strong);
+    min-width: 0;
+}
+
+.sb-coach-count {
+    margin: 0;
+    font-family: var(--sb-mono);
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--sb-ink);
+}
+
+.sb-coach-note {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--sb-ink-2);
+}
+
+.sb-coach-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sb-coach-chips li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 999px;
+    background: var(--sb-sheet);
+    font-size: 0.85rem;
+    color: var(--sb-ink);
+}
+
+.sb-coach-times {
+    font-family: var(--sb-mono);
+    font-size: 0.75rem;
+    color: var(--sb-brown);
+}
+
+.sb-coach-grammar {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sb-coach-grammar li {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.sb-coach-ba {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+}
+
+.sb-coach-ba > div {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.sb-coach-ba dt {
+    font-family: var(--sb-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-faded);
+}
+
+.sb-coach-ba dd {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-size: 1.08rem;
+    line-height: 1.35;
+}
+
+.sb-coach-ba del {
+    color: var(--sb-ink-2);
+    text-decoration-line: line-through;
+    text-decoration-color: var(--sb-stop);
+    text-decoration-thickness: 1.5px;
+}
+
+.sb-coach-ba ins {
+    color: var(--sb-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--sb-brown-2);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+/* Speech structure: one bar in three inks, and a legend that says it in words. */
+.sb-coach-shape {
+    display: flex;
+    gap: 3px;
+    height: 0.8rem;
+    margin-top: 0.15rem;
+    overflow: hidden;
+    border-radius: 999px;
+}
+
+.sb-coach-shape span {
+    flex-basis: 0;
+    min-width: 4px;
+}
+
+.sb-coach-shape [data-part="open"],
+.sb-coach-shape-legend [data-part="open"] .sb-coach-swatch {
+    background: var(--sb-brown-2);
+}
+
+.sb-coach-shape [data-part="body"],
+.sb-coach-shape-legend [data-part="body"] .sb-coach-swatch {
+    background: var(--sb-brown);
+}
+
+.sb-coach-shape [data-part="close"],
+.sb-coach-shape-legend [data-part="close"] .sb-coach-swatch {
+    background: var(--sb-rule-strong);
+}
+
+.sb-coach-shape-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-coach-shape-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sb-coach-shape-legend strong {
+    font-family: var(--sb-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--sb-ink);
+}
+
+.sb-coach-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 3px;
 }

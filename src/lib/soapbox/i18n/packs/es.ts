@@ -127,7 +127,19 @@ const strings: Strings = {
   reel: {
     loading: "Cargando la baraja…",
     placeholder: "Tira de la palanca o pulsa Espacio.",
+    placeholderTouch: (spin) => `Tira de la palanca o toca ${spin}.`,
     lever: "Tira de la palanca para un tema nuevo",
+  },
+  setup: {
+    settings: "Ajustes",
+    on: (n) =>
+      n === 0
+        ? "todos desactivados"
+        : `${n} ${plural(n, "activado", "activados")}`,
+    adjust: "Ajustar",
+    done: "Listo",
+    during: "Durante la ronda",
+    capture: "Grabación y transcripción",
   },
   steps: {
     label: "Cómo funciona",
@@ -367,8 +379,16 @@ const strings: Strings = {
     open: "Coach",
     close: "Cerrar ajustes del coach",
     heading: "Coach",
-    intro:
-      "Opcional, y funciona con tu propia clave de API: tus palabras van directamente de este navegador al proveedor que elijas. joeee.dev nunca ve la clave ni la transcripción, y el audio nunca sale de tu dispositivo.",
+    lead: "Consigue tu propio coach de oratoria.",
+    what: "Después de una ronda, el coach lee lo que dijiste y te devuelve correcciones de gramática, lo que te cuestan las muletillas y los atenuantes, cómo repartiste tu intervención del inicio al cierre y una versión más concisa para probar la próxima vez.",
+    stepsLabel: "Cómo funciona",
+    steps: [
+      "Elige un proveedor y pega una clave de API suya.",
+      "Haz una ronda con la transcripción en directo activada, o escribe tu respuesta.",
+      "Pulsa Preguntar al coach, debajo del análisis de la ronda.",
+    ],
+    privacy:
+      "Funciona con tu propia clave, directamente de este navegador al proveedor. joeee.dev nunca ve la clave ni tus palabras, y el audio nunca sale de tu dispositivo.",
     provider: "Proveedor",
     providers: {
       gemini: "Gemini",
@@ -430,7 +450,7 @@ const strings: Strings = {
     needsKey: "Añade tu clave en los ajustes del coach para preguntarle.",
     sends: (provider) => `Envía tus palabras, no el audio, a ${provider}.`,
     capped: "Solo se envían las primeras 1500 palabras.",
-    structure: "Estructura",
+    structure: "Método",
     present: "está",
     missing: "falta",
     pointFirst: "La idea primero",
@@ -444,6 +464,20 @@ const strings: Strings = {
     curveball: "Una repregunta que te podrían hacer",
     from: (model) =>
       `De ${model}. Los consejos de una IA pueden fallar; tú decides.`,
+    askHint:
+      "Correcciones de gramática, consejos sobre muletillas y seguridad, cómo repartiste tu intervención y una versión más concisa.",
+    grammar: "Gramática",
+    grammarNone: "Ningún fallo de gramática que merezca corregirse.",
+    before: "Antes",
+    after: "Después",
+    fillerRate: "Frecuencia de muletillas",
+    flagged: (n) => `${n} ${plural(n, "señalada", "señaladas")}`,
+    fillersNone: "Ninguna muletilla señalada.",
+    confidence: "Seguridad",
+    hedgeCount: (n) => `${n} ${plural(n, "atenuante", "atenuantes")}`,
+    hedgesNone: "Ningún atenuante. Tus ideas llegaron con fuerza.",
+    speechStructure: "Estructura del discurso",
+    parts: { open: "Inicio", body: "Desarrollo", close: "Cierre" },
   },
   footer: {
     copy: "Copiar el enlace a este tema",
