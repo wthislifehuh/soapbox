@@ -292,6 +292,9 @@ describe("buildReview", () => {
     });
     expect(r.source).toBe("typed");
     expect(r.fillers?.total).toBe(1);
+    // Typing speed is not a speaking pace.
+    expect(r.wpm).toBeNull();
+    expect(r.pace).toBeNull();
     const none = buildReview({
       lang: "en",
       mode: "random",

@@ -82,7 +82,8 @@ export function buildReview(input: ReviewInput): Review {
       ? "speech"
       : null;
   const wordCount = text ? words(text).length : 0;
-  const wpm = text ? wordsPerMinute(wordCount, spokeMs) : null;
+  // A typed answer has a word count but no speaking pace.
+  const wpm = source === "speech" ? wordsPerMinute(wordCount, spokeMs) : null;
   const drill = card?.kind === "scenario" ? card.drill : null;
   const talkCard =
     card?.kind === "prompt" ||

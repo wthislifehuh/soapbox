@@ -2702,3 +2702,241 @@
         color: var(--sb-faded);
     }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  PHASE 4 — the AI Coach: settings below the sheet, the coach in the review
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-coach-intro {
+    margin: 0;
+    max-width: 68ch;
+    font-size: 0.92rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-coach-providers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+.sb-coach-providers legend {
+    float: left;
+    margin-right: 0.5rem;
+    padding: 0;
+}
+
+.sb-coach-key,
+.sb-coach-model {
+    display: grid;
+    gap: 0.45rem;
+    max-width: 44rem;
+}
+
+.sb-coach-key-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.sb-coach-key-row .sb-input {
+    flex: 1 1 16rem;
+    width: auto;
+}
+
+.sb-coach-key-row .sb-coach-custom {
+    flex: 1 1 12rem;
+    font-family: var(--sb-mono);
+    font-size: 0.85rem;
+}
+
+.sb-coach-settings a,
+.sb-coach a {
+    color: var(--sb-brown);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+}
+
+.sb-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--sb-ink);
+    cursor: pointer;
+}
+
+.sb-check input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    accent-color: var(--sb-brown);
+}
+
+.sb-coach-warn {
+    margin: 0;
+}
+
+.sb-coach-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 1.25rem;
+    font-size: 0.88rem;
+    color: var(--sb-ink-2);
+}
+
+.sb-coach-status[data-kind="error"] {
+    color: var(--sb-stop);
+}
+
+.sb-coach {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--sb-rule-strong);
+    border-radius: 12px;
+    background: var(--sb-paper);
+}
+
+.sb-coach-ask,
+.sb-coach-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.sb-coach-error .sb-note {
+    margin: 0;
+}
+
+.sb-coach-result {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.sb-coach-headline {
+    margin: 0;
+    max-width: 60ch;
+    font-family: var(--sb-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+    color: var(--sb-ink);
+}
+
+.sb-coach-block {
+    display: grid;
+    gap: 0.4rem;
+}
+
+.sb-coach-label {
+    margin: 0;
+    font-family: var(--sb-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sb-brown);
+}
+
+.sb-coach-beats {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sb-coach-beats li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    color: var(--sb-faded);
+}
+
+.sb-coach-beats li[data-present] {
+    color: var(--sb-ink);
+}
+
+.sb-coach-beat {
+    font-weight: 600;
+}
+
+.sb-coach-quote {
+    font-family: var(--sb-serif);
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--sb-ink-2);
+}
+
+.sb-review-mark-no {
+    color: var(--sb-faded);
+}
+
+.sb-coach-checks {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.8rem 0;
+    border-block: 1px solid var(--sb-rule);
+}
+
+.sb-coach-checks dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    color: var(--sb-ink);
+}
+
+.sb-coach-checks dd {
+    margin: 0.1rem 0 0 1.6rem;
+    max-width: 68ch;
+    color: var(--sb-ink-2);
+}
+
+.sb-coach-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem 2rem;
+}
+
+.sb-coach-pair ul,
+.sb-coach-pair ol {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--sb-ink);
+}
+
+.sb-coach-pair li + li {
+    margin-top: 0.3rem;
+}
+
+.sb-coach-tighter {
+    margin: 0;
+    max-width: 62ch;
+    padding: 0.25rem 0 0.25rem 1rem;
+    border-left: 1px solid var(--sb-brown);
+    font-family: var(--sb-serif);
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--sb-ink);
+}
+
+.sb-coach-curveball {
+    margin: 0;
+    font-family: var(--sb-serif);
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--sb-ink);
+}

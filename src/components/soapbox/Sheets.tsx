@@ -43,6 +43,8 @@ export interface SheetParts {
   live: ReactNode;
   /** After the rep: what the audio and the words said. */
   review: ReactNode;
+  /** The AI Coach, under the review (plan §11). */
+  coach: ReactNode;
 }
 
 export interface StageSteps {
@@ -113,6 +115,7 @@ export function StageSheet({
         </div>
         {parts.typed}
         {parts.review}
+        {parts.coach}
         {parts.framework?.("row")}
         {parts.detail}
       </div>
@@ -180,6 +183,7 @@ export function NotebookSheet({ parts }: { parts: SheetParts }) {
           {parts.pad}
           {parts.typed}
           {parts.review}
+          {parts.coach}
         </div>
         <div className="sb-ribbon">
           <LeverNote>{s.notes.ribbon}</LeverNote>
@@ -252,6 +256,7 @@ export function AgendaSheet({ parts, length }: AgendaProps) {
               </div>
               {parts.typed}
               {parts.review}
+              {parts.coach}
             </div>
           </li>
         </ol>

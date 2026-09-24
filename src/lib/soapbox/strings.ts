@@ -9,6 +9,7 @@
  * carry both languages as `LocalText` where they are defined.
  */
 
+import type { CoachErrorKind, ProviderId } from "./coach/providers/types";
 import type { Finish, Light } from "./timing";
 import type { Lang, Mode } from "./types";
 
@@ -278,6 +279,55 @@ export interface Strings {
     yourTurn: string;
     tagline: string;
     fileName: string;
+  };
+  coach: {
+    open: string;
+    close: string;
+    heading: string;
+    intro: string;
+    provider: string;
+    providers: Record<ProviderId, string>;
+    key: string;
+    keyPlaceholder: string;
+    keyHeld: (remembered: boolean) => string;
+    getKey: string;
+    safeKey: Record<ProviderId, string>;
+    remember: string;
+    rememberWarn: string;
+    check: string;
+    checking: string;
+    ready: (n: number) => string;
+    forget: string;
+    forgotten: string;
+    model: string;
+    chooseModel: string;
+    customModel: string;
+    suggested: string;
+    cheap: string;
+    claudeCost: string;
+    pricing: string;
+    errors: Record<CoachErrorKind, string>;
+    ask: string;
+    asking: string;
+    retry: string;
+    settings: string;
+    needsWords: string;
+    needsKey: string;
+    sends: (provider: string) => string;
+    capped: string;
+    structure: string;
+    present: string;
+    missing: string;
+    pointFirst: string;
+    theAsk: string;
+    terms: string;
+    natural: string;
+    forced: string;
+    strengths: string;
+    fixes: string;
+    tighter: string;
+    curveball: string;
+    from: (model: string) => string;
   };
   footer: {
     copy: string;
@@ -637,6 +687,85 @@ export const EN: Strings = {
     yourTurn: "Same prompt, your turn:",
     tagline: "think on your feet",
     fileName: "soapbox-card",
+  },
+  coach: {
+    open: "Coach",
+    close: "Close coach settings",
+    heading: "Coach",
+    intro:
+      "Optional, and it runs on your own API key: your words go straight from this browser to the provider you pick. joeee.dev never sees the key or the transcript, and the audio never leaves your device.",
+    provider: "Provider",
+    providers: {
+      gemini: "Gemini",
+      anthropic: "Claude",
+      openai: "GPT",
+    },
+    key: "API key",
+    keyPlaceholder: "Paste your key",
+    keyHeld: (remembered) =>
+      remembered
+        ? "A key is remembered on this device."
+        : "A key is held for this visit only.",
+    getKey: "Get a key",
+    safeKey: {
+      gemini:
+        "Best: a key restricted to the Generative Language API and to joeee.dev.",
+      anthropic: "Best: a key in a workspace with a spend limit.",
+      openai: "Best: a project key with a budget.",
+    },
+    remember: "Remember on this device",
+    rememberWarn:
+      "Anyone with access to this browser can read it. Use a key with a spending limit.",
+    check: "Check key",
+    checking: "Checking…",
+    ready: (n) =>
+      `The key works. ${n} model${n === 1 ? "" : "s"} to choose from.`,
+    forget: "Forget key",
+    forgotten: "Key forgotten.",
+    model: "Model",
+    chooseModel: "Choose a model",
+    customModel: "Or type a model id",
+    suggested: "suggested",
+    cheap: "cheaper",
+    claudeCost:
+      "Roughly $0.02–0.03 a rep on Opus 5, $0.01 on Sonnet 5, $0.005 on Haiku 4.5, paid by your key.",
+    pricing: "Pricing",
+    errors: {
+      "bad-key": "That key wasn't accepted. Check it and try again.",
+      "no-access": "The key works, but it can't use any suitable models.",
+      model: "That model isn't available to this key. Pick another.",
+      "rate-limit":
+        "Your provider is rate-limiting this key. Wait a minute and retry.",
+      credit: "The account behind this key is out of credit.",
+      network:
+        "Couldn't reach the provider from this browser. Check your connection or any blocker.",
+      timeout: "The provider took more than 30 seconds. Try again.",
+      refused: "The model declined to answer this one.",
+      shape: "The coach replied in a shape we couldn't read.",
+      unknown: "Something went wrong with the provider. Try again.",
+    },
+    ask: "Ask the coach",
+    asking: "The coach is reading…",
+    retry: "Try again",
+    settings: "Coach settings",
+    needsWords:
+      "The coach needs your words: turn on the live transcript, or type instead.",
+    needsKey: "Add your key in Coach settings to ask the coach.",
+    sends: (provider) => `Sends your words, not the audio, to ${provider}.`,
+    capped: "Only the first 1,500 words are sent.",
+    structure: "Structure",
+    present: "there",
+    missing: "missing",
+    pointFirst: "Point first",
+    theAsk: "The ask",
+    terms: "The word",
+    natural: "natural",
+    forced: "forced",
+    strengths: "Worked",
+    fixes: "Next rep",
+    tighter: "A tighter version",
+    curveball: "A follow-up they might ask",
+    from: (model) => `From ${model}. AI coaching can be wrong; your call.`,
   },
   footer: {
     copy: "Copy link to this prompt",
@@ -1003,6 +1132,86 @@ export const MS: Strings = {
     yourTurn: "Topik yang sama, giliran anda:",
     tagline: "fikir pantas, cakap yakin",
     fileName: "kad-soapbox",
+  },
+  coach: {
+    open: "Jurulatih",
+    close: "Tutup tetapan jurulatih",
+    heading: "Jurulatih",
+    intro:
+      "Pilihan, dan ia menggunakan kunci API anda sendiri: kata-kata anda dihantar terus dari pelayar ini kepada penyedia yang anda pilih. joeee.dev tidak pernah melihat kunci atau transkrip, dan audio tidak pernah meninggalkan peranti anda.",
+    provider: "Penyedia",
+    providers: {
+      gemini: "Gemini",
+      anthropic: "Claude",
+      openai: "GPT",
+    },
+    key: "Kunci API",
+    keyPlaceholder: "Tampal kunci anda",
+    keyHeld: (remembered) =>
+      remembered
+        ? "Kunci diingat pada peranti ini."
+        : "Kunci disimpan untuk lawatan ini sahaja.",
+    getKey: "Dapatkan kunci",
+    safeKey: {
+      gemini:
+        "Terbaik: kunci yang dihadkan kepada Generative Language API dan joeee.dev.",
+      anthropic: "Terbaik: kunci dalam ruang kerja yang ada had perbelanjaan.",
+      openai: "Terbaik: kunci projek yang ada bajet.",
+    },
+    remember: "Ingat pada peranti ini",
+    rememberWarn:
+      "Sesiapa yang boleh guna pelayar ini boleh membacanya. Gunakan kunci yang ada had perbelanjaan.",
+    check: "Semak kunci",
+    checking: "Menyemak…",
+    ready: (n) => `Kunci berfungsi. ${n} model untuk dipilih.`,
+    forget: "Lupakan kunci",
+    forgotten: "Kunci dilupakan.",
+    model: "Model",
+    chooseModel: "Pilih model",
+    customModel: "Atau taip ID model",
+    suggested: "dicadangkan",
+    cheap: "lebih murah",
+    claudeCost:
+      "Lebih kurang $0.02–0.03 satu pusingan dengan Opus 5, $0.01 dengan Sonnet 5, $0.005 dengan Haiku 4.5, dibayar oleh kunci anda.",
+    pricing: "Harga",
+    errors: {
+      "bad-key": "Kunci itu tidak diterima. Semak dan cuba lagi.",
+      "no-access": "Kunci berfungsi, tetapi tiada model yang sesuai untuknya.",
+      model: "Model itu tidak tersedia untuk kunci ini. Pilih yang lain.",
+      "rate-limit":
+        "Penyedia anda sedang mengehadkan kunci ini. Tunggu seminit dan cuba lagi.",
+      credit: "Akaun bagi kunci ini sudah kehabisan kredit.",
+      network:
+        "Penyedia tidak dapat dihubungi dari pelayar ini. Semak sambungan atau penyekat anda.",
+      timeout: "Penyedia mengambil masa lebih 30 saat. Cuba lagi.",
+      refused: "Model enggan menjawab yang ini.",
+      shape: "Jurulatih membalas dalam bentuk yang tidak dapat kami baca.",
+      unknown: "Ada masalah dengan penyedia. Cuba lagi.",
+    },
+    ask: "Tanya jurulatih",
+    asking: "Jurulatih sedang membaca…",
+    retry: "Cuba lagi",
+    settings: "Tetapan jurulatih",
+    needsWords:
+      "Jurulatih perlukan kata-kata anda: hidupkan transkrip langsung, atau taip sahaja.",
+    needsKey: "Masukkan kunci anda dalam Tetapan jurulatih untuk bertanya.",
+    sends: (provider) =>
+      `Menghantar kata-kata anda, bukan audio, kepada ${provider}.`,
+    capped: "Hanya 1,500 perkataan pertama dihantar.",
+    structure: "Struktur",
+    present: "ada",
+    missing: "tiada",
+    pointFirst: "Poin dahulu",
+    theAsk: "Permintaan",
+    terms: "Perkataan",
+    natural: "semula jadi",
+    forced: "dipaksa",
+    strengths: "Berkesan",
+    fixes: "Pusingan seterusnya",
+    tighter: "Versi yang lebih padat",
+    curveball: "Soalan susulan yang mungkin ditanya",
+    from: (model) =>
+      `Daripada ${model}. Bimbingan AI boleh salah; anda yang putuskan.`,
   },
   footer: {
     copy: "Salin pautan topik ini",

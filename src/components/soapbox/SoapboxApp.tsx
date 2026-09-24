@@ -42,6 +42,17 @@ import {
   resolveDeck,
 } from "@/lib/soapbox/cards";
 import {
+  type CoachSettings,
+  DEFAULT_COACH_SETTINGS,
+  forgetAllKeys,
+  getKey,
+  loadCoachSettings,
+  saveCoachSettings,
+} from "@/lib/soapbox/coach/keys";
+import { type CoachInput, capTranscript } from "@/lib/soapbox/coach/prompt";
+import type { CoachErrorKind } from "@/lib/soapbox/coach/providers/types";
+import { runCoach } from "@/lib/soapbox/coach/run";
+import {
   type Streak,
   dailyCardId,
   dayKey,
@@ -120,6 +131,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { CardDetail, CardMeta } from "./CardDetail";
+import { CoachPanel, CoachSettingsPanel, type CoachState } from "./Coach";
 import { FilterBar, RelaxedNote, TimingPills, Toggle } from "./Controls";
 import { FrameworkSteps } from "./FrameworkSteps";
 import { Header } from "./Header";
@@ -139,7 +151,7 @@ import {
 } from "./Sheets";
 import { WorkoutList, WorkoutStrip } from "./Workouts";
 import { IconKeys, IconLink, IconPause, IconPlay, InkTick } from "./ink";
-import { StringsProvider, useS } from "./strings-context";
+import { StringsProvider, local, useS } from "./strings-context";
 
 const TICK_MS = 200;
 const FILLERS = 12;
@@ -313,6 +325,14 @@ export function SoapboxApp() {
   const repStartedAt = useRef<number | null>(null);
   const [cardBusy, setCardBusy] = useState(false);
 
+  // The AI Coach, on the visitor's own key (plan §11).
+  const [coachSettings, setCoachSettings] = useState<CoachSettings>(
+    DEFAULT_COACH_SETTINGS,
+  );
+  const [coachOpen, setCoachOpen] = useState(false);
+  const [keyVersion, setKeyVersion] = useState(0);
+  const [coachState, setCoachState] = useState<CoachState>({ status: "idle" });
+
   // ── mount: stored prefs, then a shared card if the URL names one ──────────
   useEffect(() => {
     let next = loadPrefs();
@@ -327,6 +347,7 @@ export function SoapboxApp() {
     if (card && card.id === dailyId) setDaily(todayKey);
     setToday(todayKey);
     setHistory(loadHistory());
+    setCoachSettings(loadCoachSettings());
     if (card) {
       const placed = placeCard(card, next.filters);
       next = {
@@ -355,6 +376,10 @@ export function SoapboxApp() {
   useEffect(() => {
     if (hydrated) saveHistory(history);
   }, [history, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) saveCoachSettings(coachSettings);
+  }, [coachSettings, hydrated]);
 
   // ── one bag per deck, created the first time the deck is shown ────────────
   useEffect(() => {
@@ -1029,7 +1054,85 @@ export function SoapboxApp() {
     setDaily(null);
     // Back to the defaults, staying on the sheet you're looking at.
     setPrefs((p) => ({ ...DEFAULT_PREFS, lang: p.lang, mode: p.mode }));
+    forgetAllKeys();
+    setCoachSettings(DEFAULT_COACH_SETTINGS);
+    setKeyVersion((v) => v + 1);
     setAnnounce(s.progress.cleared);
+  };
+
+  // ── the coach ────────────────────────────────────────────────────────────
+  // A coach reply belongs to one rep; a new rep starts with a fresh ask.
+  useEffect(() => {
+    if (rep.phase !== "review") setCoachState({ status: "idle" });
+  }, [rep.phase]);
+
+  const coachText =
+    review?.source === "typed"
+      ? typed
+      : review?.source === "speech"
+        ? (talkText ?? "")
+        : "";
+  const coachProvider = coachSettings.provider;
+  const coachModel = coachSettings.models[coachProvider] ?? "";
+  // keyVersion is read so a new or forgotten key re-renders this.
+  const coachKey = keyVersion >= 0 ? getKey(coachProvider) : null;
+  const coachReadiness: "ready" | "no-words" | "no-key" = !coachText.trim()
+    ? "no-words"
+    : !hydrated || !coachKey || !coachModel
+      ? "no-key"
+      : "ready";
+
+  const askCoach = async () => {
+    if (!review || !current || !coachKey || !coachModel) return;
+    if (coachState.status === "running") return;
+    setCoachState({ status: "running" });
+    setAnnounce(s.coach.asking);
+    const term =
+      current.kind === "term"
+        ? current.term
+        : current.kind === "word"
+          ? current.headword
+          : null;
+    const input: CoachInput = {
+      lang,
+      mode,
+      source: review.source === "typed" ? "typed" : "speech",
+      drill: current.kind === "scenario" ? current.drill : null,
+      prompt: cardText(current),
+      framework: fw
+        ? { name: fw.name, beats: fw.beats.map((b) => local(b.label, lang)) }
+        : null,
+      audience: isPitch ? audience : null,
+      term,
+      transcript: coachText,
+      metrics: {
+        spokeMs: spoke,
+        targetMs: rep.plan.speakMs,
+        wordsPerMinute: review.wpm,
+        fillers: review.fillers?.total ?? null,
+        firstWordMs: review.firstSoundMs,
+      },
+    };
+    try {
+      const result = await runCoach(coachProvider, coachKey, coachModel, input);
+      setCoachState({ status: "done", result, model: coachModel });
+      setAnnounce(result.headline);
+    } catch (err) {
+      const error = (err as { kind?: CoachErrorKind }).kind ?? "unknown";
+      setCoachState({ status: "error", error });
+      setAnnounce(s.coach.errors[error]);
+    }
+  };
+
+  const openCoachSettings = () => {
+    setWorkoutsOpen(false);
+    setProgressOpen(false);
+    setCoachOpen(true);
+    window.requestAnimationFrame(() =>
+      document
+        .querySelector(".sb-coach-settings")
+        ?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" }),
+    );
   };
 
   // ── keyboard ─────────────────────────────────────────────────────────────
@@ -1410,6 +1513,17 @@ export function SoapboxApp() {
         }
       />
     ) : null,
+    coach:
+      review && current && spoke > 0 ? (
+        <CoachPanel
+          state={coachState}
+          readiness={coachReadiness}
+          providerLabel={s.coach.providers[coachProvider]}
+          capped={capTranscript(coachText).capped}
+          onAsk={askCoach}
+          onSettings={openCoachSettings}
+        />
+      ) : null,
     ownIdea: isPitch ? (
       <OwnIdea
         active={own}
@@ -1549,6 +1663,18 @@ export function SoapboxApp() {
           </div>
         )}
 
+        {coachOpen && (
+          <div className="sb-main">
+            <CoachSettingsPanel
+              settings={coachSettings}
+              onSettings={setCoachSettings}
+              keyVersion={keyVersion}
+              onKeyChange={() => setKeyVersion((v) => v + 1)}
+              onClose={() => setCoachOpen(false)}
+            />
+          </div>
+        )}
+
         <footer className="sb-foot">
           <button
             type="button"
@@ -1570,6 +1696,7 @@ export function SoapboxApp() {
             aria-expanded={workoutsOpen}
             onClick={() => {
               setProgressOpen(false);
+              setCoachOpen(false);
               setWorkoutsOpen((o) => !o);
             }}
             disabled={running}
@@ -1582,11 +1709,24 @@ export function SoapboxApp() {
             aria-expanded={progressOpen}
             onClick={() => {
               setWorkoutsOpen(false);
+              setCoachOpen(false);
               setProgressOpen((o) => !o);
             }}
             disabled={running}
           >
             {s.progress.open}
+          </button>
+          <button
+            type="button"
+            className="sb-btn sb-btn-quiet sb-btn-small"
+            aria-expanded={coachOpen}
+            onClick={() => {
+              setWorkoutsOpen(false);
+              setProgressOpen(false);
+              setCoachOpen((o) => !o);
+            }}
+          >
+            {s.coach.open}
           </button>
           {current && !own && (
             <button
