@@ -28,6 +28,7 @@ import { RESEARCH_EN } from "./corpora/research";
 import { SCENARIOS_EN } from "./corpora/scenarios";
 import { TOPICS_EN } from "./corpora/topics";
 import { VOCAB_EN } from "./corpora/vocab";
+import { LANGS } from "./types";
 import type {
   Audience,
   Card,
@@ -43,7 +44,12 @@ import type {
   VocabLevel,
 } from "./types";
 
-export const ALL_CARDS: readonly Card[] = [
+/**
+ * Every card the page knows. English and Bahasa Melayu are built in; a
+ * language pack appends its cards when it loads (`registerCards`), so this is
+ * one live list rather than a fixed one.
+ */
+const REGISTRY: Card[] = [
   ...TOPICS_EN,
   ...INTERVIEW_EN,
   ...RESEARCH_EN,
@@ -60,14 +66,27 @@ export const ALL_CARDS: readonly Card[] = [
   ...SCENARIOS_MS,
 ];
 
-export const ALL_CURVEBALLS: readonly Curveball[] = [
-  ...CURVEBALLS_EN,
-  ...CURVEBALLS_MS,
-];
+const CURVEBALL_REGISTRY: Curveball[] = [...CURVEBALLS_EN, ...CURVEBALLS_MS];
 
-const BY_ID: ReadonlyMap<string, Card> = new Map(
-  ALL_CARDS.map((card) => [card.id, card]),
-);
+export const ALL_CARDS: readonly Card[] = REGISTRY;
+export const ALL_CURVEBALLS: readonly Curveball[] = CURVEBALL_REGISTRY;
+
+const BY_ID = new Map<string, Card>(REGISTRY.map((card) => [card.id, card]));
+
+/** Add a language pack's cards. Ids already known are skipped, so it is safe to call twice. */
+export function registerCards(cards: readonly Card[]): void {
+  for (const card of cards) {
+    if (BY_ID.has(card.id)) continue;
+    REGISTRY.push(card);
+    BY_ID.set(card.id, card);
+  }
+}
+
+export function registerCurveballs(curveballs: readonly Curveball[]): void {
+  const known = new Set(CURVEBALL_REGISTRY.map((cb) => cb.id));
+  for (const cb of curveballs)
+    if (!known.has(cb.id)) CURVEBALL_REGISTRY.push(cb);
+}
 
 /** Look up a card from a share link. Unknown ids return undefined, never throw. */
 export function cardById(id: string): Card | undefined {
@@ -353,7 +372,8 @@ export function pickInterruptions(
  * `ms.corp.move.x`), so a workout that pins a move finds it in either.
  */
 export function inLang(id: string, lang: Card["lang"]): string {
-  const bare = id.startsWith("ms.") ? id.slice(3) : id;
+  const prefix = LANGS.find((l) => l !== "en" && id.startsWith(`${l}.`));
+  const bare = prefix ? id.slice(prefix.length + 1) : id;
   const candidate = lang === "en" ? bare : `${lang}.${bare}`;
   return BY_ID.has(candidate) ? candidate : id;
 }

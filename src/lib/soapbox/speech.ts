@@ -7,12 +7,8 @@
  * interruption never queues behind a stale question.
  */
 
+import { LANG_INFO } from "./langs";
 import type { Lang } from "./types";
-
-const BCP47: Readonly<Record<Lang, readonly string[]>> = {
-  en: ["en-GB", "en-US", "en"],
-  ms: ["ms-MY", "ms", "id-ID"],
-};
 
 export function canSpeak(): boolean {
   return (
@@ -24,7 +20,7 @@ export function canSpeak(): boolean {
 
 function voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices();
-  for (const tag of BCP47[lang]) {
+  for (const tag of LANG_INFO[lang].voices) {
     const exact = voices.find(
       (v) => v.lang.toLowerCase() === tag.toLowerCase(),
     );
@@ -42,7 +38,7 @@ export function speak(text: string, lang: Lang, rate = 1): void {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = BCP47[lang][0];
+    u.lang = LANG_INFO[lang].voices[0];
     const voice = voiceFor(lang);
     if (voice) u.voice = voice;
     u.rate = rate;

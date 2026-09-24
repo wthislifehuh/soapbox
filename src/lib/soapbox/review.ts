@@ -20,6 +20,7 @@ import {
   wordsPerMinute,
 } from "./analysis";
 import type { LevelReport } from "./audio/levels";
+import { LANG_INFO } from "./langs";
 import type { Card, Lang, Mode, Term } from "./types";
 
 export interface ReviewInput {
@@ -81,9 +82,13 @@ export function buildReview(input: ReviewInput): Review {
     : text
       ? "speech"
       : null;
-  const wordCount = text ? words(text).length : 0;
-  // A typed answer has a word count but no speaking pace.
-  const wpm = source === "speech" ? wordsPerMinute(wordCount, spokeMs) : null;
+  const wordCount = text ? words(text, lang).length : 0;
+  // A typed answer has a word count but no speaking pace, and neither do
+  // languages where words per minute isn't comparable (see langs.ts).
+  const wpm =
+    source === "speech" && LANG_INFO[lang].pace
+      ? wordsPerMinute(wordCount, spokeMs)
+      : null;
   const drill = card?.kind === "scenario" ? card.drill : null;
   const talkCard =
     card?.kind === "prompt" ||

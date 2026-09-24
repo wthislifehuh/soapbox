@@ -11,10 +11,30 @@
  * speaking habit to fix, and we do not count them at all.
  */
 
+import { LANG_INFO } from "./langs";
 import { mentions, normalizePhrase } from "./match";
 import type { Lang, Register, Term } from "./types";
 
-export function words(text: string): string[] {
+const segmenters = new Map<Lang, Intl.Segmenter>();
+
+/**
+ * The words of a text. Scripts that separate words with spaces are split on
+ * them; Chinese, Japanese and Thai go through the browser's word segmenter,
+ * since a space-split would treat a whole sentence as one word.
+ */
+export function words(text: string, lang: Lang = "en"): string[] {
+  if (!LANG_INFO[lang].spaced && typeof Intl.Segmenter === "function") {
+    let seg = segmenters.get(lang);
+    if (!seg) {
+      seg = new Intl.Segmenter(LANG_INFO[lang].locale, {
+        granularity: "word",
+      });
+      segmenters.set(lang, seg);
+    }
+    return [...seg.segment(normalizePhrase(text))]
+      .filter((part) => part.isWordLike)
+      .map((part) => part.segment);
+  }
   return normalizePhrase(text)
     .replace(/[^\p{L}\p{N}'\s-]/gu, " ")
     .split(/\s+/u)
@@ -39,9 +59,25 @@ export function paceNote(wpm: number): "slow" | "steady" | "fast" {
   return "steady";
 }
 
+/** Text with every space and punctuation mark gone, for unspaced scripts. */
+function compact(text: string): string {
+  return normalizePhrase(text).replace(/[^\p{L}\p{N}\p{M}]/gu, "");
+}
+
+function countIn(haystack: string, needle: string): number {
+  if (!needle) return 0;
+  let n = 0;
+  let i = haystack.indexOf(needle);
+  while (i !== -1) {
+    n++;
+    i = haystack.indexOf(needle, i + needle.length);
+  }
+  return n;
+}
+
 // ── fillers and hedges ─────────────────────────────────────────────────────
 
-const FILLERS: Readonly<Record<Lang, readonly string[]>> = {
+const FILLERS: Partial<Record<Lang, readonly string[]>> = {
   en: [
     "um",
     "umm",
@@ -69,7 +105,7 @@ const FILLERS: Readonly<Record<Lang, readonly string[]>> = {
   ],
 };
 
-const HEDGES: Readonly<Record<Lang, readonly string[]>> = {
+const HEDGES: Partial<Record<Lang, readonly string[]>> = {
   en: [
     "i think",
     "i guess",
@@ -158,8 +194,43 @@ function tally(
   return { total: byPhrase.reduce((s, x) => s + x.count, 0), byPhrase };
 }
 
+/**
+ * A language pack's lists for the review. The built-in languages keep theirs
+ * above; a pack adds its own when it loads.
+ */
+export interface LanguageData {
+  fillers: readonly string[];
+  hedges: readonly string[];
+  /** Phrases that open with a claim or recommendation. */
+  pointCues: readonly string[];
+  /** Phrases that close by asking for something. */
+  askCues: readonly string[];
+  /** Phrases that hand a conversation back. */
+  questionBack: readonly string[];
+}
+
+export function registerLanguageData(lang: Lang, data: LanguageData): void {
+  FILLERS[lang] = data.fillers;
+  HEDGES[lang] = data.hedges;
+  POINT_CUES[lang] = data.pointCues;
+  ASK_CUES[lang] = data.askCues;
+  QUESTION_BACK[lang] = data.questionBack;
+}
+
+/** Counting for scripts without spaces: every occurrence, not whole words. */
+function tallyUnspaced(text: string, phrases: readonly string[]): Tally {
+  const haystack = compact(text);
+  const counts: Record<string, number> = {};
+  for (const phrase of phrases) {
+    const n = countIn(haystack, compact(phrase));
+    if (n > 0) counts[phrase] = n;
+  }
+  return tally([], [], counts);
+}
+
 export function fillers(text: string, lang: Lang): Tally {
-  const tokens = words(text);
+  if (!LANG_INFO[lang].spaced) return tallyUnspaced(text, FILLERS[lang] ?? []);
+  const tokens = words(text, lang);
   const extra: Record<string, number> = {};
   if (lang === "en") {
     let likes = 0;
@@ -172,16 +243,17 @@ export function fillers(text: string, lang: Lang): Tally {
     }
     if (likes) extra.like = likes;
   }
-  return tally(tokens, FILLERS[lang], extra);
+  return tally(tokens, FILLERS[lang] ?? [], extra);
 }
 
 export function hedges(text: string, lang: Lang): Tally {
-  return tally(words(text), HEDGES[lang]);
+  if (!LANG_INFO[lang].spaced) return tallyUnspaced(text, HEDGES[lang] ?? []);
+  return tally(words(text, lang), HEDGES[lang] ?? []);
 }
 
 // ── structure heuristics ───────────────────────────────────────────────────
 
-const POINT_CUES: Readonly<Record<Lang, readonly string[]>> = {
+const POINT_CUES: Partial<Record<Lang, readonly string[]>> = {
   en: [
     "i recommend",
     "my recommendation",
@@ -212,7 +284,7 @@ const POINT_CUES: Readonly<Record<Lang, readonly string[]>> = {
   ],
 };
 
-const ASK_CUES: Readonly<Record<Lang, readonly string[]>> = {
+const ASK_CUES: Partial<Record<Lang, readonly string[]>> = {
   en: [
     "i need",
     "we need",
@@ -243,7 +315,7 @@ const ASK_CUES: Readonly<Record<Lang, readonly string[]>> = {
   ],
 };
 
-const QUESTION_BACK: Readonly<Record<Lang, readonly string[]>> = {
+const QUESTION_BACK: Partial<Record<Lang, readonly string[]>> = {
   en: [
     "how about you",
     "what about you",
@@ -269,33 +341,50 @@ const QUESTION_BACK: Readonly<Record<Lang, readonly string[]>> = {
   ],
 };
 
-/** The first fraction of a transcript, by word count. */
-function head(tokens: readonly string[], fraction: number): string {
-  return tokens
-    .slice(0, Math.max(8, Math.ceil(tokens.length * fraction)))
-    .join(" ");
+/** Joins words back into text the cue matcher can read. */
+function joiner(lang: Lang): string {
+  return LANG_INFO[lang].spaced ? " " : "";
 }
 
-function tail(tokens: readonly string[], fraction: number): string {
+/** The first fraction of a transcript, by word count. */
+function head(tokens: readonly string[], fraction: number, lang: Lang): string {
+  return tokens
+    .slice(0, Math.max(8, Math.ceil(tokens.length * fraction)))
+    .join(joiner(lang));
+}
+
+function tail(tokens: readonly string[], fraction: number, lang: Lang): string {
   return tokens
     .slice(-Math.max(8, Math.ceil(tokens.length * fraction)))
-    .join(" ");
+    .join(joiner(lang));
+}
+
+/** Whole-word matching where words have spaces, substring matching where they don't. */
+function hasCue(
+  text: string,
+  cues: readonly string[] | undefined,
+  lang: Lang,
+): boolean {
+  if (!cues?.length) return false;
+  if (LANG_INFO[lang].spaced) return mentions(text, cues);
+  const haystack = compact(text);
+  return cues.some((cue) => haystack.includes(compact(cue)));
 }
 
 /** Did a recommendation or claim cue appear early (roughly the first 15 seconds of a minute)? */
 export function pointFirst(text: string, lang: Lang): boolean {
-  return mentions(head(words(text), 0.25), POINT_CUES[lang]);
+  return hasCue(head(words(text, lang), 0.25, lang), POINT_CUES[lang], lang);
 }
 
 /** Did the talk close on something that asks for a decision or resource? */
 export function madeTheAsk(text: string, lang: Lang): boolean {
-  return mentions(tail(words(text), 0.2), ASK_CUES[lang]);
+  return hasCue(tail(words(text, lang), 0.2, lang), ASK_CUES[lang], lang);
 }
 
 /** Did small talk end by handing the conversation back? */
 export function endedWithQuestion(text: string, lang: Lang): boolean {
-  const tokens = words(text);
-  return mentions(tokens.slice(-6).join(" "), QUESTION_BACK[lang]);
+  const tokens = words(text, lang);
+  return hasCue(tokens.slice(-6).join(joiner(lang)), QUESTION_BACK[lang], lang);
 }
 
 /** Where a form first appears, as a fraction of the way through the talk; null if it never does. */

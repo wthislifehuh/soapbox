@@ -10,6 +10,7 @@
  */
 
 import type { DeckFilter } from "./cards";
+import { isPackLang } from "./types";
 import type {
   Audience,
   Card,
@@ -74,11 +75,22 @@ export const DEFAULT_FILTERS: Filters = {
   },
 };
 
+/**
+ * The language a mode's cards come in. English and Bahasa Melayu have content
+ * in every mode; a language pack brings its own Random topics, and the other
+ * modes show English cards (the UI says so) until they are written.
+ */
+export function contentLang(mode: Mode, lang: Lang): Lang {
+  if (!isPackLang(lang)) return lang;
+  return mode === "random" ? lang : "en";
+}
+
 export function deckFilterFor(
   mode: Mode,
   filters: Filters,
-  lang: Lang,
+  uiLang: Lang,
 ): DeckFilter {
+  const lang = contentLang(mode, uiLang);
   switch (mode) {
     case "random":
     case "research":

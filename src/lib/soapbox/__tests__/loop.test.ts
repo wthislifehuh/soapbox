@@ -33,7 +33,7 @@ import {
   interruptionCount,
   pitchFramework,
 } from "../session";
-import { EN, STRINGS } from "../strings";
+import { EN, MS, stringsFor } from "../strings";
 import {
   INTERRUPT_HOLD_MS,
   type RepPlan,
@@ -280,8 +280,9 @@ describe("strings", () => {
     expect(EN.actions.start(15_000)).toBe("Start: think 15 seconds");
   });
 
-  it("have a table for every language", () => {
-    for (const lang of ["en", "ms"] as const)
-      expect(STRINGS[lang].modes.corporate.length).toBeGreaterThan(0);
+  it("have a table for the built-in languages, and English until a pack loads", () => {
+    expect(stringsFor("en")).toBe(EN);
+    expect(stringsFor("ms")).toBe(MS);
+    expect(stringsFor("fr").lang).toBe("en");
   });
 });

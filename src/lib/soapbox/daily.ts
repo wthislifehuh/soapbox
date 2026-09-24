@@ -11,7 +11,8 @@
 
 import { rng } from "@/lib/typewright/rng";
 import { ALL_CARDS } from "./cards";
-import type { Lang } from "./types";
+import { LANG_INFO } from "./langs";
+import { LANGS, type Lang } from "./types";
 
 export const DAILY_TIME_ZONE = "Asia/Kuala_Lumpur";
 const SALT = 0x50a9b0c5;
@@ -62,10 +63,11 @@ export function dailyCardId(key: string, lang: Lang): string | null {
   if (ids.length === 0) return null;
   const day = dayNumber(key);
   const cycle = Math.floor(day / ids.length);
-  const order = shuffled(
-    ids,
-    (SALT ^ (cycle * 2 + (lang === "ms" ? 1 : 0))) >>> 0,
-  );
+  // English and Bahasa Melayu keep the seeds they shipped with, so adding
+  // languages never changed anyone's prompt of the day.
+  const salt =
+    lang === "en" ? 0 : lang === "ms" ? 1 : 100 + LANGS.indexOf(lang);
+  const order = shuffled(ids, (SALT ^ (cycle * 2 + salt)) >>> 0);
   return order[day % ids.length];
 }
 
@@ -98,7 +100,7 @@ export function streak(days: ReadonlySet<string>, today: string): Streak {
 /** "24 Sep 2026", in the page's language. */
 export function formatDay(key: string, lang: Lang): string {
   return new Date(dayNumber(key) * DAY_MS).toLocaleDateString(
-    lang === "ms" ? "ms-MY" : "en-GB",
+    LANG_INFO[lang].locale,
     { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" },
   );
 }

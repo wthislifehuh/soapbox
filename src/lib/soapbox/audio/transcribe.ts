@@ -9,6 +9,7 @@
  * false, and the page falls back to the audio-only analysis.
  */
 
+import { LANG_INFO } from "../langs";
 import type { Lang } from "../types";
 
 interface RecognitionResult {
@@ -48,9 +49,13 @@ export function transcriptionSupported(): boolean {
   return ctor() !== null;
 }
 
-/** The recogniser's language: Malaysian English and Malay where the browser offers them. */
+/**
+ * The recogniser's language. English follows the visitor's own variety when
+ * the browser says it is English (en-MY, en-US…); every other language uses
+ * its locale from langs.ts.
+ */
 export function recognitionLang(lang: Lang): string {
-  if (lang === "ms") return "ms-MY";
+  if (lang !== "en") return LANG_INFO[lang].recognition;
   const nav = typeof navigator !== "undefined" ? navigator.language : "";
   return nav.toLowerCase().startsWith("en") ? nav : "en-GB";
 }

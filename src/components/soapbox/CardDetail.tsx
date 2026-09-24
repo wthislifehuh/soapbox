@@ -18,7 +18,7 @@ import {
 } from "@/lib/soapbox/categories";
 import { scenarioFor } from "@/lib/soapbox/session";
 import { canSpeak, speak } from "@/lib/soapbox/speech";
-import type { Audience, Card } from "@/lib/soapbox/types";
+import type { Audience, Card, Lang } from "@/lib/soapbox/types";
 import { useEffect, useState } from "react";
 import { IconVoice } from "./ink";
 import { local, useS } from "./strings-context";
@@ -89,6 +89,17 @@ function Pronounce({ word, lang }: { word: string; lang: Card["lang"] }) {
       <IconVoice />
     </button>
   );
+}
+
+/**
+ * The audience lens reads as the end of a sentence ("Speaking to the CFO:
+ * cost, payback and risk"), so its first letter drops to lower case. Only the
+ * first letter, so "CEO" survives, and never in German, where nouns keep
+ * their capital.
+ */
+function lensAfterColon(lens: string, lang: Lang): string {
+  if (lang === "de") return lens;
+  return lens.charAt(0).toLocaleLowerCase(lang) + lens.slice(1);
 }
 
 export function CardDetail({
@@ -195,7 +206,7 @@ export function CardDetail({
             <p className="sb-pairs">
               {s.detail.speakingTo(
                 local(who.label, L),
-                local(who.lens, L).toLowerCase(),
+                lensAfterColon(local(who.lens, L), L),
               )}
             </p>
           )}

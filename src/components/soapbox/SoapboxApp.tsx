@@ -72,6 +72,8 @@ import {
   toRecord,
   upsertRecord,
 } from "@/lib/soapbox/history";
+import { loadPack } from "@/lib/soapbox/i18n/registry";
+import { LANG_INFO } from "@/lib/soapbox/langs";
 import {
   EMPTY_NOTES,
   type ResearchNotes,
@@ -89,6 +91,7 @@ import {
   type Filters,
   SHEET_FOR,
   type Timing,
+  contentLang,
   deckFilterFor,
   followUpCount,
   interruptionCount,
@@ -117,7 +120,13 @@ import {
   repReducer,
   scheduleInterruptions,
 } from "@/lib/soapbox/timing";
-import type { Card, Lang, Mode, Scenario } from "@/lib/soapbox/types";
+import {
+  type Card,
+  LANGS,
+  type Lang,
+  type Mode,
+  type Scenario,
+} from "@/lib/soapbox/types";
 import type { Term } from "@/lib/soapbox/types";
 import type { Workout, WorkoutStep } from "@/lib/soapbox/workouts";
 import { freshSeed } from "@/lib/typewright/rng";
@@ -157,8 +166,13 @@ const TICK_MS = 200;
 const FILLERS = 12;
 const DECOY_MAX_CHARS = 60;
 const CURVEBALL_MS = 20_000;
-/** Show the language switch only once a second language has content. */
-const HAS_MS = ALL_CARDS.some((c) => c.lang === "ms");
+/** The language a card id belongs to: "es.rnd.hot.003" is Spanish, "rnd.hot.003" English. */
+function langOfId(id: string): Lang {
+  const prefix = id.split(".")[0];
+  return (LANGS as readonly string[]).includes(prefix)
+    ? (prefix as Lang)
+    : "en";
+}
 
 interface DeckSlot {
   bag: Bag;
@@ -244,6 +258,8 @@ interface WorkoutRun {
 export function SoapboxApp() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [hydrated, setHydrated] = useState(false);
+  /** A language pack is being fetched. */
+  const [langBusy, setLangBusy] = useState(false);
   const { mode, filters, lang } = prefs;
   const s = stringsFor(lang);
 
@@ -334,9 +350,33 @@ export function SoapboxApp() {
   const [coachState, setCoachState] = useState<CoachState>({ status: "idle" });
 
   // ── mount: stored prefs, then a shared card if the URL names one ──────────
+  // Runs once. `mount` is declared below and only touches setters and refs.
   useEffect(() => {
-    let next = loadPrefs();
-    const params = new URLSearchParams(window.location.search);
+    let cancelled = false;
+    const start = async () => {
+      let next = loadPrefs();
+      const params = new URLSearchParams(window.location.search);
+      // A shared card brings its own language; otherwise the saved one. Its
+      // pack has to be here before the card can be found or the page drawn.
+      const sharedId = params.get("p");
+      const want = sharedId ? langOfId(sharedId) : next.lang;
+      try {
+        await loadPack(want);
+      } catch {
+        // Offline or blocked: fall back to English rather than a blank page.
+        if (want === next.lang) next = { ...next, lang: "en" };
+      }
+      if (cancelled) return;
+      mount(next, params);
+    };
+    start();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function mount(loaded: Prefs, params: URLSearchParams) {
+    let next = loaded;
     const todayKey = dayKey(new Date());
     // ?daily opens today's Daily Soapbox; a card link wins if both are given.
     const dailyId = params.has("daily")
@@ -367,7 +407,7 @@ export function SoapboxApp() {
     setRecordAble(recordingSupported());
     setTranscriptAble(transcriptionSupported());
     setHydrated(true);
-  }, []);
+  }
 
   useEffect(() => {
     if (hydrated) savePrefs(prefs);
@@ -821,8 +861,17 @@ export function SoapboxApp() {
     withTransition(() => setPrefs((p) => ({ ...p, mode: next })));
   };
 
-  const changeLang = (next: Lang) => {
-    if (next === lang) return;
+  const changeLang = async (next: Lang) => {
+    if (next === lang || langBusy) return;
+    setLangBusy(true);
+    try {
+      await loadPack(next);
+    } catch {
+      setAnnounce(s.say.copyFailed);
+      setLangBusy(false);
+      return;
+    }
+    setLangBusy(false);
     setRun(null);
     setOwn(null);
     setPrefs((p) => ({ ...p, lang: next }));
@@ -985,7 +1034,7 @@ export function SoapboxApp() {
         {
           prompt: cardText(current),
           day: dailyActive && daily ? formatDay(daily, lang) : null,
-          stamp: new Date().toLocaleString(lang === "ms" ? "ms-MY" : "en-GB", {
+          stamp: new Date().toLocaleString(LANG_INFO[lang].locale, {
             day: "numeric",
             month: "short",
             year: "numeric",
@@ -1007,7 +1056,8 @@ export function SoapboxApp() {
       );
       const blob = await renderReceiptPng(
         lines,
-        pageFonts(document.querySelector(".sb-root")),
+        pageFonts(document.querySelector(".sb-app")),
+        LANG_INFO[lang].dir,
       );
       if (!blob) {
         setAnnounce(s.receipt.failed);
@@ -1292,7 +1342,7 @@ export function SoapboxApp() {
           >
             {run.step + 1 < run.workout.steps.length
               ? s.actions.nextRep(
-                  localLabel(run.workout.steps[run.step + 1].label, lang),
+                  local(run.workout.steps[run.step + 1].label, lang),
                 )
               : s.actions.finishWorkout}
           </button>
@@ -1443,6 +1493,11 @@ export function SoapboxApp() {
           </output>
         )}
         <RelaxedNote relaxed={deck.relaxed} />
+        {contentLang(mode, lang) !== lang && (
+          <p className="sb-note" lang={lang}>
+            {s.filters.englishCards}
+          </p>
+        )}
       </div>
     ),
     reel: (
@@ -1585,6 +1640,7 @@ export function SoapboxApp() {
     <StringsProvider value={s}>
       <div
         className="sb-app"
+        dir={LANG_INFO[lang].dir}
         data-running={running ? "" : undefined}
         lang={lang}
       >
@@ -1593,7 +1649,7 @@ export function SoapboxApp() {
           onMode={changeMode}
           lang={lang}
           onLang={changeLang}
-          showLang={HAS_MS}
+          langBusy={langBusy}
         />
 
         {run && (
@@ -1785,10 +1841,6 @@ export function SoapboxApp() {
       </div>
     </StringsProvider>
   );
-}
-
-function localLabel(text: { en: string; ms?: string }, lang: Lang): string {
-  return (lang === "ms" ? text.ms : undefined) ?? text.en;
 }
 
 function PauseButton({

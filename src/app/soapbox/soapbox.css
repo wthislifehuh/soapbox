@@ -171,34 +171,57 @@
 }
 
 .sb-lang {
+    position: relative;
     display: inline-flex;
-    margin: 0;
-    padding: 0.2rem;
+    align-items: center;
     border: 1px solid var(--sb-rule-strong);
     border-radius: 999px;
     background: var(--sb-sheet);
+    transition: border-color 160ms ease;
 }
 
-.sb-lang-btn {
-    min-width: 2.4rem;
-    min-height: 2.1rem;
-    padding: 0 0.55rem;
+.sb-lang:hover {
+    border-color: var(--sb-brown);
+}
+
+.sb-lang:focus-within {
+    outline: 2px solid var(--sb-brown);
+    outline-offset: 2px;
+}
+
+.sb-lang-select {
+    appearance: none;
+    min-height: 2.35rem;
+    max-width: 9.5rem;
+    padding-block: 0;
+    padding-inline: 0.85rem 1.9rem;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    font-family: var(--sb-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.08em;
-    color: var(--sb-ink-2);
+    font: 500 0.85rem/1 var(--sb-sans);
+    color: var(--sb-ink);
+    text-overflow: ellipsis;
     cursor: pointer;
 }
 
-.sb-lang-btn[aria-pressed="true"] {
-    background: var(--sb-paper);
-    color: var(--sb-ink);
-    font-weight: 600;
-    box-shadow: inset 0 0 0 1px var(--sb-rule);
+.sb-lang-select:focus-visible {
+    outline: none;
 }
+
+.sb-lang-select[aria-busy="true"] {
+    color: var(--sb-faded);
+}
+
+.sb-lang-caret {
+    position: absolute;
+    inset-inline-end: 0.7rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    pointer-events: none;
+    color: var(--sb-brown);
+}
+
+
 
 .sb-home {
     display: inline-flex;
@@ -274,7 +297,7 @@
 
 .sb-tab-ink {
     position: absolute;
-    left: 16%;
+    inset-inline-start: 16%;
     bottom: 0.18rem;
     width: 68%;
     height: 0.45rem;
@@ -394,7 +417,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.5rem;
-    padding-left: 0.9rem;
+    padding-inline-start: 0.9rem;
     border: 1px solid var(--sb-rule-strong);
     border-radius: 999px;
     background: var(--sb-sheet);
@@ -411,7 +434,7 @@
 }
 
 .sb-pill-label {
-    margin-right: 0.4rem;
+    margin-inline-end: 0.4rem;
     font-family: var(--sb-mono);
     font-size: 0.68rem;
     letter-spacing: 0.08em;
@@ -441,7 +464,7 @@
 
 .sb-pill-caret {
     position: absolute;
-    right: 0.8rem;
+    inset-inline-end: 0.8rem;
     pointer-events: none;
     color: var(--sb-brown);
 }
@@ -647,8 +670,8 @@
     content: "";
     position: absolute;
     top: var(--sb-row);
-    left: 1rem;
-    right: 1rem;
+    inset-inline-start: 1rem;
+    inset-inline-end: 1rem;
     height: var(--sb-row);
     border-block: 1.5px solid var(--sb-rule-strong);
     pointer-events: none;
@@ -966,7 +989,7 @@
 .sb-step-loop {
     position: absolute;
     top: -0.4em;
-    left: -0.45em;
+    inset-inline-start: -0.45em;
     width: calc(100% + 0.9em);
     height: calc(100% + 0.8em);
     color: var(--sb-brown);
@@ -1075,7 +1098,7 @@
 
 .sb-register-tag {
     display: inline-block;
-    margin-right: 0.35rem;
+    margin-inline-end: 0.35rem;
     padding: 0.15rem 0.5rem;
     border: 1px solid currentColor;
     border-radius: 999px;
@@ -1087,7 +1110,7 @@
 }
 
 .sb-mistake-tag {
-    margin-right: 0.35rem;
+    margin-inline-end: 0.35rem;
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -1233,7 +1256,7 @@
     position: absolute;
     top: 1rem;
     bottom: 1rem;
-    left: 0.7rem;
+    inset-inline-start: 0.7rem;
     width: 0.9rem;
     background: radial-gradient(circle at 50% 50%, var(--sb-paper) 0 0.3rem, var(--sb-rule-strong) 0.3rem 0.34rem, transparent 0.36rem)
         0 0 / 0.9rem 3.25rem repeat-y;
@@ -1248,7 +1271,7 @@
 .sb-margin {
     grid-area: margin;
     padding: var(--sb-margin-pad, 0.5rem) 1.5rem 0 0;
-    border-right: 3px double var(--sb-rule-strong);
+    border-inline-end: 3px double var(--sb-rule-strong);
 }
 
 /* Every line in the margin is one rule band tall, with no gaps between
@@ -1290,13 +1313,13 @@
 .sb-ribbon {
     position: absolute;
     top: 0;
-    right: clamp(1rem, 2.4vw, 1.75rem);
+    inset-inline-end: clamp(1rem, 2.4vw, 1.75rem);
 }
 
 .sb-ribbon .sb-lever-note {
     position: absolute;
     top: 9.5rem;
-    right: calc(100% + 0.1rem);
+    inset-inline-end: calc(100% + 0.1rem);
     font-size: 1.15rem;
     transform: rotate(-6deg);
 }
@@ -1320,15 +1343,15 @@
 
 /* The written prompt is underlined in pen, not highlighted. */
 .sb-reel[data-skin="notebook"] .sb-reel-window::before {
-    left: 0;
-    right: 12%;
+    inset-inline-start: 0;
+    inset-inline-end: 12%;
     border-top: 0;
     border-bottom: 2px solid var(--sb-brown-2);
 }
 
 .sb-reel[data-skin="notebook"] .sb-reel-row {
     justify-content: flex-start;
-    text-align: left;
+    text-align: start;
     padding: 0 0.75rem;
 }
 
@@ -1497,13 +1520,13 @@
 }
 
 .sb-reel[data-skin="agenda"] .sb-reel-window::before {
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
 }
 
 .sb-reel[data-skin="agenda"] .sb-reel-row {
     justify-content: flex-start;
-    text-align: left;
+    text-align: start;
     padding: 0 0.25rem;
 }
 
@@ -1548,7 +1571,7 @@
 .sb-keys-list {
     position: absolute;
     bottom: calc(100% + 0.5rem);
-    left: 0;
+    inset-inline-start: 0;
     z-index: 3;
     display: grid;
     gap: 0.45rem;
@@ -1648,7 +1671,7 @@
     .sb-margin {
         padding: 1.25rem 0 0;
         margin-top: 1.25rem;
-        border-right: 0;
+        border-inline-end: 0;
         border-top: 3px double var(--sb-rule-strong);
     }
 
@@ -1667,7 +1690,7 @@
     .sb-agenda-margin {
         position: absolute;
         top: 1.5rem;
-        right: 0.75rem;
+        inset-inline-end: 0.75rem;
         padding-top: 0;
     }
 
@@ -1755,7 +1778,7 @@
     }
 
     .sb-page {
-        padding-right: 3rem;
+        padding-inline-end: 3rem;
     }
 
     .sb-phrasings > div {
@@ -2013,7 +2036,7 @@
 .sb-typed-text {
     margin: 0;
     padding: 0.75rem 1rem;
-    border-left: 1px solid var(--sb-rule-strong);
+    border-inline-start: 1px solid var(--sb-rule-strong);
     font-family: var(--sb-serif);
     font-size: 1.1rem;
     line-height: 1.5;
@@ -2115,7 +2138,7 @@
     display: grid;
     gap: 0.35rem;
     margin: 0;
-    padding-left: 1.5rem;
+    padding-inline-start: 1.5rem;
     font-family: var(--sb-serif);
     font-size: clamp(1.5rem, 2.6vw, 2.1rem);
     font-weight: 600;
@@ -2150,7 +2173,7 @@
 }
 
 .sb-workouts-close {
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 
 .sb-workout-list {
@@ -2187,7 +2210,7 @@
 
 .sb-workout-steps {
     margin: 0;
-    padding-left: 1.2rem;
+    padding-inline-start: 1.2rem;
     font-size: 0.88rem;
     color: var(--sb-ink-2);
 }
@@ -2492,13 +2515,13 @@
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.06em;
-    text-align: right;
+    text-align: end;
     text-transform: uppercase;
     color: var(--sb-faded);
 }
 
 .sb-ledger thead .sb-ledger-trail-head {
-    text-align: left;
+    text-align: start;
 }
 
 .sb-ledger tbody tr {
@@ -2512,7 +2535,7 @@
 .sb-ledger tbody th {
     padding: 0.85rem 0.75rem 0.85rem 0;
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     vertical-align: top;
     color: var(--sb-ink);
 }
@@ -2538,7 +2561,7 @@
     font-family: var(--sb-mono);
     font-size: 1rem;
     font-variant-numeric: tabular-nums;
-    text-align: right;
+    text-align: end;
     white-space: nowrap;
     color: var(--sb-ink);
 }
@@ -2646,7 +2669,7 @@
     max-width: 60ch;
     margin: 0 0 0.25rem auto;
     padding: 0;
-    text-align: right;
+    text-align: end;
 }
 
 .sb-btn-danger {
@@ -2726,7 +2749,7 @@
 
 .sb-coach-providers legend {
     float: left;
-    margin-right: 0.5rem;
+    margin-inline-end: 0.5rem;
     padding: 0;
 }
 
@@ -2914,7 +2937,7 @@
 .sb-coach-pair ul,
 .sb-coach-pair ol {
     margin: 0;
-    padding-left: 1.2rem;
+    padding-inline-start: 1.2rem;
     color: var(--sb-ink);
 }
 
@@ -2926,7 +2949,7 @@
     margin: 0;
     max-width: 62ch;
     padding: 0.25rem 0 0.25rem 1rem;
-    border-left: 1px solid var(--sb-brown);
+    border-inline-start: 1px solid var(--sb-brown);
     font-family: var(--sb-serif);
     font-size: 1.15rem;
     line-height: 1.5;
@@ -2939,4 +2962,105 @@
     font-size: 1.15rem;
     font-style: italic;
     color: var(--sb-ink);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  LANGUAGES — per-script faces and right-to-left
+ *
+ *  The page's faces (DM Sans, Cormorant, Mansalva, IBM Plex Mono) are Latin.
+ *  For other scripts each stack keeps the Latin face first, for numbers and
+ *  names, then falls through to the best face each OS already ships for that
+ *  script, so no language adds a font download. The hand-lettered accent maps
+ *  to a brush or pen face where the OS has one (Kaiti for Chinese, Klee for
+ *  Japanese) and to the script's sans elsewhere.
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-app:lang(zh) {
+    --sb-sans: var(--font-dm-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+    --sb-serif: var(--font-cormorant), "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+    --sb-hand: var(--font-sb-hand), "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Microsoft YaHei", cursive;
+}
+
+.sb-app:lang(ja) {
+    --sb-sans: var(--font-dm-sans), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+    --sb-serif: var(--font-cormorant), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    --sb-hand: var(--font-sb-hand), "Klee", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", cursive;
+}
+
+.sb-app:lang(ko) {
+    --sb-sans: var(--font-dm-sans), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --sb-serif: var(--font-cormorant), "AppleMyungjo", "Batang", "Noto Serif KR", serif;
+    --sb-hand: var(--font-sb-hand), "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", cursive;
+}
+
+.sb-app:lang(th) {
+    --sb-sans: var(--font-dm-sans), "Thonburi", "Leelawadee UI", "Leelawadee", "Noto Sans Thai", sans-serif;
+    --sb-serif: var(--font-cormorant), "Noto Serif Thai", "Thonburi", "Leelawadee UI", serif;
+    --sb-hand: var(--font-sb-hand), "Thonburi", "Leelawadee UI", "Noto Sans Thai", cursive;
+}
+
+.sb-app:is(:lang(ar), :lang(ur)) {
+    --sb-sans: var(--font-dm-sans), "Geeza Pro", "Segoe UI", "Tahoma", "Noto Sans Arabic", "Noto Naskh Arabic", sans-serif;
+    --sb-serif: var(--font-cormorant), "Noto Naskh Arabic", "Geeza Pro", "Times New Roman", "Segoe UI", serif;
+    --sb-hand: var(--font-sb-hand), "Geeza Pro", "Segoe UI", "Tahoma", cursive;
+}
+
+/* Tracking breaks the joins between Arabic-script letters, and synthesised
+ * italics smear CJK, Thai and Arabic glyphs; these scripts get neither. */
+.sb-app:is(:lang(ar), :lang(ur)) * {
+    letter-spacing: 0 !important;
+}
+
+.sb-app:is(:lang(zh), :lang(ja), :lang(ko), :lang(th), :lang(ar), :lang(ur)) {
+    font-synthesis-style: none;
+}
+
+/* CJK and Thai labels have no case, and the mono face has no such glyphs, so
+ * the small uppercase labels would fall back to a system monospace. */
+.sb-app:is(:lang(zh), :lang(ja), :lang(ko), :lang(th), :lang(ar), :lang(ur)) {
+    --sb-mono: var(--font-ibm-plex-mono), var(--sb-sans);
+}
+
+/* Right to left: grids and flex rows flip on their own; these don't. */
+.sb-app[dir="rtl"] .sb-level-fill {
+    transform-origin: right center;
+}
+
+.sb-app[dir="rtl"] .sb-home svg,
+.sb-app[dir="rtl"] .sb-lever-note svg {
+    transform: scaleX(-1);
+}
+
+/* The ribbon's arrow is already turned; mirror the whole turn, not just the glyph. */
+.sb-app[dir="rtl"] .sb-ribbon .sb-lever-arrow {
+    transform: scaleX(-1) rotate(-72deg) translate(0.4rem, -0.2rem);
+}
+
+/* On a phone the header row holds the wordmark, the language picker, home and
+ * the theme switch; the picker gives up width first so the rest stay whole. */
+@media (max-width: 30rem) {
+    .sb-head-tools {
+        gap: 0.25rem;
+    }
+
+    .sb-lang-select {
+        max-width: 7.25rem;
+        min-height: 2.25rem;
+        padding-inline: 0.65rem 1.5rem;
+        font-size: 0.78rem;
+    }
+
+    .sb-lang-caret {
+        inset-inline-end: 0.5rem;
+    }
+}
+
+/* The narrowest phones (360px): a smaller wordmark and a tighter picker. */
+@media (max-width: 23.5rem) {
+    .sb-mark {
+        font-size: 1.8rem;
+    }
+
+    .sb-lang-select {
+        max-width: 6.25rem;
+    }
 }

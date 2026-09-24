@@ -12,28 +12,25 @@
  */
 
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { LANG_INFO } from "@/lib/soapbox/langs";
 import { LANGS, type Lang, MODES, type Mode } from "@/lib/soapbox/types";
 import Link from "next/link";
-import { IconBack, IconMoon, IconSun, InkSquiggle } from "./ink";
+import { useId } from "react";
+import { IconBack, IconCaret, IconMoon, IconSun, InkSquiggle } from "./ink";
 import { useS } from "./strings-context";
-
-const LANG_LABEL: Readonly<Record<Lang, string>> = { en: "EN", ms: "BM" };
-const LANG_NAME: Readonly<Record<Lang, string>> = {
-  en: "English",
-  ms: "Bahasa Melayu",
-};
 
 interface HeaderProps {
   mode: Mode;
   onMode: (mode: Mode) => void;
   lang: Lang;
   onLang: (lang: Lang) => void;
-  /** Hidden until a second language has content. */
-  showLang: boolean;
+  /** True while a language pack is on its way. */
+  langBusy?: boolean;
 }
 
-export function Header({ mode, onMode, lang, onLang, showLang }: HeaderProps) {
+export function Header({ mode, onMode, lang, onLang, langBusy }: HeaderProps) {
   const s = useS();
+  const langId = useId();
   const { theme, mounted, toggleTheme } = useTheme();
   const isDark = mounted && theme === "dark";
 
@@ -57,24 +54,26 @@ export function Header({ mode, onMode, lang, onLang, showLang }: HeaderProps) {
       </nav>
 
       <div className="sb-head-tools">
-        {showLang && (
-          <fieldset className="sb-lang">
-            <legend className="sb-sr">{s.header.langLabel}</legend>
+        {/* Each language named in its own script, the way people look for it. */}
+        <span className="sb-lang cursor-target">
+          <label className="sb-sr" htmlFor={langId}>
+            {s.header.langLabel}
+          </label>
+          <select
+            id={langId}
+            className="sb-lang-select"
+            value={lang}
+            onChange={(e) => onLang(e.target.value as Lang)}
+            aria-busy={langBusy || undefined}
+          >
             {LANGS.map((l) => (
-              <button
-                key={l}
-                type="button"
-                className="sb-lang-btn"
-                aria-pressed={l === lang}
-                aria-label={LANG_NAME[l]}
-                lang={l}
-                onClick={() => onLang(l)}
-              >
-                {LANG_LABEL[l]}
-              </button>
+              <option key={l} value={l} lang={l}>
+                {LANG_INFO[l].name}
+              </option>
             ))}
-          </fieldset>
-        )}
+          </select>
+          <IconCaret className="sb-lang-caret" />
+        </span>
 
         <Link className="sb-home" href="/">
           <IconBack />

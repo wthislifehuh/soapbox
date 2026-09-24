@@ -190,6 +190,7 @@ function wrap(
 export async function renderReceiptPng(
   lines: readonly Line[],
   fonts: ReceiptFonts,
+  dir: "ltr" | "rtl" = "ltr",
 ): Promise<Blob | null> {
   if (typeof document === "undefined") return null;
   try {
@@ -236,6 +237,12 @@ export async function renderReceiptPng(
   ctx.strokeRect(17, 17, W - 34, height - 34);
 
   ctx.textBaseline = "top";
+  ctx.direction = dir;
+  // In a right-to-left card the row label sits on the right, the value on the left.
+  const labelX = dir === "rtl" ? W - PAD : PAD;
+  const valueX = dir === "rtl" ? PAD : W - PAD;
+  const labelAlign: CanvasTextAlign = dir === "rtl" ? "right" : "left";
+  const valueAlign: CanvasTextAlign = dir === "rtl" ? "left" : "right";
   let y = PAD;
   for (const { line, rows } of laid) {
     const step = stepFor(line);
@@ -262,17 +269,20 @@ export async function renderReceiptPng(
         rows.forEach((row, i) => ctx.fillText(row, W / 2, y + i * step));
         break;
       case "link":
+        // A URL reads left to right in every language.
+        ctx.direction = "ltr";
         ctx.fillStyle = BROWN;
         ctx.textAlign = "center";
         rows.forEach((row, i) => ctx.fillText(row, W / 2, y + i * step));
+        ctx.direction = dir;
         break;
       case "row":
         ctx.fillStyle = FADED;
-        ctx.textAlign = "left";
-        ctx.fillText(line.left.toUpperCase(), PAD, y);
+        ctx.textAlign = labelAlign;
+        ctx.fillText(line.left.toUpperCase(), labelX, y);
         ctx.fillStyle = INK;
-        ctx.textAlign = "right";
-        ctx.fillText(line.right, W - PAD, y);
+        ctx.textAlign = valueAlign;
+        ctx.fillText(line.right, valueX, y);
         break;
       case "rule":
         ctx.strokeStyle = RULE;

@@ -26,7 +26,7 @@ How to coach:
 - curveball: one follow-up question a real listener would ask, drawn from something they actually said.
 - headline: one sentence, the single most useful thing.
 
-Language: write every value in the language given as "lang": English for "en", Bahasa Melayu for "ms". Keep the JSON keys exactly as specified.`;
+Language: write every value in the language whose ISO 639-1 code is given as "lang" (for example "en" English, "ms" Bahasa Melayu, "es" Spanish, "zh" Simplified Chinese, "ar" Arabic). Quote the speaker in the language they spoke. Keep the JSON keys exactly as specified.`;
 
 export interface CoachInput {
   lang: Lang;

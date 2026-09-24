@@ -9,14 +9,43 @@
  * bags refer to it, so an id is never renumbered or reused once shipped.
  */
 
-export const LANGS = ["en", "ms"] as const;
+/**
+ * Every language the page speaks. English and Bahasa Melayu ship with the page
+ * and have content in every mode; the rest arrive as language packs, loaded
+ * the first time they are picked, with the interface and a Random-topics deck
+ * of their own (other modes fall back to English cards).
+ */
+export const LANGS = [
+  "en",
+  "ms",
+  "es",
+  "fr",
+  "de",
+  "it",
+  "pt",
+  "zh",
+  "ja",
+  "ko",
+  "th",
+  "ar",
+  "ur",
+] as const;
 export type Lang = (typeof LANGS)[number];
 
-/** A label the UI shows. English is required; Bahasa Melayu lands in Phase 2. */
-export interface LocalText {
-  en: string;
-  ms?: string;
+/** Languages that come as a pack rather than with the page. */
+export type PackLang = Exclude<Lang, "en" | "ms">;
+
+export function isPackLang(lang: Lang): lang is PackLang {
+  return lang !== "en" && lang !== "ms";
 }
+
+/**
+ * A label the UI shows. English is required; every other language is filled
+ * in where it has been written (Bahasa Melayu inline, packs when they load).
+ */
+export type LocalText = { en: string } & {
+  [L in Exclude<Lang, "en">]?: string;
+};
 
 export const MODES = [
   "random",

@@ -19,5 +19,5 @@ export function useS(): Strings {
 
 /** A `LocalText` in the page's language, falling back to English. */
 export function local(text: LocalText, lang: Lang): string {
-  return (lang === "ms" ? text.ms : undefined) ?? text.en;
+  return (lang === "en" ? undefined : text[lang]) ?? text.en;
 }

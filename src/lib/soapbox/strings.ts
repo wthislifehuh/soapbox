@@ -48,6 +48,8 @@ export interface Strings {
     think: string;
     speak: string;
     relaxed: Record<"difficulty" | "role" | "register", string>;
+    /** Shown when a language has no cards in this mode yet and English stands in. */
+    englishCards: string;
   };
   options: {
     followUps: string;
@@ -407,6 +409,7 @@ export const EN: Strings = {
       register:
         "Nothing in that register yet, so every register is in the mix.",
     },
+    englishCards: "These cards are in English for now.",
   },
   options: {
     followUps: "Follow-ups",
@@ -848,6 +851,7 @@ export const MS: Strings = {
       register:
         "Belum ada istilah dalam laras itu, jadi semua laras dimasukkan.",
     },
+    englishCards: "Kad ini dalam bahasa Inggeris buat masa ini.",
   },
   options: {
     followUps: "Soalan susulan",
@@ -1235,8 +1239,17 @@ export const MS: Strings = {
   },
 };
 
-export const STRINGS: Readonly<Record<Lang, Strings>> = { en: EN, ms: MS };
+const STRINGS = new Map<Lang, Strings>([
+  ["en", EN],
+  ["ms", MS],
+]);
 
+/** A language pack adds its table when it loads (see i18n/registry.ts). */
+export function registerStrings(lang: Lang, strings: Strings): void {
+  STRINGS.set(lang, strings);
+}
+
+/** The table for a language, or English until its pack has loaded. */
 export function stringsFor(lang: Lang): Strings {
-  return STRINGS[lang];
+  return STRINGS.get(lang) ?? EN;
 }
