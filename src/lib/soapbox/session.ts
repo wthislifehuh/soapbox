@@ -238,6 +238,8 @@ export function placeCard(
           },
         };
       }
+      // A custom card is placed by its deck, not by filters (custom/deck.ts).
+      if (card.mode === "custom") return { mode: "random", filters };
       return {
         mode: card.mode,
         filters: {

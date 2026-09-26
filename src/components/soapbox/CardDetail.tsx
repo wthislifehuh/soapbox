@@ -36,13 +36,19 @@ export function CardMeta({ card }: { card: Card }) {
   let parts: string[] = [];
   switch (card.kind) {
     case "prompt":
-      parts = [
-        local(
-          categoryFor(card.mode, card.category)?.label ?? { en: card.category },
-          L,
-        ),
-        s.filters.difficulty[card.difficulty],
-      ];
+      // A custom deck's card carries the deck's title and no difficulty.
+      parts =
+        card.mode === "custom"
+          ? [card.category]
+          : [
+              local(
+                categoryFor(card.mode, card.category)?.label ?? {
+                  en: card.category,
+                },
+                L,
+              ),
+              s.filters.difficulty[card.difficulty],
+            ];
       break;
     case "term":
       parts = [s.detail.jargon, local(REGISTER_LABELS[card.register].label, L)];
@@ -102,6 +108,17 @@ function lensAfterColon(lens: string, lang: Lang): string {
   return lens.charAt(0).toLocaleLowerCase(lang) + lens.slice(1);
 }
 
+/** A custom topic's cue-card points, in the order the teacher wrote them. */
+export function CueList({ cues }: { cues: readonly string[] }) {
+  return (
+    <ul className="sb-cues">
+      {cues.map((cue) => (
+        <li key={cue}>{cue}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function CardDetail({
   card,
   round,
@@ -113,7 +130,7 @@ export function CardDetail({
   const time = s.duration.spoken(speakMs);
   switch (card.kind) {
     case "prompt":
-      return null;
+      return card.cues?.length ? <CueList cues={card.cues} /> : null;
 
     case "word":
       return (

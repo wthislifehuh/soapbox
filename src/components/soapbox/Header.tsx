@@ -15,7 +15,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { LANG_INFO } from "@/lib/soapbox/langs";
 import { LANGS, type Lang, MODES, type Mode } from "@/lib/soapbox/types";
 import Link from "next/link";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { IconBack, IconCaret, IconMoon, IconSun, InkSquiggle } from "./ink";
 import { useS } from "./strings-context";
 
@@ -26,11 +26,36 @@ interface HeaderProps {
   onLang: (lang: Lang) => void;
   /** True while a language pack is on its way. */
   langBusy?: boolean;
+  /** The custom mode on the drum, if one is open. */
+  customTitle: string | null;
+  onCustom: () => void;
+  /** Open "Your modes". */
+  onPlus: () => void;
+  plusOpen: boolean;
 }
 
-export function Header({ mode, onMode, lang, onLang, langBusy }: HeaderProps) {
+export function Header({
+  mode,
+  onMode,
+  lang,
+  onLang,
+  langBusy,
+  customTitle,
+  onCustom,
+  onPlus,
+  plusOpen,
+}: HeaderProps) {
   const s = useS();
   const langId = useId();
+  const customRef = useRef<HTMLButtonElement>(null);
+  // A newly opened custom mode may sit past the end of a scrolled tab rail.
+  useEffect(() => {
+    if (customTitle)
+      customRef.current?.scrollIntoView({
+        inline: "nearest",
+        block: "nearest",
+      });
+  }, [customTitle]);
   const { theme, mounted, toggleTheme } = useTheme();
   const isDark = mounted && theme === "dark";
 
@@ -38,20 +63,50 @@ export function Header({ mode, onMode, lang, onLang, langBusy }: HeaderProps) {
     <header className="sb-head">
       <h1 className="sb-mark">Soapbox</h1>
 
-      <nav className="sb-tabs" aria-label={s.header.modesLabel}>
-        {MODES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            className="sb-tab"
-            aria-pressed={m === mode}
-            onClick={() => onMode(m)}
-          >
-            {s.modes[m]}
-            {m === mode && <InkSquiggle className="sb-tab-ink" />}
-          </button>
-        ))}
-      </nav>
+      {/* The tabs scroll on a narrow screen; the + stays pinned at the end, always in reach. */}
+      <div className="sb-tabbar">
+        <nav className="sb-tabs" aria-label={s.header.modesLabel}>
+          {MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              className="sb-tab"
+              aria-pressed={m === mode && !customTitle}
+              onClick={() => onMode(m)}
+            >
+              {s.modes[m]}
+              {m === mode && !customTitle && (
+                <InkSquiggle className="sb-tab-ink" />
+              )}
+            </button>
+          ))}
+          {customTitle && (
+            <button
+              ref={customRef}
+              type="button"
+              className="sb-tab sb-tab-custom"
+              aria-pressed="true"
+              aria-label={s.custom.tab(customTitle)}
+              title={customTitle}
+              onClick={onCustom}
+            >
+              <span className="sb-tab-custom-text">{customTitle}</span>
+              <InkSquiggle className="sb-tab-ink" />
+            </button>
+          )}
+        </nav>
+        {/* Hand-lettered, like the notes in the margins: make your own mode. */}
+        <button
+          type="button"
+          className="sb-tab sb-tab-plus"
+          aria-label={s.custom.plus}
+          title={s.custom.plus}
+          aria-expanded={plusOpen}
+          onClick={onPlus}
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      </div>
 
       <div className="sb-head-tools">
         {/* Each language named in its own script, the way people look for it. */}

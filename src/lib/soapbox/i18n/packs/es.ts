@@ -130,6 +130,72 @@ const strings: Strings = {
     placeholderTouch: (spin) => `Tira de la palanca o toca ${spin}.`,
     lever: "Tira de la palanca para un tema nuevo",
   },
+  custom: {
+    plus: "Crea tu propio modo",
+    heading: "Tus modos",
+    intro:
+      "Prepara una baraja con tus propios temas, como un examen oral o un repaso de conceptos, y compártela con un enlace. Se guarda en este navegador; no se sube nada.",
+    empty: "Aún no hay modos. Empieza desde cero o desde una plantilla.",
+    create: "Crear un modo",
+    templates: "Empezar desde una plantilla",
+    templateNote:
+      "Barajas de práctica al estilo de exámenes habituales, no material oficial.",
+    importFile: "Importar un archivo",
+    importFailed: "Ese archivo no es un modo de Soapbox.",
+    close: "Cerrar",
+    open: "Abrir",
+    edit: "Editar",
+    share: "Compartir",
+    remove: "Eliminar",
+    removeConfirm: (title) => `¿Eliminar “${title}” de este navegador?`,
+    topicCount: (n) => `${n} ${plural(n, "tema", "temas")}`,
+    newTitle: "Nuevo modo",
+    editTitle: "Editar modo",
+    title: "Título",
+    titlePlaceholder: "p. ej., examen oral de Historia",
+    topics: "Temas",
+    topicsHint:
+      "Un tema por línea. Empieza una línea con “-” para añadir un punto de apoyo bajo el tema anterior.",
+    topicsPlaceholder:
+      "Describe un lugar que te gustaría visitar.\n- dónde está\n- por qué quieres ir\nExplícale la recursividad a alguien que empieza a programar.",
+    followUps: "Repreguntas",
+    followUpsHint:
+      "Opcional. Una por línea; se hacen después de la intervención.",
+    ask: "Preguntar después de cada intervención",
+    framework: "Estructura sugerida",
+    noFramework: "Ninguna",
+    design: "Diseño",
+    designs: {
+      notebook: "Cuaderno",
+      stage: "Escenario",
+      agenda: "Orden del día",
+    },
+    designHints: {
+      notebook: "Una hoja pautada. Ideal para exámenes orales.",
+      stage: "Gira y habla, como en Aleatorio.",
+      agenda: "Un orden del día de reunión, para presentaciones.",
+    },
+    topicLang: "Los temas están en",
+    save: "Guardar y abrir",
+    cancel: "Cancelar",
+    needTopic: "Añade al menos un tema.",
+    shareHeading: (title) => `Compartir “${title}”`,
+    shareIntro:
+      "Cualquiera con este enlace puede abrir el modo. Los temas viajan dentro del propio enlace, así que nunca llegan a nuestro servidor.",
+    copyLink: "Copiar enlace",
+    copied: "Enlace copiado.",
+    download: "Descargar archivo",
+    qr: "Código QR para el aula",
+    qrTooLong:
+      "Demasiados temas para un código QR. Comparte mejor el enlace o el archivo.",
+    editNote:
+      "Al editar el modo se crea un enlace nuevo; los enlaces antiguos conservan los temas anteriores.",
+    sharedBanner:
+      "Un modo que alguien compartió contigo. Sus temas los escribió esa persona, no joeee.dev.",
+    saveShared: "Guardar en mis modos",
+    savedShared: "Guardado en tus modos.",
+    tab: (title) => `Tu modo: ${title}`,
+  },
   focus: {
     notes: "Notas",
     notesHint: "Opcional: apunta las ideas que quieres tocar.",

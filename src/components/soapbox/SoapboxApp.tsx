@@ -40,6 +40,7 @@ import {
   inLang,
   pickCurveballs,
   pickInterruptions,
+  replaceCards,
   resolveDeck,
 } from "@/lib/soapbox/cards";
 import {
@@ -58,6 +59,22 @@ import {
 import { type CoachInput, capTranscript } from "@/lib/soapbox/coach/prompt";
 import type { CoachErrorKind } from "@/lib/soapbox/coach/providers/types";
 import { runCoach } from "@/lib/soapbox/coach/run";
+import {
+  deckFromHash,
+  decodeDeck,
+  encodeDeck,
+} from "@/lib/soapbox/custom/codec";
+import {
+  type CustomDeck,
+  deckCards,
+  deckFingerprint,
+} from "@/lib/soapbox/custom/deck";
+import {
+  loadLibrary,
+  removeDeck,
+  saveLibrary,
+  upsertDeck,
+} from "@/lib/soapbox/custom/library";
 import {
   type Streak,
   dailyCardId,
@@ -146,9 +163,10 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { CardDetail, CardMeta } from "./CardDetail";
+import { CardDetail, CardMeta, CueList } from "./CardDetail";
 import { CoachPanel, CoachSettingsPanel, type CoachState } from "./Coach";
 import { FilterBar, RelaxedNote, TimingPills, Toggle } from "./Controls";
+import { CustomModes, type ModesView } from "./CustomModes";
 import { FocusNotes, FocusView, OutlineCard } from "./Focus";
 import { FrameworkSteps } from "./FrameworkSteps";
 import { Header } from "./Header";
@@ -278,19 +296,49 @@ export function SoapboxApp() {
   const [workoutsOpen, setWorkoutsOpen] = useState(false);
   const step = run && !run.finished ? run.workout.steps[run.step] : null;
 
+  // A custom mode: the visitor's own deck, from their library or a link.
+  const [custom, setCustom] = useState<{
+    deck: CustomDeck;
+    /** Opened from someone else's link and not saved yet. */
+    shared: boolean;
+  } | null>(null);
+  const [library, setLibrary] = useState<CustomDeck[]>([]);
+  const [modesView, setModesView] = useState<ModesView | null>(null);
+  const customDeck = custom?.deck ?? null;
+  const customCards = useMemo(() => {
+    if (!customDeck) return [];
+    const cards = deckCards(customDeck);
+    // Edited decks keep their ids, so their cards replace the old ones.
+    replaceCards(`custom.${customDeck.id}.`, cards);
+    return cards;
+  }, [customDeck]);
+
   const deckFilter = useMemo(
     () => deckFilterFor(mode, filters, lang),
     [mode, filters, lang],
   );
-  const deck = useMemo(() => resolveDeck(deckFilter), [deckFilter]);
-  const key = deckKey(deckFilter);
+  const builtinDeck = useMemo(() => resolveDeck(deckFilter), [deckFilter]);
+  const deck = useMemo(
+    () => (customDeck ? { cards: customCards, relaxed: [] } : builtinDeck),
+    [customDeck, customCards, builtinDeck],
+  );
+  const key = customDeck
+    ? `custom|${customDeck.id}|${deckFingerprint(customDeck)}`
+    : deckKey(deckFilter);
   const tKey = timingKey(mode, filters);
   const timing: Timing =
-    step?.timing ?? prefs.timings[tKey] ?? DEFAULT_TIMING[tKey];
+    step?.timing ??
+    customDeck?.timing ??
+    prefs.timings[tKey] ??
+    DEFAULT_TIMING[tKey];
   const followUps =
-    step?.followUps ?? followUpCount(tKey, prefs.followUps[tKey]);
-  const interruptions = interruptionCount(mode, filters);
-  const isPitch = mode === "corporate" && filters.corporate.drill === "pitch";
+    step?.followUps ??
+    (customDeck ? customDeck.ask : followUpCount(tKey, prefs.followUps[tKey]));
+  const interruptions = customDeck ? 0 : interruptionCount(mode, filters);
+  const isPitch =
+    !customDeck && mode === "corporate" && filters.corporate.drill === "pitch";
+  /** The language the talk is in: a custom deck's own, else the page's. */
+  const talkLang: Lang = customDeck ? customDeck.lang : lang;
 
   const [slots, setSlots] = useState<Record<string, DeckSlot>>({});
   const slot = slots[key];
@@ -400,6 +448,22 @@ export function SoapboxApp() {
     if (card && card.id === dailyId) setDaily(todayKey);
     setToday(todayKey);
     setHistory(loadHistory());
+    const saved = loadLibrary(next.lang);
+    setLibrary(saved);
+    const hashDeck = deckFromHash(window.location.hash);
+    if (hashDeck) {
+      decodeDeck(hashDeck, next.lang).then((shared) => {
+        if (!shared) return;
+        // Already in this browser? Open the saved copy instead of a duplicate.
+        const mine = saved.find(
+          (d) =>
+            d.title === shared.title &&
+            deckFingerprint(d) === deckFingerprint(shared),
+        );
+        loadPack(shared.lang).catch(() => undefined);
+        setCustom({ deck: mine ?? shared, shared: !mine });
+      });
+    }
     setCoachSettings(loadCoachSettings());
     if (card) {
       const placed = placeCard(card, next.filters);
@@ -530,9 +594,9 @@ export function SoapboxApp() {
   }, []);
   const sayAloud = useCallback(
     (text: string) => {
-      if (!prefs.muted) speak(text, lang);
+      if (!prefs.muted) speak(text, talkLang);
     },
-    [prefs.muted, lang],
+    [prefs.muted, talkLang],
   );
 
   // Announce phase changes once, read follow-ups aloud, and call time.
@@ -642,10 +706,10 @@ export function SoapboxApp() {
     }
     if (prefs.transcript && transcriptAble) {
       const tr = new Transcriber(
-        lang,
+        talkLang,
         (finalText, interim) => {
           if (!prefs.buzzer) return;
-          const n = countFillers(`${finalText} ${interim}`, lang).total;
+          const n = countFillers(`${finalText} ${interim}`, talkLang).total;
           if (n > lastFillers.current) tick();
           lastFillers.current = n;
           setLiveFillers(n);
@@ -661,7 +725,7 @@ export function SoapboxApp() {
     prefs.buzzer,
     recordAble,
     transcriptAble,
-    lang,
+    talkLang,
     discardTake,
     tick,
   ]);
@@ -730,8 +794,10 @@ export function SoapboxApp() {
   };
 
   // ── actions ──────────────────────────────────────────────────────────────
-  const writeUrl = useCallback((id: string | null) => {
+  const writeUrl = useCallback((cardId: string | null) => {
     const url = new URL(window.location.href);
+    // A custom card can't be found from an id alone; its deck travels in the hash.
+    const id = cardId?.startsWith("custom.") ? null : cardId;
     if (id) url.searchParams.set("p", id);
     else url.searchParams.delete("p");
     url.searchParams.delete("daily");
@@ -871,10 +937,75 @@ export function SoapboxApp() {
   };
 
   const changeMode = (next: Mode) => {
-    if (next === mode) return;
+    setModesView(null);
+    if (next === mode && !custom) return;
     setRun(null);
+    setCustom(null);
     withTransition(() => setPrefs((p) => ({ ...p, mode: next })));
   };
+
+  // ── custom modes ─────────────────────────────────────────────────────────
+  const openCustom = (next: CustomDeck, shared: boolean) => {
+    stopSpeaking();
+    setRun(null);
+    setOwn(null);
+    setDaily(null);
+    setModesView(null);
+    setWorkoutsOpen(false);
+    setProgressOpen(false);
+    setCoachOpen(false);
+    // Its language's review lists (fillers, cues), if it isn't the page's.
+    loadPack(next.lang).catch(() => undefined);
+    withTransition(() => setCustom({ deck: next, shared }));
+  };
+
+  const saveCustom = (next: CustomDeck) => {
+    setLibrary((lib) => {
+      const updated = upsertDeck(lib, next);
+      saveLibrary(updated);
+      return updated;
+    });
+  };
+
+  const deleteCustom = (id: string) => {
+    setLibrary((lib) => {
+      const updated = removeDeck(lib, id);
+      saveLibrary(updated);
+      return updated;
+    });
+  };
+
+  /** Change the open deck (a timing, the follow-ups) and keep a saved copy in step. */
+  const updateCustom = (change: (d: CustomDeck) => CustomDeck) => {
+    if (!custom) return;
+    const next = change(custom.deck);
+    setCustom({ ...custom, deck: next });
+    if (!custom.shared) saveCustom(next);
+  };
+
+  // The open deck lives in the address bar\'s hash, so a reload or a copied
+  // link opens the same mode; leaving the mode clears it.
+  useEffect(() => {
+    if (!hydrated) return;
+    let alive = true;
+    const url = new URL(window.location.href);
+    if (!customDeck) {
+      if (url.hash.startsWith("#deck=")) {
+        url.hash = "";
+        window.history.replaceState(window.history.state, "", url);
+      }
+      return;
+    }
+    encodeDeck(customDeck).then((data) => {
+      if (!alive) return;
+      const now = new URL(window.location.href);
+      now.hash = `deck=${data}`;
+      window.history.replaceState(window.history.state, "", now);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [customDeck, hydrated]);
 
   const changeLang = async (next: Lang) => {
     if (next === lang || langBusy) return;
@@ -916,6 +1047,7 @@ export function SoapboxApp() {
   const startWorkout = (w: Workout) => {
     setWorkoutsOpen(false);
     setDaily(null);
+    setCustom(null);
     stopSpeaking();
     setRun({ workout: w, step: 0, finished: false });
     applyStep(w.steps[0], null);
@@ -1007,7 +1139,7 @@ export function SoapboxApp() {
     () =>
       rep.phase === "review"
         ? buildReview({
-            lang,
+            lang: talkLang,
             mode,
             card: current,
             transcript: talkText,
@@ -1021,7 +1153,7 @@ export function SoapboxApp() {
         : null,
     [
       rep.phase,
-      lang,
+      talkLang,
       mode,
       current,
       talkText,
@@ -1073,6 +1205,8 @@ export function SoapboxApp() {
     const id = dailyCardId(key, lang);
     const card = id ? cardById(id) : undefined;
     if (!card || running) return;
+    setCustom(null);
+    setModesView(null);
     setToday(key);
     setRun(null);
     setOwn(null);
@@ -1174,6 +1308,7 @@ export function SoapboxApp() {
     forgetAllKeys();
     setCoachSettings(DEFAULT_COACH_SETTINGS);
     setKeyVersion((v) => v + 1);
+    setLibrary([]);
     setAnnounce(s.progress.cleared);
   };
 
@@ -1211,11 +1346,14 @@ export function SoapboxApp() {
           ? current.headword
           : null;
     const input: CoachInput = {
-      lang,
+      lang: talkLang,
       mode,
       source: review.source === "typed" ? "typed" : "speech",
       drill: current.kind === "scenario" ? current.drill : null,
-      prompt: cardText(current),
+      prompt:
+        current.kind === "prompt" && current.cues?.length
+          ? `${cardText(current)} (${current.cues.join("; ")})`
+          : cardText(current),
       framework: fw
         ? { name: fw.name, beats: fw.beats.map((b) => local(b.label, lang)) }
         : null,
@@ -1266,7 +1404,7 @@ export function SoapboxApp() {
         else if (running) act("stop");
         return;
       }
-      if (!keyIsFree(e)) return;
+      if (!keyIsFree(e) || modesView) return;
       if ((e.key === "r" || e.key === "R") && !running && recordAble) {
         e.preventDefault();
         setPrefs((p) => ({ ...p, record: !p.record }));
@@ -1301,7 +1439,7 @@ export function SoapboxApp() {
         ? beatIndexAt(fw, speakElapsed, rep.plan.speakMs)
         : null;
 
-  const sheet = SHEET_FOR[mode];
+  const sheet = customDeck ? customDeck.sheet : SHEET_FOR[mode];
   const placeholder = !hydrated
     ? s.reel.loading
     : touch
@@ -1445,7 +1583,9 @@ export function SoapboxApp() {
   );
 
   const setTiming = (t: Timing) =>
-    setPrefs((p) => ({ ...p, timings: { ...p.timings, [tKey]: t } }));
+    customDeck
+      ? updateCustom((d) => ({ ...d, timing: t }))
+      : setPrefs((p) => ({ ...p, timings: { ...p.timings, [tKey]: t } }));
 
   const followUpCard =
     rep.phase === "curveball" && curveballs[rep.curveballIndex] ? (
@@ -1468,6 +1608,7 @@ export function SoapboxApp() {
 
   // ── the setup fold's one-line summary (phones) and settings count ─────────
   const primaryFilter = (() => {
+    if (customDeck) return customDeck.title;
     switch (mode) {
       case "random":
       case "interview":
@@ -1510,16 +1651,18 @@ export function SoapboxApp() {
         onCount={settingsOn}
         filters={
           <>
-            <FilterBar
-              mode={mode}
-              filters={filters}
-              onChange={(f) => setPrefs((p) => ({ ...p, filters: f }))}
-              disabled={running || !!step}
-            />
+            {!customDeck && (
+              <FilterBar
+                mode={mode}
+                filters={filters}
+                onChange={(f) => setPrefs((p) => ({ ...p, filters: f }))}
+                disabled={running || !!step}
+              />
+            )}
             <TimingPills
               timing={timing}
               onChange={setTiming}
-              withPrep={mode === "research"}
+              withPrep={mode === "research" || !!customDeck}
               disabled={running || !!step}
             />
           </>
@@ -1531,10 +1674,15 @@ export function SoapboxApp() {
                 label={s.options.followUps}
                 on={followUps > 0}
                 onChange={(on) =>
-                  setPrefs((p) => ({
-                    ...p,
-                    followUps: { ...p.followUps, [tKey]: on },
-                  }))
+                  customDeck
+                    ? updateCustom((d) => ({
+                        ...d,
+                        ask: on ? Math.max(1, d.ask) : 0,
+                      }))
+                    : setPrefs((p) => ({
+                        ...p,
+                        followUps: { ...p.followUps, [tKey]: on },
+                      }))
                 }
                 disabled={running || !!step || interruptions > 0}
               />
@@ -1623,7 +1771,7 @@ export function SoapboxApp() {
               </output>
             )}
             <RelaxedNote relaxed={deck.relaxed} />
-            {contentLang(mode, lang) !== lang && (
+            {!customDeck && contentLang(mode, lang) !== lang && (
               <p className="sb-note" lang={lang}>
                 {s.filters.englishCards}
               </p>
@@ -1810,7 +1958,14 @@ export function SoapboxApp() {
             now={now}
             listening={listening}
             prompt={cardText(current)}
-            meta={parts.meta}
+            meta={
+              <>
+                {parts.meta}
+                {current.kind === "prompt" && current.cues?.length ? (
+                  <CueList cues={current.cues} />
+                ) : null}
+              </>
+            }
             framework={parts.framework?.("column") ?? null}
             notes={focusNotes}
             followUp={parts.followUp}
@@ -1828,7 +1983,37 @@ export function SoapboxApp() {
               lang={lang}
               onLang={changeLang}
               langBusy={langBusy}
+              customTitle={customDeck?.title ?? null}
+              onCustom={() => setModesView(null)}
+              onPlus={() => {
+                setWorkoutsOpen(false);
+                setProgressOpen(false);
+                setCoachOpen(false);
+                setModesView((v) => (v ? null : { kind: "list" }));
+              }}
+              plusOpen={!!modesView}
             />
+
+            {custom?.shared && !modesView && (
+              <div className="sb-strip-wrap">
+                <div className="sb-workout-strip sb-shared-strip">
+                  <p className="sb-workout-strip-title">
+                    {s.custom.sharedBanner}
+                  </p>
+                  <button
+                    type="button"
+                    className="sb-btn sb-btn-small"
+                    onClick={() => {
+                      saveCustom(custom.deck);
+                      setCustom({ ...custom, shared: false });
+                      setAnnounce(s.custom.savedShared);
+                    }}
+                  >
+                    {s.custom.saveShared}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {run && (
               <div className="sb-strip-wrap">
@@ -1867,9 +2052,28 @@ export function SoapboxApp() {
             )}
 
             <main className="sb-main">
-              {sheet === "stage" && <StageSheet parts={parts} steps={steps} />}
-              {sheet === "notebook" && <NotebookSheet parts={parts} />}
-              {sheet === "agenda" && (
+              {modesView && (
+                <CustomModes
+                  view={modesView}
+                  library={library}
+                  uiLang={lang}
+                  onView={setModesView}
+                  onOpen={(d) => openCustom(d, false)}
+                  onSave={(d) => {
+                    saveCustom(d);
+                    openCustom(d, false);
+                  }}
+                  onDelete={deleteCustom}
+                  onAnnounce={setAnnounce}
+                />
+              )}
+              {!modesView && sheet === "stage" && (
+                <StageSheet parts={parts} steps={steps} />
+              )}
+              {!modesView && sheet === "notebook" && (
+                <NotebookSheet parts={parts} />
+              )}
+              {!modesView && sheet === "agenda" && (
                 <AgendaSheet
                   parts={parts}
                   length={clock(prepMs + rep.plan.thinkMs + rep.plan.speakMs)}
@@ -1964,15 +2168,29 @@ export function SoapboxApp() {
               >
                 {s.coach.open}
               </button>
-              {current && !own && (
+              {customDeck ? (
                 <button
                   type="button"
                   className="sb-btn sb-btn-quiet sb-btn-small"
-                  onClick={copyLink}
+                  onClick={() =>
+                    setModesView({ kind: "share", deck: customDeck })
+                  }
                 >
                   <IconLink />
-                  {copied ? s.footer.copied : s.footer.copy}
+                  {s.custom.share}
                 </button>
+              ) : (
+                current &&
+                !own && (
+                  <button
+                    type="button"
+                    className="sb-btn sb-btn-quiet sb-btn-small"
+                    onClick={copyLink}
+                  >
+                    <IconLink />
+                    {copied ? s.footer.copied : s.footer.copy}
+                  </button>
+                )
               )}
               <div className="sb-keys">
                 <button

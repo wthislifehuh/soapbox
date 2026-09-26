@@ -90,7 +90,9 @@ describe("ids", () => {
     for (const p of prompts) {
       const lang = p.lang === "en" ? "" : `${p.lang}\\.`;
       expect(p.id).toMatch(
-        new RegExp(`^${lang}${prefix[p.mode]}\\.${p.category}\\.\\d{3}$`),
+        new RegExp(
+          `^${lang}${prefix[p.mode as keyof typeof prefix]}\\.${p.category}\\.\\d{3}$`,
+        ),
       );
     }
   });

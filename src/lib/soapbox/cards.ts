@@ -31,6 +31,7 @@ import { VOCAB_EN } from "./corpora/vocab";
 import { LANGS } from "./types";
 import type {
   Audience,
+  BuiltinPromptMode,
   Card,
   CorporateDrill,
   Curveball,
@@ -38,7 +39,6 @@ import type {
   Difficulty,
   FrameworkId,
   Lang,
-  PromptMode,
   Register,
   Role,
   VocabLevel,
@@ -82,6 +82,24 @@ export function registerCards(cards: readonly Card[]): void {
   }
 }
 
+/**
+ * Swap every card under an id prefix for a new set. A custom deck keeps its
+ * ids (deck id and position) when edited, so its cards are replaced rather
+ * than added.
+ */
+export function replaceCards(prefix: string, cards: readonly Card[]): void {
+  for (let i = REGISTRY.length - 1; i >= 0; i--) {
+    if (REGISTRY[i].id.startsWith(prefix)) {
+      BY_ID.delete(REGISTRY[i].id);
+      REGISTRY.splice(i, 1);
+    }
+  }
+  for (const card of cards) {
+    REGISTRY.push(card);
+    BY_ID.set(card.id, card);
+  }
+}
+
 export function registerCurveballs(curveballs: readonly Curveball[]): void {
   const known = new Set(CURVEBALL_REGISTRY.map((cb) => cb.id));
   for (const cb of curveballs)
@@ -110,7 +128,7 @@ export function cardText(card: Card): string {
 
 export type DeckFilter =
   | {
-      mode: PromptMode;
+      mode: BuiltinPromptMode;
       lang: Lang;
       category: string | "all";
       difficulty: Difficulty | "all";
@@ -289,7 +307,10 @@ export function frameworkFor(card: Card): FrameworkId | null {
 function poolFor(card: Card, audience: Audience): CurveballPool | null {
   switch (card.kind) {
     case "prompt":
-      return card.mode === "random" ? "general" : card.mode;
+      // A custom deck asks its own questions first, then general ones.
+      return card.mode === "random" || card.mode === "custom"
+        ? "general"
+        : card.mode;
     case "scenario":
       if (card.drill === "pitch") return `audience:${audience}`;
       return card.drill;

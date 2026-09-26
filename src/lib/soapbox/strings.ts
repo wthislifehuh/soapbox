@@ -99,6 +99,56 @@ export interface Strings {
     placeholderTouch: (spin: string) => string;
     lever: string;
   };
+  /** Custom modes: a visitor's own deck of topics (custom/deck.ts). */
+  custom: {
+    plus: string;
+    heading: string;
+    intro: string;
+    empty: string;
+    create: string;
+    templates: string;
+    templateNote: string;
+    importFile: string;
+    importFailed: string;
+    close: string;
+    open: string;
+    edit: string;
+    share: string;
+    remove: string;
+    removeConfirm: (title: string) => string;
+    topicCount: (n: number) => string;
+    newTitle: string;
+    editTitle: string;
+    title: string;
+    titlePlaceholder: string;
+    topics: string;
+    topicsHint: string;
+    topicsPlaceholder: string;
+    followUps: string;
+    followUpsHint: string;
+    ask: string;
+    framework: string;
+    noFramework: string;
+    design: string;
+    designs: Record<"notebook" | "stage" | "agenda", string>;
+    designHints: Record<"notebook" | "stage" | "agenda", string>;
+    topicLang: string;
+    save: string;
+    cancel: string;
+    needTopic: string;
+    shareHeading: (title: string) => string;
+    shareIntro: string;
+    copyLink: string;
+    copied: string;
+    download: string;
+    qr: string;
+    qrTooLong: string;
+    editNote: string;
+    sharedBanner: string;
+    saveShared: string;
+    savedShared: string;
+    tab: (title: string) => string;
+  };
   /** The focus view while a rep runs. */
   focus: {
     notes: string;
@@ -511,6 +561,67 @@ export const EN: Strings = {
     placeholder: "Pull the lever, or press Space.",
     placeholderTouch: (spin) => `Pull the lever, or tap ${spin}.`,
     lever: "Pull the lever for a new prompt",
+  },
+  custom: {
+    plus: "Create your own mode",
+    heading: "Your modes",
+    intro:
+      "Make a deck of your own topics, like an oral test or a concept check, and share it with a link. Saved in this browser; nothing is uploaded.",
+    empty: "No modes yet. Start from scratch or from a template.",
+    create: "Create a mode",
+    templates: "Start from a template",
+    templateNote:
+      "Practice decks in the style of common tests, not official material.",
+    importFile: "Import a file",
+    importFailed: "That file isn't a Soapbox mode.",
+    close: "Close",
+    open: "Open",
+    edit: "Edit",
+    share: "Share",
+    remove: "Delete",
+    removeConfirm: (title) => `Delete “${title}” from this browser?`,
+    topicCount: (n) => `${n} topic${n === 1 ? "" : "s"}`,
+    newTitle: "New mode",
+    editTitle: "Edit mode",
+    title: "Title",
+    titlePlaceholder: "e.g. Form 5 oral test",
+    topics: "Topics",
+    topicsHint:
+      "One topic per line. Start a line with “-” to add a cue point under the topic above.",
+    topicsPlaceholder:
+      "Describe a place you would like to visit.\n- where it is\n- why you want to go\nExplain recursion to a new programmer.",
+    followUps: "Follow-up questions",
+    followUpsHint: "Optional. One per line, asked after the talk.",
+    ask: "Ask after each talk",
+    framework: "Structure to suggest",
+    noFramework: "None",
+    design: "Design",
+    designs: { notebook: "Notebook", stage: "Stage", agenda: "Agenda" },
+    designHints: {
+      notebook: "A ruled page. Good for oral tests.",
+      stage: "Spin and speak, like Random.",
+      agenda: "A meeting agenda, for presentations.",
+    },
+    topicLang: "Topics are written in",
+    save: "Save and open",
+    cancel: "Cancel",
+    needTopic: "Add at least one topic.",
+    shareHeading: (title) => `Share “${title}”`,
+    shareIntro:
+      "Anyone with this link can open the mode. The topics travel inside the link itself, so they never reach our server.",
+    copyLink: "Copy link",
+    copied: "Link copied.",
+    download: "Download file",
+    qr: "QR code for the classroom",
+    qrTooLong:
+      "Too many topics for a QR code. Share the link or the file instead.",
+    editNote:
+      "Editing the mode makes a new link; old links keep the old topics.",
+    sharedBanner:
+      "A mode someone shared with you. Its topics were written by them, not by joeee.dev.",
+    saveShared: "Save to my modes",
+    savedShared: "Saved to your modes.",
+    tab: (title) => `Your mode: ${title}`,
   },
   focus: {
     notes: "Notes",
@@ -990,6 +1101,66 @@ export const MS: Strings = {
     placeholder: "Tarik tuil, atau tekan Space.",
     placeholderTouch: (spin) => `Tarik tuil, atau ketik ${spin}.`,
     lever: "Tarik tuil untuk topik baharu",
+  },
+  custom: {
+    plus: "Cipta mod anda sendiri",
+    heading: "Mod anda",
+    intro:
+      "Buat dek topik anda sendiri, seperti ujian lisan atau semakan konsep, dan kongsikannya dengan pautan. Disimpan dalam pelayar ini; tiada apa-apa dimuat naik.",
+    empty: "Belum ada mod. Mula dari kosong atau daripada templat.",
+    create: "Cipta mod",
+    templates: "Mula daripada templat",
+    templateNote: "Dek latihan dalam gaya ujian biasa, bukan bahan rasmi.",
+    importFile: "Import fail",
+    importFailed: "Fail itu bukan mod Soapbox.",
+    close: "Tutup",
+    open: "Buka",
+    edit: "Sunting",
+    share: "Kongsi",
+    remove: "Padam",
+    removeConfirm: (title) => `Padam “${title}” daripada pelayar ini?`,
+    topicCount: (n) => `${n} topik`,
+    newTitle: "Mod baharu",
+    editTitle: "Sunting mod",
+    title: "Tajuk",
+    titlePlaceholder: "cth. Ujian lisan Tingkatan 5",
+    topics: "Topik",
+    topicsHint:
+      "Satu topik setiap baris. Mulakan baris dengan “-” untuk menambah poin di bawah topik di atasnya.",
+    topicsPlaceholder:
+      "Ceritakan tempat yang anda ingin lawati.\n- di mana tempatnya\n- mengapa anda mahu ke sana\nTerangkan rekursi kepada pengaturcara baharu.",
+    followUps: "Soalan susulan",
+    followUpsHint: "Pilihan. Satu setiap baris, ditanya selepas ucapan.",
+    ask: "Tanya selepas setiap ucapan",
+    framework: "Struktur yang dicadangkan",
+    noFramework: "Tiada",
+    design: "Reka bentuk",
+    designs: { notebook: "Buku nota", stage: "Pentas", agenda: "Agenda" },
+    designHints: {
+      notebook: "Halaman bergaris. Sesuai untuk ujian lisan.",
+      stage: "Putar dan bercakap, seperti Rawak.",
+      agenda: "Agenda mesyuarat, untuk pembentangan.",
+    },
+    topicLang: "Topik ditulis dalam",
+    save: "Simpan dan buka",
+    cancel: "Batal",
+    needTopic: "Tambah sekurang-kurangnya satu topik.",
+    shareHeading: (title) => `Kongsi “${title}”`,
+    shareIntro:
+      "Sesiapa yang ada pautan ini boleh membuka mod ini. Topik dibawa di dalam pautan itu sendiri, jadi ia tidak pernah sampai ke pelayan kami.",
+    copyLink: "Salin pautan",
+    copied: "Pautan disalin.",
+    download: "Muat turun fail",
+    qr: "Kod QR untuk bilik darjah",
+    qrTooLong:
+      "Terlalu banyak topik untuk kod QR. Kongsi pautan atau fail sahaja.",
+    editNote:
+      "Menyunting mod akan menghasilkan pautan baharu; pautan lama kekal dengan topik lama.",
+    sharedBanner:
+      "Mod yang dikongsi oleh seseorang. Topiknya ditulis oleh mereka, bukan oleh joeee.dev.",
+    saveShared: "Simpan ke mod saya",
+    savedShared: "Disimpan ke mod anda.",
+    tab: (title) => `Mod anda: ${title}`,
   },
   focus: {
     notes: "Nota",

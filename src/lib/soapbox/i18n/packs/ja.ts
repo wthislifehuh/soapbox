@@ -135,6 +135,68 @@ const strings: Strings = {
       `レバーを引くか、「${spin}」をタップしてください。`,
     lever: "レバーを引いて新しいお題を出す",
   },
+  custom: {
+    plus: "自分のモードを作る",
+    heading: "あなたのモード",
+    intro:
+      "口頭試験や理解度チェックなど、自分だけのお題セットを作って、リンクで共有できます。このブラウザに保存され、アップロードは一切ありません。",
+    empty:
+      "まだモードがありません。一から作るか、テンプレートから始めましょう。",
+    create: "モードを作る",
+    templates: "テンプレートから始める",
+    templateNote:
+      "よくある試験の形式に倣った練習用セットです。公式の教材ではありません。",
+    importFile: "ファイルを読み込む",
+    importFailed: "このファイルは Soapbox のモードではありません。",
+    close: "閉じる",
+    open: "開く",
+    edit: "編集",
+    share: "共有",
+    remove: "削除",
+    removeConfirm: (title) => `「${title}」をこのブラウザから削除しますか？`,
+    topicCount: (n) => `お題${n}個`,
+    newTitle: "新しいモード",
+    editTitle: "モードを編集",
+    title: "タイトル",
+    titlePlaceholder: "例：中学3年 口頭試験",
+    topics: "お題",
+    topicsHint:
+      "1行に1つのお題。行頭に「-」を付けると、上のお題の下にポイントとして追加されます。",
+    topicsPlaceholder:
+      "行ってみたい場所について話してください。\n- どこにあるか\n- なぜ行きたいか\nプログラミング初心者に再帰を説明してください。",
+    followUps: "追加質問",
+    followUpsHint: "任意。1行に1つ。スピーチの後に質問します。",
+    ask: "スピーチのたびに質問する",
+    framework: "提案する構成",
+    noFramework: "なし",
+    design: "デザイン",
+    designs: { notebook: "ノート", stage: "ステージ", agenda: "アジェンダ" },
+    designHints: {
+      notebook: "罫線入りのページ。口頭試験に向いています。",
+      stage: "回して話す、ランダムと同じ形式です。",
+      agenda: "会議のアジェンダ。プレゼン向けです。",
+    },
+    topicLang: "お題の言語",
+    save: "保存して開く",
+    cancel: "キャンセル",
+    needTopic: "お題を1つ以上追加してください。",
+    shareHeading: (title) => `「${title}」を共有`,
+    shareIntro:
+      "このリンクを知っている人なら誰でも、このモードを開けます。お題はリンクそのものに含まれているので、こちらのサーバーに届くことはありません。",
+    copyLink: "リンクをコピー",
+    copied: "リンクをコピーしました。",
+    download: "ファイルをダウンロード",
+    qr: "教室用の QR コード",
+    qrTooLong:
+      "お題が多すぎて QR コードにできません。リンクかファイルで共有してください。",
+    editNote:
+      "モードを編集すると新しいリンクになります。古いリンクでは以前のお題のままです。",
+    sharedBanner:
+      "誰かが共有したモードです。お題を書いたのはその人で、joeee.dev ではありません。",
+    saveShared: "自分のモードに保存",
+    savedShared: "あなたのモードに保存しました。",
+    tab: (title) => `あなたのモード：${title}`,
+  },
   focus: {
     notes: "メモ",
     notesHint: "任意：話したいポイントを書き留めましょう。",

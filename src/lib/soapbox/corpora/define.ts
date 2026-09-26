@@ -12,11 +12,11 @@
  */
 
 import type {
+  BuiltinPromptMode,
   Difficulty,
   FrameworkId,
   Lang,
   Prompt,
-  PromptMode,
   Role,
 } from "../types";
 
@@ -30,7 +30,7 @@ export type PromptRow =
   | readonly [Difficulty, string]
   | readonly [Difficulty, string, PromptExtra];
 
-const MODE_PREFIX: Readonly<Record<PromptMode, string>> = {
+const MODE_PREFIX: Readonly<Record<BuiltinPromptMode, string>> = {
   random: "rnd",
   interview: "int",
   research: "res",
@@ -47,7 +47,7 @@ export function pad(n: number): string {
 
 export function prompts(
   lang: Lang,
-  mode: PromptMode,
+  mode: BuiltinPromptMode,
   category: string,
   rows: Readonly<Record<number, PromptRow>>,
 ): Prompt[] {

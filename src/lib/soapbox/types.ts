@@ -117,8 +117,14 @@ export const ROLES = [
 ] as const;
 export type Role = (typeof ROLES)[number];
 
-/** Modes whose cards are plain prompts filtered by category and difficulty. */
-export type PromptMode = "random" | "interview" | "research";
+/**
+ * Modes whose cards are plain prompts. "custom" is a visitor's own deck
+ * (custom/deck.ts): its category is the deck's title.
+ */
+export type PromptMode = "random" | "interview" | "research" | "custom";
+
+/** The prompt modes with built-in decks, categories and filters. */
+export type BuiltinPromptMode = Exclude<PromptMode, "custom">;
 
 /** A topic or question to speak on. Random, Interview and Research all use it. */
 export interface Prompt {
@@ -135,6 +141,8 @@ export interface Prompt {
   curveballs?: readonly string[];
   /** Interview only. Absent means the question suits every role. */
   roles?: readonly Role[];
+  /** Custom decks: cue-card points shown under the topic. */
+  cues?: readonly string[];
 }
 
 /** A corporate term for the Jargon Drill. */
