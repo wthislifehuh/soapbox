@@ -4340,3 +4340,20 @@
         font-size: 1.5rem;
     }
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+ *  DROPDOWNS — the open list drawn in the page's own paper and ink
+ *
+ *  The control stays a real <select> (keyboard, screen readers and forms work
+ *  as ever). Where the browser supports customisable selects, the list that
+ *  opens is ours: sheet paper, a strong rule, the lift shadow, brown ink for
+ *  the chosen option. Elsewhere the native list stays, tinted where the
+ *  browser allows it.
+ * ════════════════════════════════════════════════════════════════════════ */
+.sb-root option {
+    background: var(--sb-sheet);
+    color: var(--sb-ink);
+}
+
+/* The customisable-select rules live in select-picker.ts: the CSS compiler
+ * does not parse ::picker(select) yet, so the layout serves them inline. */

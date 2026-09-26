@@ -18,6 +18,7 @@
 
 import type { Metadata } from "next";
 import { Mansalva } from "next/font/google";
+import { SELECT_PICKER_CSS } from "./select-picker";
 import "./soapbox.css";
 
 const hand = Mansalva({
@@ -38,6 +39,9 @@ export default function SoapboxLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div data-cursor-targets className={`sb-root ${hand.variable}`}>
+      {/* Themed dropdown lists; inline because the CSS compiler can't parse them yet. */}
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet, no user input */}
+      <style dangerouslySetInnerHTML={{ __html: SELECT_PICKER_CSS }} />
       {children}
     </div>
   );
