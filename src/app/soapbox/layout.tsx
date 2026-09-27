@@ -16,10 +16,11 @@
  * themselves, so the lock frames the whole pill rather than its <select>.
  */
 
-import type { Metadata } from "next";
 import { Mansalva } from "next/font/google";
 import { SELECT_PICKER_CSS } from "./select-picker";
 import "./soapbox.css";
+import { pageMetadata } from "@/lib/seo";
+import { SEO } from "@/lib/seoPages";
 
 const hand = Mansalva({
   weight: "400",
@@ -28,11 +29,8 @@ const hand = Mansalva({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Soapbox — impromptu speaking practice",
-  description:
-    "Spin a topic, take a few seconds to think, and speak against the clock. Random topics, interview questions, vocabulary, research talks, and a corporate meeting mode for jargon, meeting moves and pitching an idea.",
-};
+// /soapbox has no child routes, so the layout can carry the canonical.
+export const metadata = pageMetadata(SEO.soapbox);
 
 export default function SoapboxLayout({
   children,

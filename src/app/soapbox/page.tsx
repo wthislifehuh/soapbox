@@ -6,7 +6,15 @@
  */
 
 import { SoapboxApp } from "@/components/soapbox/SoapboxApp";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { webAppJsonLd } from "@/lib/seo";
+import { SEO } from "@/lib/seoPages";
 
 export default function SoapboxPage() {
-  return <SoapboxApp />;
+  return (
+    <>
+      <JsonLd data={webAppJsonLd(SEO.soapbox)} />
+      <SoapboxApp />
+    </>
+  );
 }
