@@ -9,14 +9,16 @@ import { SoapboxApp } from "@/components/soapbox/SoapboxApp";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { webAppJsonLd } from "@/lib/seo";
 import { SEO } from "@/lib/seoPages";
-import { ToolGuide } from "@/components/seo/ToolGuide";
+import { ToolGuide, ToolStage } from "@/components/seo/ToolGuide";
 import { TOOL_GUIDES } from "@/lib/toolGuides";
 
 export default function SoapboxPage() {
   return (
     <>
       <JsonLd data={webAppJsonLd(SEO.soapbox)} />
-      <SoapboxApp />
+      <ToolStage>
+        <SoapboxApp />
+      </ToolStage>
       <ToolGuide guide={TOOL_GUIDES.soapbox} accent="var(--sb-amber)" />
     </>
   );
