@@ -514,6 +514,7 @@ const strings: Strings = {
     keyEnter: "开始，然后进入下一步",
     keyEsc: "停止本轮",
     keyHelp: "显示或隐藏这个列表",
+    intro: "观看介绍",
   },
   say: {
     newPrompt: (t) => `新题目：${t}`,

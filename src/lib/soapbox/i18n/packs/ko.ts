@@ -527,6 +527,7 @@ const strings: Strings = {
     keyEnter: "시작, 그다음 진행",
     keyEsc: "연습 멈추기",
     keyHelp: "이 목록 보이기/숨기기",
+    intro: "소개 영상 보기",
   },
   say: {
     newPrompt: (t) => `새 주제: ${t}`,

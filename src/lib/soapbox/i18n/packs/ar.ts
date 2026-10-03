@@ -540,6 +540,7 @@ const strings: Strings = {
     keyEnter: "ابدأ، ثم انتقل",
     keyEsc: "أوقف الجولة",
     keyHelp: "أظهر هذه القائمة أو أخفها",
+    intro: "شاهد المقدمة",
   },
   say: {
     newPrompt: (t) => `موضوع جديد: ${t}`,

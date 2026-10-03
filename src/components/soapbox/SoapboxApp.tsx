@@ -17,6 +17,8 @@
  * empty drum, which is also exactly what a first visit looks like.
  */
 
+import { projects } from "@/components/sections/portfolio/data";
+import { IntroVideo } from "@/components/shared/IntroVideo";
 import { fillers as countFillers } from "@/lib/soapbox/analysis";
 import { analyseLevels } from "@/lib/soapbox/audio/levels";
 import { VoiceListener } from "@/lib/soapbox/audio/listener";
@@ -187,6 +189,8 @@ import {
 } from "./Sheets";
 import { WorkoutList, WorkoutStrip } from "./Workouts";
 import { IconKeys, IconLink, IconPause, IconPlay, InkTick } from "./ink";
+
+const INTRO = projects.find((p) => p.slug === "soapbox")?.intro;
 import { StringsProvider, local, useS } from "./strings-context";
 
 const TICK_MS = 200;
@@ -2191,6 +2195,21 @@ export function SoapboxApp() {
                     {copied ? s.footer.copied : s.footer.copy}
                   </button>
                 )
+              )}
+              {INTRO && (
+                <IntroVideo film={INTRO} trackId="intro-soapbox-page">
+                  {(openIntro) => (
+                    <button
+                      type="button"
+                      className="sb-btn sb-btn-quiet sb-btn-small"
+                      onClick={openIntro}
+                      disabled={running}
+                    >
+                      <IconPlay />
+                      {s.footer.intro}
+                    </button>
+                  )}
+                </IntroVideo>
               )}
               <div className="sb-keys">
                 <button

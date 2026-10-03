@@ -432,6 +432,8 @@ export interface Strings {
     keyEnter: string;
     keyEsc: string;
     keyHelp: string;
+    /** Opens the intro film. */
+    intro: string;
   };
   say: {
     newPrompt: (text: string) => string;
@@ -969,6 +971,7 @@ export const EN: Strings = {
     keyEnter: "Start, then move on",
     keyEsc: "Stop the rep",
     keyHelp: "Show or hide this list",
+    intro: "Watch the intro",
   },
   say: {
     newPrompt: (t) => `New prompt: ${t}`,
@@ -1513,6 +1516,7 @@ export const MS: Strings = {
     keyEnter: "Mula, kemudian teruskan",
     keyEsc: "Hentikan pusingan",
     keyHelp: "Tunjuk atau sembunyi senarai ini",
+    intro: "Tonton pengenalan",
   },
   say: {
     newPrompt: (t) => `Topik baharu: ${t}`,

@@ -558,6 +558,7 @@ const strings: Strings = {
     keyEnter: "Commencer, puis passer à la suite",
     keyEsc: "Arrêter le tour",
     keyHelp: "Afficher ou masquer cette liste",
+    intro: "Voir l’introduction",
   },
   say: {
     newPrompt: (t) => `Nouveau sujet${NB}: ${t}`,

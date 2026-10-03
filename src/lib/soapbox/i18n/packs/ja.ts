@@ -541,6 +541,7 @@ const strings: Strings = {
     keyEnter: "スタート、次へ進む",
     keyEsc: "この回を止める",
     keyHelp: "この一覧を表示／非表示",
+    intro: "紹介を見る",
   },
   say: {
     newPrompt: (t) => `新しいお題：${t}`,

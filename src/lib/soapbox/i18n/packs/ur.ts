@@ -533,6 +533,7 @@ const strings: Strings = {
     keyEnter: "شروع کریں، پھر آگے بڑھیں",
     keyEsc: "راؤنڈ روکیں",
     keyHelp: "یہ فہرست دکھائیں یا چھپائیں",
+    intro: "تعارف دیکھیں",
   },
   say: {
     newPrompt: (t) => `نیا موضوع: ${t}`,

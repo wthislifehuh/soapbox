@@ -514,6 +514,7 @@ const strings: Strings = {
     keyEnter: "เริ่ม แล้วไปขั้นต่อไป",
     keyEsc: "หยุดรอบนี้",
     keyHelp: "แสดงหรือซ่อนรายการนี้",
+    intro: "ดูวิดีโอแนะนำ",
   },
   say: {
     newPrompt: (t) => `หัวข้อใหม่: ${t}`,

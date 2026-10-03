@@ -553,6 +553,7 @@ const strings: Strings = {
     keyEnter: "Starten, dann weiter",
     keyEsc: "Runde stoppen",
     keyHelp: "Diese Liste ein- oder ausblenden",
+    intro: "Intro ansehen",
   },
   say: {
     newPrompt: (t) => `Neues Thema: ${t}`,

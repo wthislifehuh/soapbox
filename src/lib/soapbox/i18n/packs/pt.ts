@@ -545,6 +545,7 @@ const strings: Strings = {
     keyEnter: "Começar e depois avançar",
     keyEsc: "Parar a rodada",
     keyHelp: "Mostrar ou esconder esta lista",
+    intro: "Ver a introdução",
   },
   say: {
     newPrompt: (t) => `Tema novo: ${t}`,

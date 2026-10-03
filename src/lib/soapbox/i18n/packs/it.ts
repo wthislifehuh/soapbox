@@ -553,6 +553,7 @@ const strings: Strings = {
     keyEnter: "Inizia, poi vai avanti",
     keyEsc: "Ferma il giro",
     keyHelp: "Mostra o nascondi questo elenco",
+    intro: "Guarda l’introduzione",
   },
   say: {
     newPrompt: (t) => `Nuovo tema: ${t}`,
