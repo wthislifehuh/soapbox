@@ -9,7 +9,7 @@ export const contentType = "image/png";
 
 export default function OgImage() {
   return renderOgCard({
-    kicker: "JOEEE.OS / TOOLS",
+    kicker: "JOEEE.DEV / TOOLS",
     title: page.name,
     subtitle: "Spin a topic. Think for a few seconds. Speak.",
     path: page.path,
