@@ -1,0 +1,57 @@
+{
+  "cat-on-crate": {
+    "file": "cat-on-crate.webp",
+    "width": 906,
+    "height": 1100
+  },
+  "lever-base": {
+    "file": "lever-base.webp",
+    "width": 240,
+    "height": 520
+  },
+  "lever-handle": {
+    "file": "lever-handle.webp",
+    "width": 240,
+    "height": 520
+  },
+  "stopwatch": {
+    "file": "stopwatch.webp",
+    "width": 265,
+    "height": 360
+  },
+  "microphone": {
+    "file": "microphone.webp",
+    "width": 201,
+    "height": 360
+  },
+  "megaphone": {
+    "file": "megaphone.webp",
+    "width": 360,
+    "height": 317
+  },
+  "paperclip": {
+    "file": "paperclip.webp",
+    "width": 123,
+    "height": 360
+  },
+  "pencil": {
+    "file": "pencil.webp",
+    "width": 360,
+    "height": 314
+  },
+  "pushpin": {
+    "file": "pushpin.webp",
+    "width": 226,
+    "height": 360
+  },
+  "lever": {
+    "canvas": [
+      240,
+      520
+    ],
+    "slotTopY": 219,
+    "slotBottomY": 418,
+    "slotCenterX": 120,
+    "travel": 199
+  }
+}

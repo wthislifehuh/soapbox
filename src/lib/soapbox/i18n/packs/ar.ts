@@ -56,6 +56,9 @@ const strings: Strings = {
     modesLabel: "وضع التدريب",
     themeTo: (dark) => `التبديل إلى الوضع ${dark ? "الفاتح" : "الداكن"}`,
     langLabel: "اللغة",
+    lookTo: (toHouse) =>
+      toHouse ? "التبديل إلى مظهر بيت القطة" : "التبديل إلى المظهر الكلاسيكي",
+    lookShort: (toHouse) => (toHouse ? "بيت القطة" : "المظهر الكلاسيكي"),
   },
   duration: { spoken: spokenAr, short: shortAr },
   filters: {

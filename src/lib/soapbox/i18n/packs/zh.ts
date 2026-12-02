@@ -44,6 +44,9 @@ const strings: Strings = {
     modesLabel: "练习模式",
     themeTo: (dark) => (dark ? "切换到浅色主题" : "切换到深色主题"),
     langLabel: "语言",
+    lookTo: (toHouse) =>
+      toHouse ? "切换到猫屋风格" : "切换到经典风格",
+    lookShort: (toHouse) => (toHouse ? "猫屋" : "经典风格"),
   },
   duration: { spoken, short },
   filters: {

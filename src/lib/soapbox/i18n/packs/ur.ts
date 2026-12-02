@@ -38,6 +38,9 @@ const strings: Strings = {
     modesLabel: "مشق کا انداز",
     themeTo: (dark) => `${dark ? "روشن" : "گہری"} تھیم پر جائیں`,
     langLabel: "زبان",
+    lookTo: (toHouse) =>
+      toHouse ? "بلی کے گھر والی شکل پر جائیں" : "کلاسیکی شکل پر جائیں",
+    lookShort: (toHouse) => (toHouse ? "بلی کا گھر" : "کلاسیکی شکل"),
   },
   duration: { spoken: spokenUr, short: shortUr },
   filters: {

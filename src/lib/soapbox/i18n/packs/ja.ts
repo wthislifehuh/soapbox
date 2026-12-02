@@ -46,6 +46,9 @@ const strings: Strings = {
     themeTo: (dark) =>
       dark ? "ライトテーマに切り替え" : "ダークテーマに切り替え",
     langLabel: "言語",
+    lookTo: (toHouse) =>
+      toHouse ? "猫の家スタイルに切り替える" : "クラシックスタイルに切り替える",
+    lookShort: (toHouse) => (toHouse ? "猫の家" : "クラシック"),
   },
   duration: { spoken, short },
   filters: {

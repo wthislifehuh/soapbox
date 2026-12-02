@@ -43,6 +43,9 @@ const strings: Strings = {
     modesLabel: "โหมดฝึก",
     themeTo: (dark) => `เปลี่ยนเป็นธีม${dark ? "สว่าง" : "มืด"}`,
     langLabel: "ภาษา",
+    lookTo: (toHouse) =>
+      toHouse ? "เปลี่ยนเป็นธีมบ้านแมว" : "เปลี่ยนเป็นธีมคลาสสิก",
+    lookShort: (toHouse) => (toHouse ? "บ้านแมว" : "ธีมคลาสสิก"),
   },
   duration: { spoken, short },
   filters: {

@@ -109,9 +109,44 @@ export function Lever({
       aria-label={label}
     >
       {skin === "stage" && <PlungerArt />}
+      {skin === "stage" && <HouseLeverArt />}
       {skin === "ribbon" && <RibbonArt />}
       {skin === "doodle" && <DoodleArt />}
     </button>
+  );
+}
+
+/**
+ * The House look's lever (2026-12-03): an illustrated brass slot plate and a
+ * knobbed handle, two registered layers on one canvas. The handle slides down
+ * the slot by `--sb-pull`, the same property the SVG plunger reads, so drags,
+ * yanks and reduced motion behave identically. Shown only by
+ * soapbox.house.css; the SVG plunger is hidden there instead.
+ */
+function HouseLeverArt() {
+  return (
+    <span className="sb-house-only sb-lever-house" aria-hidden="true">
+      <img
+        className="sb-lever-house-base"
+        src="/soapbox/house/lever-base.webp"
+        alt=""
+        width={240}
+        height={520}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+      />
+      <img
+        className="sb-lever-house-handle"
+        src="/soapbox/house/lever-handle.webp"
+        alt=""
+        width={240}
+        height={520}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+      />
+    </span>
   );
 }
 

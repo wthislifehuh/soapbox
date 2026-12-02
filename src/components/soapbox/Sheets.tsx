@@ -55,6 +55,38 @@ export interface StageSteps {
   speak: string;
 }
 
+/**
+ * A piece of the House look's illustrated set dressing (public/soapbox/house,
+ * drawn for the cat-house revamp). Rendered in both looks and shown only by
+ * soapbox.house.css, so neither look flashes the other's markup on first
+ * paint. Lazy and `display: none` in Classic, so Classic never downloads it.
+ */
+export function HouseDeco({
+  name,
+  className,
+  width,
+  height,
+}: {
+  name: string;
+  className?: string;
+  width: number;
+  height: number;
+}) {
+  return (
+    <img
+      className={`sb-house-only sb-deco sb-deco-${name}${className ? ` ${className}` : ""}`}
+      src={`/soapbox/house/${name}.webp`}
+      alt=""
+      aria-hidden="true"
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+    />
+  );
+}
+
 function LeverNote({ children }: { children: ReactNode }) {
   return (
     <p className="sb-lever-note" aria-hidden="true">
@@ -92,11 +124,17 @@ export function StageSheet({
           ))}
         </ol>
         <InkSquiggle className="sb-steps-rule" />
+        {/* House: the brand cat on its soapbox, mid-speech. */}
+        <div className="sb-house-only sb-podium" aria-hidden="true">
+          <HouseDeco name="cat-on-crate" width={906} height={1100} />
+          <span className="sb-podium-word">Soapbox</span>
+        </div>
       </aside>
 
       <div className="sb-stage-main">
         {parts.filters}
         <div className="sb-machine">
+          <HouseDeco name="pushpin" width={226} height={360} />
           <div className="sb-drum">
             {parts.lights}
             {parts.reel}
@@ -109,6 +147,7 @@ export function StageSheet({
         {parts.followUp}
         {parts.meta}
         <div className="sb-controls">
+          <HouseDeco name="stopwatch" width={265} height={360} />
           {parts.clock}
           {parts.live}
           {parts.actions}
@@ -170,6 +209,8 @@ export function NotebookSheet({ parts }: { parts: SheetParts }) {
   return (
     <div className="sb-sheet" data-sheet="notebook">
       <div className="sb-page" ref={page}>
+        <HouseDeco name="paperclip" width={123} height={360} />
+        <HouseDeco name="pencil" width={360} height={314} />
         <div className="sb-page-top">{parts.filters}</div>
         <aside className="sb-margin" ref={margin}>
           {framework ?? parts.detail}
@@ -209,6 +250,8 @@ export function AgendaSheet({ parts, length }: AgendaProps) {
   return (
     <div className="sb-sheet" data-sheet="agenda">
       <div className="sb-agenda">
+        <HouseDeco name="paperclip" width={123} height={360} />
+        <HouseDeco name="microphone" width={201} height={360} />
         <header className="sb-agenda-head">
           <h2 className="sb-agenda-title">{s.agenda.title}</h2>
           <dl className="sb-agenda-meta">

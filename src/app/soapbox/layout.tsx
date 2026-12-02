@@ -16,9 +16,14 @@
  * themselves, so the lock frames the whole pill rather than its <select>.
  */
 
-import { Mansalva } from "next/font/google";
+import { Caveat, Mansalva } from "next/font/google";
 import { SELECT_PICKER_CSS } from "./select-picker";
 import "./soapbox.css";
+// The cat-house look (2026-12-03). Imported after soapbox.css; every rule in it
+// is keyed off <html data-sb-look="house">, so the classic look is untouched.
+import "./soapbox.house.css";
+import { LookKeeper } from "@/components/soapbox/LookKeeper";
+import { LOOK_INIT_SCRIPT } from "@/lib/soapbox/look";
 import { pageMetadata } from "@/lib/seo";
 import { SEO } from "@/lib/seoPages";
 
@@ -29,6 +34,15 @@ const hand = Mansalva({
   display: "swap",
 });
 
+// The House look's fine pen notes (design system v3: Caveat for margin notes
+// and short handwritten phrases).
+const note = Caveat({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
+  variable: "--font-sb-note",
+  display: "swap",
+});
+
 // /soapbox has no child routes, so the layout can carry the canonical.
 export const metadata = pageMetadata(SEO.soapbox);
 
@@ -36,7 +50,14 @@ export default function SoapboxLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div data-cursor-targets className={`sb-root ${hand.variable}`}>
+    <div
+      data-cursor-targets
+      className={`sb-root ${hand.variable} ${note.variable}`}
+    >
+      {/* Sets <html data-sb-look> before first paint, so neither look flashes. */}
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant script, no user input */}
+      <script dangerouslySetInnerHTML={{ __html: LOOK_INIT_SCRIPT }} />
+      <LookKeeper />
       {/* Themed dropdown lists; inline because the CSS compiler can't parse them yet. */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet, no user input */}
       <style dangerouslySetInnerHTML={{ __html: SELECT_PICKER_CSS }} />

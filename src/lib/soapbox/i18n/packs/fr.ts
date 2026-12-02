@@ -53,6 +53,9 @@ const strings: Strings = {
     modesLabel: "Mode d'entraînement",
     themeTo: (dark) => `Passer au thème ${dark ? "clair" : "sombre"}`,
     langLabel: "Langue",
+    lookTo: (toHouse) =>
+      toHouse ? "Passer au style maison du chat" : "Passer au style classique",
+    lookShort: (toHouse) => (toHouse ? "maison du chat" : "style classique"),
   },
   duration: { spoken: spokenFr, short: shortFr },
   filters: {
