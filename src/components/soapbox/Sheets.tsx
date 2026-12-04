@@ -74,7 +74,7 @@ export function HouseDeco({
 }) {
   return (
     <img
-      className={`sb-house-only sb-deco sb-deco-${name}${className ? ` ${className}` : ""}`}
+      className={`sb-deco sb-deco-${name}${className ? ` ${className}` : ""}`}
       src={`/soapbox/house/${name}.webp`}
       alt=""
       aria-hidden="true"
@@ -125,7 +125,7 @@ export function StageSheet({
         </ol>
         <InkSquiggle className="sb-steps-rule" />
         {/* House: the brand cat on its soapbox, mid-speech. */}
-        <div className="sb-house-only sb-podium" aria-hidden="true">
+        <div className="sb-podium" aria-hidden="true">
           <HouseDeco name="cat-on-crate" width={906} height={1100} />
           <span className="sb-podium-word">Soapbox</span>
         </div>

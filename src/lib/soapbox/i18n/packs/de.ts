@@ -45,9 +45,6 @@ const strings: Strings = {
     modesLabel: "Übungsmodus",
     themeTo: (dark) => `Zum ${dark ? "hellen" : "dunklen"} Design wechseln`,
     langLabel: "Sprache",
-    lookTo: (toHouse) =>
-      toHouse ? "Zum Katzenhaus-Look wechseln" : "Zum klassischen Look wechseln",
-    lookShort: (toHouse) => (toHouse ? "Katzenhaus" : "klassischer Look"),
   },
   duration: { spoken, short },
   filters: {

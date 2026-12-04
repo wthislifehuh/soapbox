@@ -172,7 +172,6 @@ import { CustomModes, type ModesView } from "./CustomModes";
 import { FocusNotes, FocusView, OutlineCard } from "./Focus";
 import { FrameworkSteps } from "./FrameworkSteps";
 import { Header } from "./Header";
-import { LookSwitch } from "./LookSwitch";
 import { Lever, type LeverSkin } from "./Lever";
 import { Progress } from "./Progress";
 import { PromptReel, type ReelRows, type ReelSpin } from "./PromptReel";
@@ -2212,7 +2211,6 @@ export function SoapboxApp() {
                   )}
                 </IntroVideo>
               )}
-              <LookSwitch />
               <div className="sb-keys">
                 <button
                   type="button"

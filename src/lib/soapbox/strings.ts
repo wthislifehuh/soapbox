@@ -21,10 +21,6 @@ export interface Strings {
     modesLabel: string;
     themeTo: (dark: boolean) => string;
     langLabel: string;
-    /** The look switch's accessible name: where a press takes you. Optional; English fills in. */
-    lookTo?: (toHouse: boolean) => string;
-    /** The look switch's visible word, naming the look a press takes you to. */
-    lookShort?: (toHouse: boolean) => string;
   };
   duration: {
     /** "15 seconds", "1 minute". */
@@ -480,9 +476,6 @@ export const EN: Strings = {
     modesLabel: "Practice mode",
     themeTo: (dark) => `Switch to ${dark ? "light" : "dark"} theme`,
     langLabel: "Language",
-    lookTo: (toHouse) =>
-      toHouse ? "Switch to the cat house look" : "Switch to the classic look",
-    lookShort: (toHouse) => (toHouse ? "cat house" : "classic look"),
   },
   duration: { spoken: spokenEn, short: shortEn },
   filters: {
@@ -1024,9 +1017,6 @@ export const MS: Strings = {
     modesLabel: "Mod latihan",
     themeTo: (dark) => `Tukar ke tema ${dark ? "cerah" : "gelap"}`,
     langLabel: "Bahasa",
-    lookTo: (toHouse) =>
-      toHouse ? "Tukar ke rupa rumah kucing" : "Tukar ke rupa klasik",
-    lookShort: (toHouse) => (toHouse ? "rumah kucing" : "rupa klasik"),
   },
   duration: { spoken: spokenMs, short: shortMs },
   filters: {

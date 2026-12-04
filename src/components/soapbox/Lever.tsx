@@ -3,7 +3,7 @@
 /**
  * The lever: the page's signature control, in three skins.
  *
- *   stage   — a plunger beside the drum (the Split Stage)
+ *   stage   — an illustrated brass lever beside the drum (the Split Stage)
  *   ribbon  — a bookmark ribbon hanging from the notebook's top edge
  *   doodle  — a slot-machine arm doodled in the agenda's margin
  *
@@ -108,7 +108,6 @@ export function Lever({
       disabled={disabled}
       aria-label={label}
     >
-      {skin === "stage" && <PlungerArt />}
       {skin === "stage" && <HouseLeverArt />}
       {skin === "ribbon" && <RibbonArt />}
       {skin === "doodle" && <DoodleArt />}
@@ -119,13 +118,12 @@ export function Lever({
 /**
  * The House look's lever (2026-12-03): an illustrated brass slot plate and a
  * knobbed handle, two registered layers on one canvas. The handle slides down
- * the slot by `--sb-pull`, the same property the SVG plunger reads, so drags,
- * yanks and reduced motion behave identically. Shown only by
- * soapbox.house.css; the SVG plunger is hidden there instead.
+ * the slot by `--sb-pull`, so drags,
+ * yanks and reduced motion behave identically.
  */
 function HouseLeverArt() {
   return (
-    <span className="sb-house-only sb-lever-house" aria-hidden="true">
+    <span className="sb-lever-house" aria-hidden="true">
       <img
         className="sb-lever-house-base"
         src="/soapbox/house/lever-base.webp"
@@ -150,49 +148,6 @@ function HouseLeverArt() {
   );
 }
 
-function PlungerArt() {
-  return (
-    <svg
-      className="sb-lever-art"
-      viewBox="0 0 64 200"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {/* The slot the plunger rides in, drawn as an outline that never quite closes true. */}
-      <path
-        className="sb-lever-slot"
-        d="M25.5 44 C 24.6 90, 26.4 132, 25.2 170 C 27.8 175.5, 36.6 175.8, 38.9 170.4 C 39.8 131, 37.6 90, 38.6 43.6 C 36.2 39.4, 27.9 39.2, 25.5 44 Z"
-      />
-      {/* The stem shortens from the bottom as the knob comes down to meet it. */}
-      <path
-        className="sb-lever-stem"
-        d="M32 30 C 30.6 72, 33.4 118, 31.6 170"
-      />
-      <path
-        className="sb-lever-stem sb-lever-stem-echo"
-        d="M33.2 34 C 32.4 80, 34 124, 32.8 168"
-      />
-      <g className="sb-lever-knob">
-        <path
-          className="sb-lever-ball"
-          d="M32.6 8.6 C 45.4 8, 54.2 17.8, 53.4 30.8 C 52.6 43.4, 43 51.8, 30.8 51.2 C 18.6 50.6, 10.2 41.6, 10.8 29 C 11.4 16.8, 20.2 9.2, 32.6 8.6 Z"
-        />
-        <path
-          className="sb-lever-ball-echo"
-          d="M30 11.4 C 42 9.6, 51.8 18, 51.6 31 C 51.4 42.2, 42.6 50.6, 31.4 49.4"
-        />
-        <path
-          className="sb-lever-shine"
-          d="M20 25 C 22 18.4, 27.6 14.6, 33 14"
-        />
-      </g>
-      <path
-        className="sb-lever-base"
-        d="M16.5 176.4 C 23 169.6, 41.6 169.2, 47.6 176 C 45.8 186.8, 19.4 187.4, 16.5 176.4 Z"
-      />
-    </svg>
-  );
-}
 
 function RibbonArt() {
   return (

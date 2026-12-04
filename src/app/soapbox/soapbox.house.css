@@ -6,11 +6,10 @@
  *  stopwatch, and much more handwriting: the prompt is written on an index
  *  card in Caveat, the controls are pen notes, the steps stay in Mansalva.
  *
- *  Every rule is keyed off <html data-sb-look="house"> (set before first paint
- *  by app/soapbox/layout.tsx), so the Classic look renders exactly as before.
- *  Rolling back is one of: the "classic look" button in the footer row (per
- *  visitor), `?look=classic` (per visit), DEFAULT_LOOK in lib/soapbox/look.ts
- *  (everyone who hasn't picked), or deleting this file's import.
+ *  The only look since 2026-12-04 (Classic was retired; tag
+ *  soapbox-classic-2026-12-03 holds it). Rules are prefixed `html:root`, which
+ *  weighs the same as the old <html data-sb-look="house"> key, so they still
+ *  win over soapbox.css exactly as before.
  *
  *  Colour roles are
  *  the v3 Margin Notes tokens. Paper objects (the prompt card, the notebook
@@ -23,15 +22,9 @@
  *  #B4A392 7.4:1, tan pen #D6AD84 8.7:1.
  * ════════════════════════════════════════════════════════════════════════ */
 
-/* House-only set dressing is hidden unless the House look is on. Unkeyed, so
-   Classic never shows (or downloads, since it is lazy) any of it. */
-.sb-root .sb-house-only {
-    display: none;
-}
-
 /* ── tokens ────────────────────────────────────────────────────────────── */
 
-html[data-sb-look="house"] .sb-root {
+html:root .sb-root {
     --sb-note: var(--font-sb-note), "Caveat", "Segoe Print", cursive;
 
     --sb-paper: #f4ebdd;
@@ -76,7 +69,7 @@ html[data-sb-look="house"] .sb-root {
     caret-color: var(--sb-ox);
 }
 
-html[data-sb-look="house"][data-theme="dark"] .sb-root {
+html:root[data-theme="dark"] .sb-root {
     --sb-paper: #1c1917;
     --sb-sheet: #25211d;
     --sb-sheet-2: #2e2823;
@@ -115,7 +108,7 @@ html[data-sb-look="house"][data-theme="dark"] .sb-root {
 
 /* Paper stays paper: the prompt card, the notebook page and the agenda memo
    are cream in both themes, so everything written on them uses dark ink. */
-html[data-sb-look="house"][data-theme="dark"] .sb-root :is(.sb-drum, .sb-page, .sb-agenda) {
+html:root[data-theme="dark"] .sb-root :is(.sb-drum, .sb-page, .sb-agenda) {
     --sb-sheet: #fbf5eb;
     --sb-sheet-2: #efe4d2;
     --sb-ink: #28221f;
@@ -137,30 +130,30 @@ html[data-sb-look="house"][data-theme="dark"] .sb-root :is(.sb-drum, .sb-page, .
 
 /* The FAQ under the tool picks up the accent; on the dark desk it needs the
    lighter oxblood to stay readable. */
-html[data-sb-look="house"][data-theme="dark"] .sb-root .tg {
+html:root[data-theme="dark"] .sb-root .tg {
     --sb-amber: #d4948c;
 }
 
 /* ── type: the handwriting goes further ────────────────────────────────── */
 
-html[data-sb-look="house"] .sb-root .sb-hand {
+html:root .sb-root .sb-hand {
     color: var(--sb-ox-text);
 }
 
 /* ── header ────────────────────────────────────────────────────────────── */
 
-html[data-sb-look="house"] .sb-root .sb-head {
+html:root .sb-root .sb-head {
     border-bottom: 1px dashed var(--sb-rule-strong);
     padding-bottom: 0.75rem;
 }
 
-html[data-sb-look="house"] .sb-root .sb-mark {
+html:root .sb-root .sb-mark {
     color: var(--sb-ox-text);
     font-size: clamp(2.3rem, 3.9vw, 3.15rem);
 }
 
 /* The oxblood full stop of the joeee.dev wordmark, slanted. */
-html[data-sb-look="house"] .sb-root .sb-mark::after {
+html:root .sb-root .sb-mark::after {
     content: "";
     display: inline-block;
     width: 0.16em;
@@ -173,7 +166,7 @@ html[data-sb-look="house"] .sb-root .sb-mark::after {
 
 /* Mode tabs: pen-written labels on the paper, the active one on a cream index
    tab with an ink edge, all standing on one ink baseline. No pill. */
-html[data-sb-look="house"] .sb-root .sb-tabbar {
+html:root .sb-root .sb-tabbar {
     padding: 0 0.25rem;
     background: transparent;
     border: 0;
@@ -182,7 +175,7 @@ html[data-sb-look="house"] .sb-root .sb-tabbar {
     box-shadow: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-tabs {
+html:root .sb-root .sb-tabs {
     gap: 0.15rem;
     padding: 0;
     background: transparent;
@@ -190,7 +183,7 @@ html[data-sb-look="house"] .sb-root .sb-tabs {
     box-shadow: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-tab {
+html:root .sb-root .sb-tab {
     min-height: 2.75rem;
     padding: 0.35rem 0.9rem 0.6rem;
     border: 1.5px solid transparent;
@@ -201,12 +194,12 @@ html[data-sb-look="house"] .sb-root .sb-tab {
     color: var(--sb-ink-2);
 }
 
-html[data-sb-look="house"] .sb-root .sb-tab:hover {
+html:root .sb-root .sb-tab:hover {
     background: transparent;
     color: var(--sb-ink);
 }
 
-html[data-sb-look="house"] .sb-root .sb-tab[aria-pressed="true"] {
+html:root .sb-root .sb-tab[aria-pressed="true"] {
     background: var(--sb-cream);
     border-color: var(--sb-paper-edge);
     border-bottom-color: transparent;
@@ -217,26 +210,26 @@ html[data-sb-look="house"] .sb-root .sb-tab[aria-pressed="true"] {
     box-shadow: 0 -4px 10px -8px rgba(40, 34, 31, 0.45);
 }
 
-html[data-sb-look="house"] .sb-root .sb-tab-ink {
+html:root .sb-root .sb-tab-ink {
     color: var(--sb-ox);
 }
 
-html[data-sb-look="house"] .sb-root .sb-tab-plus {
+html:root .sb-root .sb-tab-plus {
     font-family: var(--sb-hand);
 }
 
 /* Header tools: ink-edged paper chips, 3px corners (v3 controls). */
-html[data-sb-look="house"] .sb-root :is(.sb-lang, .sb-theme) {
+html:root .sb-root :is(.sb-lang, .sb-theme) {
     border: 1.5px solid var(--sb-rule-strong);
     border-radius: 3px;
     background: var(--sb-sheet);
 }
 
-html[data-sb-look="house"] .sb-root .sb-lang-select {
+html:root .sb-root .sb-lang-select {
     border-radius: 3px;
 }
 
-html[data-sb-look="house"] .sb-root .sb-home {
+html:root .sb-root .sb-home {
     border-radius: 3px;
     border: 1.5px dashed var(--sb-rule-strong);
     padding-inline: 0.5rem 0.7rem;
@@ -245,7 +238,7 @@ html[data-sb-look="house"] .sb-root .sb-home {
 /* ── controls ──────────────────────────────────────────────────────────── */
 
 /* Filters: paper luggage tags with a punched hole and a pen label. */
-html[data-sb-look="house"] .sb-root .sb-pill {
+html:root .sb-root .sb-pill {
     min-height: 2.5rem;
     padding-inline-start: 1.4rem;
     border: 1.5px solid var(--sb-rule-strong);
@@ -254,7 +247,7 @@ html[data-sb-look="house"] .sb-root .sb-pill {
     box-shadow: 0 1px 0 rgba(40, 34, 31, 0.05);
 }
 
-html[data-sb-look="house"] .sb-root .sb-pill::before {
+html:root .sb-root .sb-pill::before {
     content: "";
     position: absolute;
     inset-inline-start: 0.5rem;
@@ -268,11 +261,11 @@ html[data-sb-look="house"] .sb-root .sb-pill::before {
     pointer-events: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-pill:hover {
+html:root .sb-root .sb-pill:hover {
     border-color: var(--sb-brown);
 }
 
-html[data-sb-look="house"] .sb-root .sb-pill-label {
+html:root .sb-root .sb-pill-label {
     margin-inline-end: 0.3rem;
     font-family: var(--sb-note);
     font-size: 1.1rem;
@@ -282,23 +275,23 @@ html[data-sb-look="house"] .sb-root .sb-pill-label {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-pill-caret,
-html[data-sb-look="house"] .sb-root .sb-lang-caret {
+html:root .sb-root .sb-pill-caret,
+html:root .sb-root .sb-lang-caret {
     color: var(--sb-ox-text);
 }
 
 /* Settings / the phone's setup summary: same tag. */
-html[data-sb-look="house"] .sb-root :is(.sb-setup-toggle, .sb-setup-summary) {
+html:root .sb-root :is(.sb-setup-toggle, .sb-setup-summary) {
     border-radius: 3px 10px 10px 3px;
     border-width: 1.5px;
 }
 
-html[data-sb-look="house"] .sb-root .sb-setup-summary-cta {
+html:root .sb-root .sb-setup-summary-cta {
     border-radius: 3px;
 }
 
-html[data-sb-look="house"] .sb-root .sb-setup-summary-cta,
-html[data-sb-look="house"] .sb-root .sb-setup-count {
+html:root .sb-root .sb-setup-summary-cta,
+html:root .sb-root .sb-setup-count {
     font-family: var(--sb-note);
     font-size: 1.05rem;
     font-weight: 600;
@@ -307,11 +300,11 @@ html[data-sb-look="house"] .sb-root .sb-setup-count {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-toggle {
+html:root .sb-root .sb-toggle {
     border-radius: 3px;
 }
 
-html[data-sb-look="house"] .sb-root .sb-field-label {
+html:root .sb-root .sb-field-label {
     font-family: var(--sb-note);
     font-size: 1.15rem;
     font-weight: 600;
@@ -320,13 +313,13 @@ html[data-sb-look="house"] .sb-root .sb-field-label {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-input {
+html:root .sb-root .sb-input {
     border-radius: 3px;
 }
 
 /* Buttons. Secondary: cream paper chips in pen. Primary: an oxblood sticker
    with a cream die-cut edge, lettered in Mansalva (the /spinlah House action). */
-html[data-sb-look="house"] .sb-root .sb-btn {
+html:root .sb-root .sb-btn {
     min-height: 2.85rem;
     padding: 0.4rem 1.1rem 0.5rem;
     border: 1.5px solid var(--sb-paper-edge);
@@ -339,15 +332,15 @@ html[data-sb-look="house"] .sb-root .sb-btn {
     color: var(--sb-ink);
 }
 
-html[data-sb-look="house"][data-theme="dark"] .sb-root .sb-btn {
+html:root[data-theme="dark"] .sb-root .sb-btn {
     border-color: var(--sb-rule-strong);
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn:hover {
+html:root .sb-root .sb-btn:hover {
     background: var(--sb-sheet-2);
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn-primary {
+html:root .sb-root .sb-btn-primary {
     border: 0;
     background: var(--sb-amber);
     color: var(--sb-amber-ink);
@@ -363,38 +356,38 @@ html[data-sb-look="house"] .sb-root .sb-btn-primary {
     transform: rotate(-1.5deg);
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn-primary:hover {
+html:root .sb-root .sb-btn-primary:hover {
     background: var(--sb-amber-hi);
     transform: rotate(-1.5deg) translateY(-1px);
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn-primary:active {
+html:root .sb-root .sb-btn-primary:active {
     transform: rotate(-1.5deg) translateY(1px);
 }
 
-html[data-sb-look="house"] .sb-root :is(.sb-btn-quiet, .sb-btn-small) {
+html:root .sb-root :is(.sb-btn-quiet, .sb-btn-small) {
     font-size: 1.25rem;
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn-quiet {
+html:root .sb-root .sb-btn-quiet {
     border-color: transparent;
     background: transparent;
     color: var(--sb-ink-2);
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn-quiet:hover {
+html:root .sb-root .sb-btn-quiet:hover {
     background: transparent;
     color: var(--sb-ink);
     text-decoration-color: var(--sb-ox-text);
     text-decoration-thickness: 2px;
 }
 
-html[data-sb-look="house"] .sb-root .sb-btn-danger {
+html:root .sb-root .sb-btn-danger {
     font-family: var(--sb-note);
 }
 
 /* The clock: a brass stopwatch beside the numbers; the phase in pen. */
-html[data-sb-look="house"] .sb-root .sb-clock-phase {
+html:root .sb-root .sb-clock-phase {
     font-family: var(--sb-note);
     font-size: 1.2rem;
     font-weight: 600;
@@ -403,12 +396,12 @@ html[data-sb-look="house"] .sb-root .sb-clock-phase {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-clock-note {
+html:root .sb-root .sb-clock-note {
     font-family: var(--sb-note);
     font-size: 1.15rem;
 }
 
-html[data-sb-look="house"] .sb-root .sb-deco-stopwatch {
+html:root .sb-root .sb-deco-stopwatch {
     display: block;
     width: 3.4rem;
     height: auto;
@@ -418,7 +411,7 @@ html[data-sb-look="house"] .sb-root .sb-deco-stopwatch {
 }
 
 /* The meta line ("ROAST A POPULAR THING · HARD"): a pen note. */
-html[data-sb-look="house"] .sb-root .sb-meta {
+html:root .sb-root .sb-meta {
     font-family: var(--sb-note);
     font-size: 1.2rem;
     font-weight: 600;
@@ -428,7 +421,7 @@ html[data-sb-look="house"] .sb-root .sb-meta {
 }
 
 /* The lights band keeps its word and colour, in pen. */
-html[data-sb-look="house"] .sb-root .sb-lights {
+html:root .sb-root .sb-lights {
     font-family: var(--sb-note);
     font-size: 1.1rem;
     font-weight: 700;
@@ -438,32 +431,32 @@ html[data-sb-look="house"] .sb-root .sb-lights {
 
 /* ── the stage (Random): steps, the cat on its soapbox, the card ───────── */
 
-html[data-sb-look="house"] .sb-root .sb-step {
+html:root .sb-root .sb-step {
     color: var(--sb-ink-2);
 }
 
-html[data-sb-look="house"] .sb-root .sb-step[aria-current="step"] {
+html:root .sb-root .sb-step[aria-current="step"] {
     color: var(--sb-ink);
 }
 
-html[data-sb-look="house"] .sb-root :is(.sb-step-loop, .sb-fw-loop) {
+html:root .sb-root :is(.sb-step-loop, .sb-fw-loop) {
     color: var(--sb-ox);
 }
 
-html[data-sb-look="house"][data-theme="dark"] .sb-root .sb-step-loop {
+html:root[data-theme="dark"] .sb-root .sb-step-loop {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-step-tick {
+html:root .sb-root .sb-step-tick {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-steps-rule {
+html:root .sb-root .sb-steps-rule {
     color: var(--sb-ox-text);
     opacity: 0.7;
 }
 
-html[data-sb-look="house"] .sb-root .sb-podium {
+html:root .sb-root .sb-podium {
     position: relative;
     display: block;
     width: min(100%, 21rem);
@@ -471,7 +464,7 @@ html[data-sb-look="house"] .sb-root .sb-podium {
     transform: rotate(-2deg);
 }
 
-html[data-sb-look="house"] .sb-root .sb-podium .sb-deco {
+html:root .sb-root .sb-podium .sb-deco {
     display: block;
     width: 100%;
     height: auto;
@@ -479,7 +472,7 @@ html[data-sb-look="house"] .sb-root .sb-podium .sb-deco {
 }
 
 /* The word stencilled on the crate's blank panel (positioned on the art). */
-html[data-sb-look="house"] .sb-root .sb-podium-word {
+html:root .sb-root .sb-podium-word {
     position: absolute;
     /* The panel's lower band in cat-on-crate.webp, clear of the tail
        (measured on the master: x 12%, y 78%, w 62%, h 12%). */
@@ -502,11 +495,11 @@ html[data-sb-look="house"] .sb-root .sb-podium-word {
 
 /* The card: a cream index card pinned to the paper, with a double oxblood
    rule along its top, like a real ruled index card. */
-html[data-sb-look="house"] .sb-root .sb-machine {
+html:root .sb-root .sb-machine {
     position: relative;
 }
 
-html[data-sb-look="house"] .sb-root .sb-drum {
+html:root .sb-root .sb-drum {
     border: 1.5px solid var(--sb-paper-edge);
     border-radius: 3px;
     background-color: var(--sb-sheet);
@@ -520,7 +513,7 @@ html[data-sb-look="house"] .sb-root .sb-drum {
     transform: rotate(-0.5deg);
 }
 
-html[data-sb-look="house"] .sb-root .sb-deco-pushpin {
+html:root .sb-root .sb-deco-pushpin {
     display: block;
     position: absolute;
     top: -1.35rem;
@@ -534,14 +527,14 @@ html[data-sb-look="house"] .sb-root .sb-deco-pushpin {
 }
 
 /* The prompt, handwritten on the card. */
-html[data-sb-look="house"] .sb-root .sb-reel-text {
+html:root .sb-root .sb-reel-text {
     font-family: var(--sb-note);
     font-size: 1.4rem;
     font-weight: 500;
     line-height: 1.08;
 }
 
-html[data-sb-look="house"] .sb-root .sb-reel-row[data-window] .sb-reel-text {
+html:root .sb-root .sb-reel-row[data-window] .sb-reel-text {
     max-width: 26ch;
     font-family: var(--sb-note);
     font-size: clamp(1.95rem, 3vw, 2.55rem);
@@ -551,29 +544,25 @@ html[data-sb-look="house"] .sb-root .sb-reel-row[data-window] .sb-reel-text {
     color: #28221f;
 }
 
-html[data-sb-look="house"] .sb-root .sb-reel-row[data-window][data-short] .sb-reel-text {
+html:root .sb-root .sb-reel-row[data-window][data-short] .sb-reel-text {
     font-family: var(--sb-hand);
     font-weight: 400;
     font-size: clamp(2.3rem, 4vw, 3.2rem);
     color: var(--sb-ox);
 }
 
-html[data-sb-look="house"] .sb-root .sb-reel-row[data-window][data-empty] .sb-reel-text {
+html:root .sb-root .sb-reel-row[data-window][data-empty] .sb-reel-text {
     font-style: normal;
     font-weight: 500;
     color: var(--sb-faded);
 }
 
-html[data-sb-look="house"] .sb-root .sb-reel-window::before {
+html:root .sb-root .sb-reel-window::before {
     border-block: 1.5px dashed var(--sb-rule-strong);
 }
 
-/* The lever: the illustrated brass slot and knob replace the drawn plunger. */
-html[data-sb-look="house"] .sb-root .sb-lever[data-skin="stage"] .sb-lever-art {
-    display: none;
-}
-
-html[data-sb-look="house"] .sb-root .sb-lever-house {
+/* The lever: an illustrated brass slot and knob. */
+html:root .sb-root .sb-lever-house {
     --sb-lever-w: 6.6rem;
     position: relative;
     display: block;
@@ -581,7 +570,7 @@ html[data-sb-look="house"] .sb-root .sb-lever-house {
     aspect-ratio: 240 / 520;
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-house img {
+html:root .sb-root .sb-lever-house img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -589,11 +578,11 @@ html[data-sb-look="house"] .sb-root .sb-lever-house img {
     pointer-events: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-house-base {
+html:root .sb-root .sb-lever-house-base {
     filter: drop-shadow(0 6px 6px rgba(40, 34, 31, 0.2));
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-house-handle {
+html:root .sb-root .sb-lever-house-handle {
     /* --sb-lever-travel is the slot's travel as a share of the canvas height
        (public/soapbox/house/manifest.json: travel 199 of 520 px);
        translateY % is of the handle layer itself. */
@@ -601,30 +590,30 @@ html[data-sb-look="house"] .sb-root .sb-lever-house-handle {
     will-change: transform;
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever:not(:disabled):hover .sb-lever-house-handle {
+html:root .sb-root .sb-lever:not(:disabled):hover .sb-lever-house-handle {
     filter: brightness(1.06) saturate(1.05);
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-note {
+html:root .sb-root .sb-lever-note {
     font-family: var(--sb-note);
     font-size: 1.5rem;
     font-weight: 600;
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-note .sb-hand {
+html:root .sb-root .sb-lever-note .sb-hand {
     font-family: var(--sb-note);
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-arrow {
+html:root .sb-root .sb-lever-arrow {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-sheet[data-sheet="stage"] .sb-controls {
+html:root .sb-root .sb-sheet[data-sheet="stage"] .sb-controls {
     border-top: 1.5px dashed var(--sb-rule-strong);
 }
 
 /* The framework beats: names in pen. */
-html[data-sb-look="house"] .sb-root .sb-fw-label {
+html:root .sb-root .sb-fw-label {
     font-family: var(--sb-note);
     font-size: 1.4rem;
     font-weight: 700;
@@ -633,19 +622,19 @@ html[data-sb-look="house"] .sb-root .sb-fw-label {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-fw-acronym {
+html:root .sb-root .sb-fw-acronym {
     color: var(--sb-ox-text);
 }
 
 /* ── the notebook (Interview, Vocab, Research) ─────────────────────────── */
 
-html[data-sb-look="house"] .sb-root .sb-page {
+html:root .sb-root .sb-page {
     border-radius: 3px 6px 6px 3px;
     border: 1.5px solid var(--sb-paper-edge);
     box-shadow: var(--sb-lift);
 }
 
-html[data-sb-look="house"] .sb-root .sb-page .sb-deco-paperclip {
+html:root .sb-root .sb-page .sb-deco-paperclip {
     display: block;
     position: absolute;
     top: -1.9rem;
@@ -658,7 +647,7 @@ html[data-sb-look="house"] .sb-root .sb-page .sb-deco-paperclip {
     pointer-events: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-page .sb-deco-pencil {
+html:root .sb-root .sb-page .sb-deco-pencil {
     display: block;
     position: absolute;
     bottom: 1.1rem;
@@ -671,27 +660,27 @@ html[data-sb-look="house"] .sb-root .sb-page .sb-deco-pencil {
     pointer-events: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-reel[data-skin="notebook"] .sb-reel-row[data-window] .sb-reel-text {
+html:root .sb-root .sb-reel[data-skin="notebook"] .sb-reel-row[data-window] .sb-reel-text {
     font-size: clamp(1.95rem, 2.9vw, 2.5rem);
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-ribbon {
+html:root .sb-root .sb-lever-ribbon {
     fill: var(--sb-ox) !important;
 }
 
-html[data-sb-look="house"] .sb-root .sb-lever-ribbon-fold {
+html:root .sb-root .sb-lever-ribbon-fold {
     fill: #6f2826 !important;
 }
 
 /* ── the agenda (Corporate): a typed memo, clipped, with the mic ───────── */
 
-html[data-sb-look="house"] .sb-root .sb-agenda {
+html:root .sb-root .sb-agenda {
     border-top: 6px solid var(--sb-ox);
     border-radius: 2px;
     box-shadow: var(--sb-lift);
 }
 
-html[data-sb-look="house"] .sb-root .sb-agenda .sb-deco-paperclip {
+html:root .sb-root .sb-agenda .sb-deco-paperclip {
     display: block;
     position: absolute;
     top: -2.1rem;
@@ -704,7 +693,7 @@ html[data-sb-look="house"] .sb-root .sb-agenda .sb-deco-paperclip {
     pointer-events: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-agenda .sb-deco-microphone {
+html:root .sb-root .sb-agenda .sb-deco-microphone {
     display: block;
     position: absolute;
     bottom: 1.25rem;
@@ -717,24 +706,24 @@ html[data-sb-look="house"] .sb-root .sb-agenda .sb-deco-microphone {
     pointer-events: none;
 }
 
-html[data-sb-look="house"] .sb-root .sb-agenda-head {
+html:root .sb-root .sb-agenda-head {
     border-bottom-color: var(--sb-ink);
 }
 
 /* ── panels: workouts, progress, coach, review ─────────────────────────── */
 
-html[data-sb-look="house"] .sb-root :is(.sb-review-title, .sb-workouts-title, .sb-coach-headline) {
+html:root .sb-root :is(.sb-review-title, .sb-workouts-title, .sb-coach-headline) {
     font-family: var(--sb-hand);
     font-weight: 400;
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root :is(.sb-workout, .sb-workout-strip, .sb-review, .sb-coach, .sb-research) {
+html:root .sb-root :is(.sb-workout, .sb-workout-strip, .sb-review, .sb-coach, .sb-research) {
     border-radius: 3px;
 }
 
 /* The progress log's megaphone: the speaker's horn beside the heading. */
-html[data-sb-look="house"] .sb-root .sb-deco-megaphone {
+html:root .sb-root .sb-deco-megaphone {
     display: block;
     align-self: center;
     width: auto;
@@ -744,23 +733,23 @@ html[data-sb-look="house"] .sb-root .sb-deco-megaphone {
 
 /* ── the rep (Focus view): a paper dial and a handwritten prompt ──────── */
 
-html[data-sb-look="house"] .sb-root .sb-focus-mark {
+html:root .sb-root .sb-focus-mark {
     color: var(--sb-ox-text);
 }
 
-html[data-sb-look="house"] .sb-root .sb-focus-prompt {
+html:root .sb-root .sb-focus-prompt {
     font-family: var(--sb-note);
     font-size: clamp(2.2rem, 4.6vw, 3.4rem);
     font-weight: 600;
     line-height: 1.04;
 }
 
-html[data-sb-look="house"] .sb-root .sb-focus:is([data-phase="speak"], [data-phase="curveball"]) .sb-focus-prompt {
+html:root .sb-root .sb-focus:is([data-phase="speak"], [data-phase="curveball"]) .sb-focus-prompt {
     font-size: clamp(1.5rem, 2.5vw, 1.9rem);
 }
 
 /* The dial: a cream paper disc with an ink edge, under the ring. Paper, so it stays cream on the dark desk too. */
-html[data-sb-look="house"] .sb-root .sb-ring {
+html:root .sb-root .sb-ring {
     --ring-ink: var(--sb-ox);
     border-radius: 50%;
     background: var(--sb-cream);
@@ -769,16 +758,16 @@ html[data-sb-look="house"] .sb-root .sb-ring {
         0 18px 34px -22px rgba(40, 34, 31, 0.6);
 }
 
-html[data-sb-look="house"] .sb-root .sb-ring[data-tone="none"],
-html[data-sb-look="house"] .sb-root .sb-ring[data-tone="followup"] {
+html:root .sb-root .sb-ring[data-tone="none"],
+html:root .sb-root .sb-ring[data-tone="followup"] {
     --ring-ink: var(--sb-ox);
 }
 
-html[data-sb-look="house"] .sb-root .sb-ring-track {
+html:root .sb-root .sb-ring-track {
     stroke: rgba(40, 34, 31, 0.14);
 }
 
-html[data-sb-look="house"] .sb-root .sb-ring-label {
+html:root .sb-root .sb-ring-label {
     font-family: var(--sb-note);
     font-size: 1.35rem;
     font-weight: 700;
@@ -787,42 +776,42 @@ html[data-sb-look="house"] .sb-root .sb-ring-label {
     color: #8e3733;
 }
 
-html[data-sb-look="house"] .sb-root :is(.sb-ring-time, .sb-ring-note) {
+html:root .sb-root :is(.sb-ring-time, .sb-ring-note) {
     color: #28221f;
 }
 
-html[data-sb-look="house"] .sb-root .sb-ring-note {
+html:root .sb-root .sb-ring-note {
     font-family: var(--sb-note);
     font-size: 1.2rem;
     color: #4e433b;
 }
 
-html[data-sb-look="house"] .sb-root .sb-ring[data-tone="over"] .sb-ring-time {
+html:root .sb-root .sb-ring[data-tone="over"] .sb-ring-time {
     color: #8e3733;
 }
 
-html[data-sb-look="house"] .sb-root .sb-focus-notes-card {
+html:root .sb-root .sb-focus-notes-card {
     border: 1.5px solid var(--sb-rule-strong);
     border-radius: 3px;
 }
 
-html[data-sb-look="house"] .sb-root .sb-focus-listen {
+html:root .sb-root .sb-focus-listen {
     font-family: var(--sb-note);
     font-size: 1.2rem;
 }
 
 /* ── footer ────────────────────────────────────────────────────────────── */
 
-html[data-sb-look="house"] .sb-root .sb-foot {
+html:root .sb-root .sb-foot {
     gap: 0.25rem 0.75rem;
     padding-top: 0.5rem;
 }
 
-html[data-sb-look="house"] .sb-root .sb-foot .sb-btn {
+html:root .sb-root .sb-foot .sb-btn {
     font-size: 1.3rem;
 }
 
-html[data-sb-look="house"] .sb-root .sb-keys-list {
+html:root .sb-root .sb-keys-list {
     border-radius: 3px;
 }
 
@@ -830,51 +819,51 @@ html[data-sb-look="house"] .sb-root .sb-keys-list {
 
 @media (max-width: 64rem) {
     /* The steps run across the top; the cat stands at their end. */
-    html[data-sb-look="house"] .sb-root .sb-steps {
+    html:root .sb-root .sb-steps {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 0.5rem 1rem;
     }
 
-    html[data-sb-look="house"] .sb-root .sb-podium {
+    html:root .sb-root .sb-podium {
         width: clamp(6.5rem, 18vw, 9.5rem);
         margin: 0;
         grid-row: 1 / span 2;
         grid-column: 2;
     }
 
-    html[data-sb-look="house"] .sb-root .sb-podium-word {
+    html:root .sb-root .sb-podium-word {
         display: none;
     }
 
-    html[data-sb-look="house"] .sb-root :is(.sb-tabs, .sb-tabbar) {
+    html:root .sb-root :is(.sb-tabs, .sb-tabbar) {
         justify-self: stretch;
         border-radius: 0;
     }
 }
 
 @media (max-width: 48rem) {
-    html[data-sb-look="house"] .sb-root .sb-tab,
-    html[data-sb-look="house"] .sb-root .sb-tab[aria-pressed="true"] {
+    html:root .sb-root .sb-tab,
+    html:root .sb-root .sb-tab[aria-pressed="true"] {
         padding: 0.3rem 0.55rem 0.55rem;
         font-size: 1.25rem;
     }
 
-    html[data-sb-look="house"] .sb-root .sb-lever-house {
+    html:root .sb-root .sb-lever-house {
         --sb-lever-w: 3.6rem;
     }
 
-    html[data-sb-look="house"] .sb-root .sb-reel-row[data-window] .sb-reel-text {
+    html:root .sb-root .sb-reel-row[data-window] .sb-reel-text {
         font-size: 1.8rem;
     }
 
-    html[data-sb-look="house"] .sb-root .sb-page .sb-deco-pencil,
-    html[data-sb-look="house"] .sb-root .sb-agenda .sb-deco-microphone {
+    html:root .sb-root .sb-page .sb-deco-pencil,
+    html:root .sb-root .sb-agenda .sb-deco-microphone {
         display: none;
     }
 
-    html[data-sb-look="house"] .sb-root .sb-deco-stopwatch {
+    html:root .sb-root .sb-deco-stopwatch {
         width: 2.6rem;
     }
 }

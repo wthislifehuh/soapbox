@@ -19,11 +19,8 @@
 import { Caveat, Mansalva } from "next/font/google";
 import { SELECT_PICKER_CSS } from "./select-picker";
 import "./soapbox.css";
-// The cat-house look (2026-12-03). Imported after soapbox.css; every rule in it
-// is keyed off <html data-sb-look="house">, so the classic look is untouched.
+// The cat-house look (2026-12-03), layered over soapbox.css, so imported after it.
 import "./soapbox.house.css";
-import { LookKeeper } from "@/components/soapbox/LookKeeper";
-import { LOOK_INIT_SCRIPT } from "@/lib/soapbox/look";
 import { pageMetadata } from "@/lib/seo";
 import { SEO } from "@/lib/seoPages";
 
@@ -54,10 +51,6 @@ export default function SoapboxLayout({
       data-cursor-targets
       className={`sb-root ${hand.variable} ${note.variable}`}
     >
-      {/* Sets <html data-sb-look> before first paint, so neither look flashes. */}
-      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant script, no user input */}
-      <script dangerouslySetInnerHTML={{ __html: LOOK_INIT_SCRIPT }} />
-      <LookKeeper />
       {/* Themed dropdown lists; inline because the CSS compiler can't parse them yet. */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet, no user input */}
       <style dangerouslySetInnerHTML={{ __html: SELECT_PICKER_CSS }} />

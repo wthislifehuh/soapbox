@@ -42,9 +42,6 @@ const strings: Strings = {
     modesLabel: "연습 모드",
     themeTo: (dark) => (dark ? "라이트 테마로 전환" : "다크 테마로 전환"),
     langLabel: "언어",
-    lookTo: (toHouse) =>
-      toHouse ? "고양이 집 스타일로 바꾸기" : "클래식 스타일로 바꾸기",
-    lookShort: (toHouse) => (toHouse ? "고양이 집" : "클래식"),
   },
   duration: { spoken, short },
   filters: {
