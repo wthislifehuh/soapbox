@@ -128,12 +128,6 @@ html:root[data-theme="dark"] .sb-root :is(.sb-drum, .sb-page, .sb-agenda) {
     color-scheme: light;
 }
 
-/* The FAQ under the tool picks up the accent; on the dark desk it needs the
-   lighter oxblood to stay readable. */
-html:root[data-theme="dark"] .sb-root .tg {
-    --sb-amber: #d4948c;
-}
-
 /* ── type: the handwriting goes further ────────────────────────────────── */
 
 html:root .sb-root .sb-hand {
