@@ -733,6 +733,15 @@ html[data-sb-look="house"] .sb-root :is(.sb-workout, .sb-workout-strip, .sb-revi
     border-radius: 3px;
 }
 
+/* The progress log's megaphone: the speaker's horn beside the heading. */
+html[data-sb-look="house"] .sb-root .sb-deco-megaphone {
+    display: block;
+    align-self: center;
+    width: auto;
+    height: 3.2rem;
+    transform: rotate(-8deg);
+}
+
 /* ── the rep (Focus view): a paper dial and a handwritten prompt ──────── */
 
 html[data-sb-look="house"] .sb-root .sb-focus-mark {

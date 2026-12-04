@@ -20,6 +20,7 @@ import {
 } from "@/lib/soapbox/history";
 import type { Finish } from "@/lib/soapbox/timing";
 import { useState } from "react";
+import { HouseDeco } from "./Sheets";
 import { IconClose, InkTick } from "./ink";
 import { useS } from "./strings-context";
 
@@ -148,6 +149,7 @@ export function Progress({ history, streak, onClear, onClose }: ProgressProps) {
       aria-labelledby="sb-progress-title"
     >
       <div className="sb-workouts-head">
+        <HouseDeco name="megaphone" width={360} height={317} />
         <h2 id="sb-progress-title" className="sb-workouts-title">
           {p.heading}
         </h2>
