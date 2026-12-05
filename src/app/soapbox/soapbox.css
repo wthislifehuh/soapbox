@@ -153,13 +153,23 @@
 
 .sb-head {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: "mark tabs tools";
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas: "exit mark tabs tools";
     align-items: center;
     gap: 0.75rem 1.5rem;
     max-width: 82rem;
     margin: 0 auto;
     padding: 1rem var(--sb-gutter) 0.5rem;
+}
+
+.sb-exit {
+    grid-area: exit;
+}
+
+/* HomeExit's menu opens from its left edge; in RTL the exit sits at the right, so open from there. */
+.sb-app[dir="rtl"] .sb-exit .hx__menu {
+    left: auto;
+    right: 0;
 }
 
 .sb-head-tools {
@@ -222,25 +232,6 @@
 }
 
 
-
-.sb-home {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    min-height: 2.5rem;
-    padding: 0 0.6rem 0 0.35rem;
-    border-radius: 999px;
-    font-family: var(--sb-mono);
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
-    color: var(--sb-ink-2);
-    text-decoration: none;
-}
-
-.sb-home:hover {
-    color: var(--sb-ink);
-    background: var(--sb-sheet);
-}
 
 .sb-mark {
     grid-area: mark;
@@ -1620,7 +1611,7 @@
     .sb-head {
         grid-template-columns: auto 1fr auto;
         grid-template-areas:
-            "mark . tools"
+            "exit mark tools"
             "tabs tabs tabs";
     }
 
@@ -1723,17 +1714,17 @@
     }
 }
 
-@media (max-width: 30rem) {
-    /* Icon only on a phone; the label stays for screen readers. */
-    .sb-home span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+/* A phone can't fit the way out, the wordmark and the tools in one row: the wordmark drops below. */
+@media (max-width: 40rem) {
+    .sb-head {
+        grid-template-areas:
+            "exit . tools"
+            "mark mark mark"
+            "tabs tabs tabs";
     }
+}
 
+@media (max-width: 30rem) {
     .sb-tabs {
         flex-wrap: nowrap;
         justify-content: space-between;
@@ -3026,7 +3017,6 @@
     transform-origin: right center;
 }
 
-.sb-app[dir="rtl"] .sb-home svg,
 .sb-app[dir="rtl"] .sb-lever-note svg {
     transform: scaleX(-1);
 }
@@ -3036,8 +3026,8 @@
     transform: scaleX(-1) rotate(-72deg) translate(0.4rem, -0.2rem);
 }
 
-/* On a phone the header row holds the wordmark, the language picker, home and
- * the theme switch; the picker gives up width first so the rest stay whole. */
+/* On a phone the header row holds the way out, the language picker and the
+ * theme switch; the picker gives up width first so the rest stay whole. */
 @media (max-width: 30rem) {
     .sb-head-tools {
         gap: 0.25rem;

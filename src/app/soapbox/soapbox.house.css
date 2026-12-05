@@ -223,12 +223,6 @@ html:root .sb-root .sb-lang-select {
     border-radius: 3px;
 }
 
-html:root .sb-root .sb-home {
-    border-radius: 3px;
-    border: 1.5px dashed var(--sb-rule-strong);
-    padding-inline: 0.5rem 0.7rem;
-}
-
 /* ── controls ──────────────────────────────────────────────────────────── */
 
 /* Filters: paper luggage tags with a punched hole and a pen label. */

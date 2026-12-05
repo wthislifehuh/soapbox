@@ -97,14 +97,6 @@ const iconProps = {
   strokeWidth: 1.75,
 } as const;
 
-export function IconBack(props: Mark) {
-  return (
-    <svg {...iconProps} {...props}>
-      <path d="M15 5 L8 12 L15 19" />
-    </svg>
-  );
-}
-
 export function IconSun(props: Mark) {
   return (
     <svg {...iconProps} {...props}>

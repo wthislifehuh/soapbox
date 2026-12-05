@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The one part of the page that never moves: wordmark, mode tabs, and the site
- * controls (language, home, theme). Every sheet sits below it, so changing
+ * The one part of the page that never moves: the way out, wordmark, mode tabs,
+ * and the site controls (language, theme). Every sheet sits below it, so changing
  * mode changes the paper, never the place you reach for the next mode.
  *
  * The tabs are toggle buttons, not an ARIA tablist: they switch the whole
@@ -11,12 +11,12 @@
  * ink squiggle, so it is never marked by colour alone.
  */
 
+import { HomeExit } from "@/components/shared/HomeExit";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { LANG_INFO } from "@/lib/soapbox/langs";
 import { LANGS, type Lang, MODES, type Mode } from "@/lib/soapbox/types";
-import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
-import { IconBack, IconCaret, IconMoon, IconSun, InkSquiggle } from "./ink";
+import { IconCaret, IconMoon, IconSun, InkSquiggle } from "./ink";
 import { useS } from "./strings-context";
 
 interface HeaderProps {
@@ -61,6 +61,8 @@ export function Header({
 
   return (
     <header className="sb-head">
+      {/* The way out, the same on every tool (shared/HomeExit). */}
+      <HomeExit className="sb-exit" />
       <h1 className="sb-mark">Soapbox</h1>
 
       {/* The tabs scroll on a narrow screen; the + stays pinned at the end, always in reach. */}
@@ -129,11 +131,6 @@ export function Header({
           </select>
           <IconCaret className="sb-lang-caret" />
         </span>
-
-        <Link className="sb-home" href="/">
-          <IconBack />
-          <span>{s.header.home}</span>
-        </Link>
 
         <button
           type="button"
