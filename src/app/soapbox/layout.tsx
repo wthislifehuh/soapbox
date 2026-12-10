@@ -24,7 +24,9 @@ import "./soapbox.house.css";
 import { pageMetadata } from "@/lib/seo";
 import { SEO } from "@/lib/seoPages";
 
-const hand = localFont({
+// next/font/local names the font family after this const, so the full-coverage file gets its own
+// name: a plain `hand` would clash with the latin-only Mansalva other components load as `hand`.
+const handFull = localFont({
   src: "../../fonts/mansalva/mansalva-full-400.woff",
   weight: "400",
   variable: "--font-sb-hand",
@@ -33,7 +35,7 @@ const hand = localFont({
 
 // The House look's fine pen notes (design system v3: Caveat for margin notes
 // and short handwritten phrases).
-const note = localFont({
+const noteFull = localFont({
   src: [
     { path: "../../fonts/caveat/caveat-full-400.woff", weight: "400" },
     { path: "../../fonts/caveat/caveat-full-500.woff", weight: "500" },
@@ -53,7 +55,7 @@ export default function SoapboxLayout({
   return (
     <div
       data-cursor-targets
-      className={`sb-root ${hand.variable} ${note.variable}`}
+      className={`sb-root ${handFull.variable} ${noteFull.variable}`}
     >
       {/* Themed dropdown lists; inline because the CSS compiler can't parse them yet. */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet, no user input */}
