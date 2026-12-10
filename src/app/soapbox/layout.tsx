@@ -31,6 +31,8 @@ const handFull = localFont({
   weight: "400",
   variable: "--font-sb-hand",
   display: "swap",
+  // Full-coverage files are 3-7x the latin woff2: fetch only rendered weights (follow-up: one woff2 built from google/fonts sources).
+  preload: false,
 });
 
 // The House look's fine pen notes (design system v3: Caveat for margin notes
@@ -44,6 +46,8 @@ const noteFull = localFont({
   ],
   variable: "--font-sb-note",
   display: "swap",
+  // Full-coverage files are 3-7x the latin woff2: fetch only rendered weights (follow-up: one woff2 built from google/fonts sources).
+  preload: false,
 });
 
 // /soapbox has no child routes, so the layout can carry the canonical.
