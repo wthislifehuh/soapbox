@@ -16,7 +16,7 @@
  * themselves, so the lock frames the whole pill rather than its <select>.
  */
 
-import { Caveat, Mansalva } from "next/font/google";
+import localFont from "next/font/local";
 import { SELECT_PICKER_CSS } from "./select-picker";
 import "./soapbox.css";
 // The cat-house look (2026-12-03), layered over soapbox.css, so imported after it.
@@ -24,18 +24,22 @@ import "./soapbox.house.css";
 import { pageMetadata } from "@/lib/seo";
 import { SEO } from "@/lib/seoPages";
 
-const hand = Mansalva({
+const hand = localFont({
+  src: "../../fonts/mansalva/mansalva-full-400.woff",
   weight: "400",
-  subsets: ["latin", "latin-ext"],
   variable: "--font-sb-hand",
   display: "swap",
 });
 
 // The House look's fine pen notes (design system v3: Caveat for margin notes
 // and short handwritten phrases).
-const note = Caveat({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin", "latin-ext", "cyrillic"],
+const note = localFont({
+  src: [
+    { path: "../../fonts/caveat/caveat-full-400.woff", weight: "400" },
+    { path: "../../fonts/caveat/caveat-full-500.woff", weight: "500" },
+    { path: "../../fonts/caveat/caveat-full-600.woff", weight: "600" },
+    { path: "../../fonts/caveat/caveat-full-700.woff", weight: "700" },
+  ],
   variable: "--font-sb-note",
   display: "swap",
 });
