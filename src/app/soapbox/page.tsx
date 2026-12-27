@@ -2,24 +2,22 @@
  * /soapbox
  *
  * The page is the machine. There is no landing copy: the lever and the first
- * prompt are the first thing on screen (plan §5).
+ * prompt are the first thing on screen.
  */
 
+import { JsonLd } from "@/components/site/JsonLd";
+import { ToolGuide, ToolStage } from "@/components/site/ToolGuide";
 import { SoapboxApp } from "@/components/soapbox/SoapboxApp";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { webAppJsonLd } from "@/lib/seo";
-import { SEO } from "@/lib/seoPages";
-import { ToolGuide, ToolStage } from "@/components/seo/ToolGuide";
-import { TOOL_GUIDES } from "@/lib/toolGuides";
+import { GUIDE, WEB_APP_JSON_LD } from "@/lib/site";
 
 export default function SoapboxPage() {
   return (
     <>
-      <JsonLd data={webAppJsonLd(SEO.soapbox)} />
+      <JsonLd data={WEB_APP_JSON_LD} />
       <ToolStage>
         <SoapboxApp />
       </ToolStage>
-      <ToolGuide guide={TOOL_GUIDES.soapbox} accent="var(--sb-amber)" />
+      <ToolGuide guide={GUIDE} />
     </>
   );
 }

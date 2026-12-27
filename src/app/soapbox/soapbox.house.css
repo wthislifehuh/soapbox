@@ -6,13 +6,9 @@
  *  stopwatch, and much more handwriting: the prompt is written on an index
  *  card in Caveat, the controls are pen notes, the steps stay in Mansalva.
  *
- *  The only look since 2026-12-04 (Classic was retired; tag
- *  soapbox-classic-2026-12-03 holds it). Rules are prefixed `html:root`, which
- *  weighs the same as the old <html data-sb-look="house"> key, so they still
- *  win over soapbox.css exactly as before.
+ *  Rules are prefixed `html:root` so they win over soapbox.css.
  *
- *  Colour roles are
- *  the v3 Margin Notes tokens. Paper objects (the prompt card, the notebook
+ *  Paper objects (the prompt card, the notebook
  *  page, the agenda memo) stay cream in both themes, like real paper under a
  *  lamp; their text tokens are re-scoped to dark ink inside them.
  *

@@ -11,8 +11,8 @@
  * ink squiggle, so it is never marked by colour alone.
  */
 
-import { HomeExit } from "@/components/shared/HomeExit";
-import { useTheme } from "@/components/theme/ThemeProvider";
+import { HomeExit } from "@/components/site/HomeExit";
+import { useTheme } from "@/components/site/ThemeProvider";
 import { LANG_INFO } from "@/lib/soapbox/langs";
 import { LANGS, type Lang, MODES, type Mode } from "@/lib/soapbox/types";
 import { useEffect, useId, useRef } from "react";
@@ -61,7 +61,7 @@ export function Header({
 
   return (
     <header className="sb-head">
-      {/* The way out, the same on every tool (shared/HomeExit). */}
+      {/* The way out, the same on every joeee.dev tool. */}
       <HomeExit className="sb-exit" />
       <h1 className="sb-mark">Soapbox</h1>
 

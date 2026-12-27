@@ -1,0 +1,116 @@
+/* HomeExit — the way out of every tool (see HomeExit.tsx). Cat house palette, fixed on the button so a tool's
+   own skin can't restyle it; follows the site's light/dark theme. */
+
+.hx {
+  --hx-paper: #fbf5eb;
+  --hx-ink: #28221f;
+  --hx-ink-2: #6e5f53;
+  --hx-line: #c9b8a3;
+  --hx-ox: #8e3733;
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  z-index: 45;
+  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-theme="dark"] .hx {
+  --hx-paper: #262120;
+  --hx-ink: #f0e6d5;
+  --hx-ink-2: #b4a392;
+  --hx-line: #5a4e45;
+  --hx-ox: #d4948c;
+}
+
+.hx__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px 0 6px;
+  background: var(--hx-paper);
+  border: 1.5px dashed var(--hx-line);
+  border-radius: 999px;
+  color: var(--hx-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.hx__btn:hover,
+.hx__btn[aria-expanded="true"] {
+  border-color: var(--hx-ox);
+  color: var(--hx-ox);
+}
+
+.hx__btn:focus-visible,
+.hx__item:focus-visible {
+  outline: 2px solid var(--hx-ox);
+  outline-offset: 2px;
+}
+
+.hx__cat {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hx__arrow {
+  color: var(--hx-ox);
+}
+
+.hx__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  /* The start edge, so right-to-left pages open it from the right. */
+  inset-inline-start: 0;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  min-width: 230px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  background: var(--hx-paper);
+  border: 1.5px dashed var(--hx-line);
+  border-radius: 6px;
+  box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.45);
+}
+
+.hx__item {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  color: var(--hx-ink);
+  text-decoration: none;
+}
+
+.hx__item b {
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.hx__item small {
+  color: var(--hx-ink-2);
+  font-size: 11px;
+}
+
+.hx__item:hover {
+  background: color-mix(in srgb, var(--hx-ox) 10%, transparent);
+  color: var(--hx-ox);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx__btn {
+    transition: none;
+  }
+}

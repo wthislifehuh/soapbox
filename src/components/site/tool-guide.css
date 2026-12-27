@@ -1,0 +1,503 @@
+/*
+ * ToolGuide — see ToolGuide.tsx.
+ *
+ * The cat's field notebook (2026-12-04): one cream paper page in every theme
+ * and under every tool skin (design system v3: "physical paper remains
+ * cream"), so its ink is fixed rather than inherited. Ruled lines, a rose
+ * margin rule and binding holes; washi tape; steps on taped index cards with
+ * ink-ringed numbers; the brand cat peeking over the questions and sitting in
+ * the corner. Art in public/soapbox/notes.
+ */
+
+/* ── The tool's first screen (ToolStage) ─────────────────────────────────
+   At least one viewport, less whatever sits above it, so the notes never
+   share the first screen with the tool. svh, not vh: on phones the notes
+   must start below the fold even with the browser bar showing. */
+.tg-stage {
+  min-height: calc(100vh - var(--tg-stage-offset, 0px));
+  min-height: calc(100svh - var(--tg-stage-offset, 0px));
+}
+
+.tg-stage[data-center] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.tg {
+  --tg-ink: #28221f;
+  --tg-ink-2: #4e433b;
+  --tg-muted: #6e5f53;
+  --tg-ox: #8e3733;
+  --tg-rule: #d9cbb5;
+  --tg-paper: #fbf5eb;
+  --tg-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --tg-hand: var(--font-tg-hand), "Mansalva", cursive;
+  --tg-pen: var(--font-tg-pen), "Caveat", cursive;
+  position: relative;
+  padding: 72px 24px 96px;
+  font-family: var(--tg-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--tg-ink);
+}
+
+.tg[data-flush] {
+  padding-inline: 0;
+}
+
+.tg__inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* ── the page ─────────────────────────────────────────────────────────── */
+.tg__page {
+  position: relative;
+  padding: 60px 64px 72px 104px;
+  border-radius: 3px;
+  background-color: var(--tg-paper);
+  background-image:
+    radial-gradient(circle at 26px 50%, rgba(40, 34, 31, 0.2) 0 6px, rgba(40, 34, 31, 0.06) 6.5px 7.5px, transparent 8px),
+    linear-gradient(90deg, transparent 0 72px, rgba(201, 120, 112, 0.55) 72px 73.5px, transparent 73.5px 76px, rgba(201, 120, 112, 0.35) 76px 77px, transparent 77px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(111, 134, 160, 0.16) 31px 32px);
+  background-size: 52px 46px, 100% 100%, 100% 32px;
+  background-repeat: repeat-y, no-repeat, repeat;
+  background-position: 0 30px, 0 0, 0 22px;
+  box-shadow:
+    0 1px 0 rgba(40, 34, 31, 0.08),
+    0 0 0 1px rgba(40, 34, 31, 0.07),
+    0 26px 44px -26px rgba(20, 16, 14, 0.55);
+}
+
+/* Washi tape holding the page down, overhanging its top edge. */
+.tg__washi {
+  position: absolute;
+  top: -18px;
+  width: 150px;
+  height: auto;
+  pointer-events: none;
+}
+
+.tg__washi--l {
+  left: 54px;
+  transform: rotate(-5deg);
+}
+
+.tg__washi--r {
+  right: 70px;
+  transform: rotate(4deg);
+}
+
+.tg__blot {
+  position: absolute;
+  top: 46px;
+  right: 92px;
+  width: 52px;
+  height: auto;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* ── heading ──────────────────────────────────────────────────────────── */
+.tg__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-family: var(--tg-pen);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tg-ox);
+  transform: rotate(-2deg);
+  transform-origin: left center;
+}
+
+.tg__paw {
+  width: 30px;
+  height: auto;
+  transform: rotate(-14deg);
+}
+
+.tg__title,
+.tg__subtitle {
+  margin: 0;
+  font-family: var(--tg-hand);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0;
+  color: var(--tg-ink);
+  text-wrap: balance;
+}
+
+.tg__title {
+  max-width: 24ch;
+  font-size: clamp(32px, 4.2vw, 50px);
+}
+
+.tg__lede {
+  max-width: 64ch;
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--tg-ink-2);
+}
+
+/* ── steps: three taped index cards ───────────────────────────────────── */
+.tg__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tg__step {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 26px 20px 22px;
+  border: 1px solid #e6dac6;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, transparent 0 18px, rgba(142, 55, 51, 0.38) 18px 19.5px, transparent 19.5px),
+    #fffcf5;
+  box-shadow: 0 12px 20px -16px rgba(40, 34, 31, 0.5);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--tg-ink);
+  transform: rotate(-1.2deg);
+}
+
+.tg__step:nth-child(2) {
+  transform: rotate(0.9deg) translateY(6px);
+}
+
+.tg__step:nth-child(3) {
+  transform: rotate(-0.5deg);
+}
+
+/* A strip of kraft tape across each card's top. */
+.tg__step::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  background: url("/soapbox/notes/washi-kraft.webp") center / 100% 100% no-repeat;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.tg__step:nth-child(2)::before {
+  transform: translateX(-50%) rotate(4deg);
+}
+
+.tg__num {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-top: -6px;
+  font-family: var(--tg-pen);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tg-ox);
+}
+
+.tg__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--tg-ox);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* ── questions: the cat hangs over the top of the list ────────────────── */
+.tg__qhead {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin-top: 64px;
+  min-height: 64px;
+}
+
+.tg__subtitle {
+  font-size: clamp(28px, 3.2vw, 38px);
+  padding-bottom: 10px;
+}
+
+.tg__peek {
+  position: absolute;
+  right: 9%;
+  bottom: -9px;
+  width: 168px;
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Two stacks side by side, each growing on its own (see ToolGuide). The ink
+   ledge across the top is what the cat is holding on to. */
+.tg__faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 48px;
+  align-items: start;
+  border-top: 2.5px solid var(--tg-ink);
+}
+
+.tg__qa {
+  border-bottom: 1.5px dashed var(--tg-rule);
+}
+
+.tg__summary {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.tg__summary::-webkit-details-marker {
+  display: none;
+}
+
+.tg__summary:focus-visible {
+  outline: 2px dashed var(--tg-ox);
+  outline-offset: 3px;
+}
+
+.tg__q {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--tg-ink);
+}
+
+.tg__summary:hover .tg__q,
+.tg__qa[open] .tg__q {
+  color: var(--tg-ox);
+}
+
+/* A pen-drawn "+" that turns to "×" when open. */
+.tg__toggle {
+  flex: none;
+  font-family: var(--tg-pen);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 0.6;
+  color: var(--tg-ox);
+  transition: transform 160ms ease;
+}
+
+.tg__qa[open] .tg__toggle {
+  transform: rotate(45deg);
+}
+
+.tg__a {
+  max-width: 64ch;
+  margin: 0 0 18px;
+  padding: 0 0 0 14px;
+  border-left: 2px solid rgba(142, 55, 51, 0.35);
+  color: var(--tg-ink-2);
+}
+
+/* ── related: ticket stubs beside a cat postage stamp ─────────────────── */
+.tg__related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  margin-top: 48px;
+  padding-right: 160px;
+}
+
+.tg__stamp {
+  width: 54px;
+  height: auto;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 4px 4px rgba(40, 34, 31, 0.2));
+}
+
+.tg__related-label {
+  font-family: var(--tg-pen);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--tg-muted);
+}
+
+.tg__related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tg__link {
+  position: relative;
+  display: inline-block;
+  padding: 4px 16px 5px 22px;
+  border: 1px dashed #9b7a52;
+  border-radius: 3px;
+  background: #f2e3c4;
+  font-family: var(--tg-pen);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tg-ink);
+  text-decoration: none;
+  box-shadow: 0 6px 10px -8px rgba(40, 34, 31, 0.6);
+  transform: rotate(-1.5deg);
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.tg__related li:nth-child(even) .tg__link {
+  transform: rotate(1.2deg);
+}
+
+/* The ticket's punched hole. */
+.tg__link::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--tg-paper);
+  box-shadow: inset 0 0 0 1px rgba(155, 122, 82, 0.8);
+}
+
+.tg__link:hover,
+.tg__related li:nth-child(even) .tg__link:hover {
+  color: var(--tg-ox);
+  transform: translateY(-2px);
+}
+
+.tg__link:focus-visible {
+  outline: 2px dashed var(--tg-ox);
+  outline-offset: 3px;
+}
+
+/* ── the cat in the corner, overhanging the page ──────────────────────── */
+.tg__scribe {
+  position: absolute;
+  right: -34px;
+  bottom: -44px;
+  width: 178px;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Below this the sheet can touch the screen edge (flush pages), so any overhang scrolls the page sideways. */
+@media (max-width: 1180px) {
+  .tg__scribe {
+    right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg__toggle,
+  .tg__link {
+    transition: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .tg {
+    padding: 52px 14px 72px;
+  }
+
+  .tg[data-flush] {
+    padding-inline: 0;
+  }
+
+  .tg__page {
+    padding: 48px 20px 40px 44px;
+    background-image:
+      radial-gradient(circle at 14px 50%, rgba(40, 34, 31, 0.2) 0 4.5px, rgba(40, 34, 31, 0.06) 5px 6px, transparent 6.5px),
+      linear-gradient(90deg, transparent 0 32px, rgba(201, 120, 112, 0.55) 32px 33.5px, transparent 33.5px),
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(111, 134, 160, 0.16) 31px 32px);
+    background-size: 28px 40px, 100% 100%, 100% 32px;
+  }
+
+  .tg__washi {
+    width: 110px;
+    top: -14px;
+  }
+
+  .tg__washi--l {
+    left: 24px;
+  }
+
+  .tg__washi--r {
+    right: 24px;
+  }
+
+  .tg__blot {
+    display: none;
+  }
+
+  .tg__steps {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .tg__step,
+  .tg__step:nth-child(3) {
+    transform: rotate(-0.6deg);
+  }
+
+  .tg__step:nth-child(2) {
+    transform: rotate(0.6deg);
+  }
+
+  .tg__peek {
+    right: 4px;
+    width: 120px;
+    bottom: -7px;
+  }
+
+  .tg__subtitle {
+    padding-right: 116px;
+  }
+
+  .tg__summary {
+    padding: 14px 0;
+  }
+
+  .tg__faq {
+    grid-template-columns: 1fr;
+  }
+
+  .tg__related {
+    padding-right: 0;
+  }
+
+  .tg__scribe {
+    position: relative;
+    display: block;
+    right: auto;
+    bottom: auto;
+    width: 116px;
+    margin: 18px -14px -64px auto;
+  }
+}

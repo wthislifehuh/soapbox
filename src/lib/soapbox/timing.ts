@@ -5,8 +5,6 @@
  * phase before thinking time. Every other mode leaves `prepMs` at zero and
  * never sees it.
  *
- * Plan: §5 (the session loop), §7.4 (Hot Seat)
- *
  * The clock stores timestamps, never a countdown. Every action carries `now`,
  * and elapsed time is always derived from it. That is what makes a rep survive
  * a backgrounded tab: browsers throttle timers in hidden tabs, and a countdown
@@ -20,7 +18,7 @@
  * hard: when they run out, the rep moves on.
  */
 
-import { randInt, rng } from "@/lib/typewright/rng";
+import { randInt, rng } from "@/lib/soapbox/rng";
 
 export type Phase =
   | "idle"

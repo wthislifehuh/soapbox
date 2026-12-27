@@ -1,8 +1,6 @@
 /**
  * Corporate terms for the Jargon Drill — English.
  *
- * Plan: §7.1
- *
  * The register tag is the point of this file. The drill exists to make people
  * sound clear in meetings, not to make them sound like a LinkedIn post, so
  * every term says when to use it, when not to, and what to say instead.

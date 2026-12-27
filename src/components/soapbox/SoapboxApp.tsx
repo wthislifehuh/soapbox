@@ -3,8 +3,7 @@
 /**
  * /soapbox — the practice machine.
  *
- * Plan: §5 (the loop), §6–7 (modes), §9 (drills);
- * surface brief "one machine, three sheets".
+ * One machine, three sheets: every mode shares the parts and changes the paper.
  *
  * This component owns state and nothing visual: language, mode, the deck and
  * one shuffle bag per deck, the rep clock, follow-ups and interruptions, the
@@ -17,8 +16,7 @@
  * empty drum, which is also exactly what a first visit looks like.
  */
 
-import { projects } from "@/components/sections/portfolio/data";
-import { IntroVideo } from "@/components/shared/IntroVideo";
+import { IntroVideo } from "@/components/site/IntroVideo";
 import { fillers as countFillers } from "@/lib/soapbox/analysis";
 import { analyseLevels } from "@/lib/soapbox/audio/levels";
 import { VoiceListener } from "@/lib/soapbox/audio/listener";
@@ -111,6 +109,7 @@ import {
   renderReceiptPng,
 } from "@/lib/soapbox/receipt";
 import { buildReview } from "@/lib/soapbox/review";
+import { freshSeed } from "@/lib/soapbox/rng";
 import {
   DEFAULT_TIMING,
   type Filters,
@@ -154,7 +153,7 @@ import {
 } from "@/lib/soapbox/types";
 import type { Term } from "@/lib/soapbox/types";
 import type { Workout, WorkoutStep } from "@/lib/soapbox/workouts";
-import { freshSeed } from "@/lib/typewright/rng";
+import { INTRO } from "@/lib/site";
 import {
   type ReactNode,
   useCallback,
@@ -189,8 +188,6 @@ import {
 } from "./Sheets";
 import { WorkoutList, WorkoutStrip } from "./Workouts";
 import { IconKeys, IconLink, IconPause, IconPlay, InkTick } from "./ink";
-
-const INTRO = projects.find((p) => p.slug === "soapbox")?.intro;
 import { StringsProvider, local, useS } from "./strings-context";
 
 const TICK_MS = 200;
@@ -2196,21 +2193,19 @@ export function SoapboxApp() {
                   </button>
                 )
               )}
-              {INTRO && (
-                <IntroVideo film={INTRO} trackId="intro-soapbox-page">
-                  {(openIntro) => (
-                    <button
-                      type="button"
-                      className="sb-btn sb-btn-quiet sb-btn-small"
-                      onClick={openIntro}
-                      disabled={running}
-                    >
-                      <IconPlay />
-                      {s.footer.intro}
-                    </button>
-                  )}
-                </IntroVideo>
-              )}
+              <IntroVideo film={INTRO}>
+                {(openIntro) => (
+                  <button
+                    type="button"
+                    className="sb-btn sb-btn-quiet sb-btn-small"
+                    onClick={openIntro}
+                    disabled={running}
+                  >
+                    <IconPlay />
+                    {s.footer.intro}
+                  </button>
+                )}
+              </IntroVideo>
               <div className="sb-keys">
                 <button
                   type="button"

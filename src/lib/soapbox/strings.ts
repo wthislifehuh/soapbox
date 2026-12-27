@@ -3,8 +3,7 @@
  * act, announcements. One typed object per language, so a missing string in
  * a translation is a type error, not a blank button.
  *
- * Plan: §9.12 (Bahasa Melayu). Content (prompts, terms,
- * words) lives in the corpora and carries its own `lang`; this file is only
+ * Content (prompts, terms, words) lives in the corpora and carries its own `lang`; this file is only
  * the interface around it. Category, framework and register labels already
  * carry both languages as `LocalText` where they are defined.
  */

@@ -2,8 +2,6 @@
  * The filter vocabulary: categories per prompt mode, vocab levels, corporate
  * drills, roles and audiences, each with the label the pills show.
  *
- * Plan: §6, §7
- *
  * A category's `framework` is the default card shown beside its prompts; a
  * prompt can override it. Labels ship in both languages now, because the
  * filter row is the first thing a Bahasa Melayu visitor reads.

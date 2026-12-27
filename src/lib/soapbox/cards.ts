@@ -1,8 +1,6 @@
 /**
  * The card registry: every corpus in one place, and the decks the reel spins.
  *
- * Plan: §5, §6, §13
- *
  * A deck is the list of cards a filter selects, in a stable order, so that a
  * shuffle bag built on it can be stored and restored. When a filter combination
  * selects nothing ("hard" in a category with no hard prompts, a role with no
@@ -10,7 +8,7 @@
  * showing an empty reel. The UI turns `relaxed` into a one-line note.
  */
 
-import { randInt, rng } from "@/lib/typewright/rng";
+import { randInt, rng } from "@/lib/soapbox/rng";
 import { CORPORATE_DRILL_INFO, categoryFor } from "./categories";
 import { TERMS_EN } from "./corpora/corporate";
 import { CURVEBALLS_EN } from "./corpora/curveballs";

@@ -1,19 +1,7 @@
 /**
- * app/soapbox/layout.tsx
- *
- * Scoped layout for /soapbox, an impromptu-speaking gym.
- *
- * Like /typewright, the route owns its viewport: no site navbar, just its own
- * header with a way home and the theme switch. All styles are scoped under
- * .sb-root in soapbox.css, and the one face only this route uses (Mansalva,
- * the hand-lettered accent) is loaded here rather than in the root layout, so
- * no other page pays for it.
- *
- * `data-cursor-targets` opts the route into the site's TargetCursor, as on
- * /spinlah: every link and enabled button below locks the reticle, and the
- * global rule in globals.css keeps the OS pointer hidden over controls that
- * set their own `cursor`. The filter pills opt in with `.cursor-target`
- * themselves, so the lock frames the whole pill rather than its <select>.
+ * The route owns its viewport: its own header, a way home and the theme switch.
+ * All styles are scoped under .sb-root, and the hand-lettered faces only this
+ * page uses are loaded here.
  */
 
 import localFont from "next/font/local";
@@ -21,8 +9,8 @@ import { SELECT_PICKER_CSS } from "./select-picker";
 import "./soapbox.css";
 // The cat-house look (2026-12-03), layered over soapbox.css, so imported after it.
 import "./soapbox.house.css";
-import { pageMetadata } from "@/lib/seo";
-import { SEO } from "@/lib/seoPages";
+import type { Metadata } from "next";
+import { PAGE } from "@/lib/site";
 
 // next/font/local names the font family after this const, so the full-coverage file gets its own
 // name: a plain `hand` would clash with the latin-only Mansalva other components load as `hand`.
@@ -51,16 +39,30 @@ const noteFull = localFont({
 });
 
 // /soapbox has no child routes, so the layout can carry the canonical.
-export const metadata = pageMetadata(SEO.soapbox);
+export const metadata: Metadata = {
+  title: PAGE.title,
+  description: PAGE.description,
+  alternates: { canonical: PAGE.path },
+  openGraph: {
+    type: "website",
+    siteName: "joeee.dev",
+    locale: "en_MY",
+    url: PAGE.path,
+    title: PAGE.socialTitle,
+    description: PAGE.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PAGE.socialTitle,
+    description: PAGE.description,
+  },
+};
 
 export default function SoapboxLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div
-      data-cursor-targets
-      className={`sb-root ${handFull.variable} ${noteFull.variable}`}
-    >
+    <div className={`sb-root ${handFull.variable} ${noteFull.variable}`}>
       {/* Themed dropdown lists; inline because the CSS compiler can't parse them yet. */}
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a constant stylesheet, no user input */}
       <style dangerouslySetInnerHTML={{ __html: SELECT_PICKER_CSS }} />

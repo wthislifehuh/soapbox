@@ -1,8 +1,6 @@
 /**
  * Speaking frameworks as data.
  *
- * Plan: §8
- *
  * Each framework is a short run of beats with a one-line cue and a share of
  * the speaking time. The share drives the gentle stepper under the timer (the
  * active beat advances as time passes) and, from Phase 4, tells the Coach what

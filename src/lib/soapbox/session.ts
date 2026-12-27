@@ -2,8 +2,6 @@
  * The page's own state, above the engine: which mode, which filters, how long
  * to think and speak, and which sheet lays it all out.
  *
- * Plan: §5, §6; surface brief "one machine, three sheets".
- *
  * Kept pure and out of the components so the rules that decide what a visitor
  * sees (a share link that opens the right mode, a timing default per drill)
  * are tested once here rather than rediscovered in JSX.

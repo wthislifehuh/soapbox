@@ -51,7 +51,7 @@
 
     --sb-shadow: 0 1px 1px rgba(60, 38, 20, 0.08), 0 14px 32px -18px rgba(60, 38, 20, 0.45);
     --sb-lift: 0 2px 4px rgba(60, 38, 20, 0.1), 0 20px 40px -24px rgba(60, 38, 20, 0.55);
-    --sb-grain: url("/card/grain.webp");
+    --sb-grain: url("/soapbox/grain.webp");
     --sb-ease: cubic-bezier(0.16, 1, 0.3, 1);
     --sb-gutter: clamp(1rem, 3vw, 2.5rem);
     --sb-row: 7rem;

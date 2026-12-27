@@ -1,8 +1,6 @@
 /**
  * The reel's draw order: a seeded shuffle bag.
  *
- * Plan: §5 (Spin)
- *
  * A bag deals every card in the pool once, in a shuffled order, before any
  * card repeats. When it runs out it reshuffles for a new round, and makes sure
  * the first card of the new round is not the card you just saw. Uniform random
@@ -13,7 +11,7 @@
  * state, persist it, and `peek` the next row of the reel without drawing it.
  */
 
-import { randInt, rng } from "@/lib/typewright/rng";
+import { randInt, rng } from "@/lib/soapbox/rng";
 
 export interface Bag {
   /** The pool in its canonical order. Order positions index into this. */

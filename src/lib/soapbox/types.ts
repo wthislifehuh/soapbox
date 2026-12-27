@@ -1,8 +1,6 @@
 /**
  * Soapbox — the shared vocabulary of the engine.
  *
- * Plan: (§5 the session loop, §13 the content model)
- *
  * Everything the reel can land on is a `Card`. Five shapes, one discriminant
  * (`kind`), and every one carries a stable `id` and a `lang`. The id is a
  * public contract: share links (`?p=corp.term.circle-back`) and stored shuffle

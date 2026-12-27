@@ -1,0 +1,395 @@
+/* IntroVideo — the intro film popup, in the Cat House look: a paper card taped
+ * to the page, the cat peeking over its top edge, a paw on the seek bar. It is
+ * portalled to <body>, outside every tool's own skin, so it carries the house
+ * tokens itself and follows the site's light/dark toggle (no data-theme = dark).
+ * Layered like SchedulerModal, under the cursor reticle (z 9998–9999). */
+
+.dd-intro-layer {
+    --iv-paper: #262120;
+    --iv-paper-2: #1C1917;
+    --iv-ink: #F0E6D5;
+    --iv-ink-2: #D9CCB8;
+    --iv-ink-3: #B4A392;
+    --iv-line: #5A4E45;
+    --iv-ox: #D4948C;
+    --iv-on-ox: #262120;
+    --iv-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.8);
+    --iv-paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D4948C'%3E%3Cellipse cx='4.6' cy='11' rx='2.6' ry='3.3'/%3E%3Cellipse cx='9' cy='5.6' rx='2.7' ry='3.6'/%3E%3Cellipse cx='15' cy='5.6' rx='2.7' ry='3.6'/%3E%3Cellipse cx='19.4' cy='11' rx='2.6' ry='3.3'/%3E%3Cpath d='M12 11.5c-3.8 0-7 3.7-7 7 0 2.4 1.8 3.6 3.9 3.3 1.2-.2 2-.6 3.1-.6 1.1 0 1.9.4 3.1.6 2.1.3 3.9-.9 3.9-3.3 0-3.3-3.2-7-7-7z'/%3E%3C/svg%3E");
+    --iv-note: var(--font-caveat), "Caveat", cursive;
+    --iv-cat: clamp(96px, 15vw, 150px);
+    /* everything in the window's height that isn't film */
+    --iv-rest: 350px;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* room above the card for the cat */
+    padding: calc(var(--iv-cat) * 0.5 + 12px) 24px 24px;
+}
+
+[data-theme="light"] .dd-intro-layer {
+    --iv-paper: #FBF5EB;
+    --iv-paper-2: #F1E6D4;
+    --iv-ink: #28221F;
+    --iv-ink-2: #4E433B;
+    --iv-ink-3: #6E5F53;
+    --iv-line: #C9B8A0;
+    --iv-ox: #8E3733;
+    --iv-on-ox: #FBF5EB;
+    --iv-shadow: 0 28px 60px -24px rgba(40, 34, 31, 0.6);
+    --iv-paw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238E3733'%3E%3Cellipse cx='4.6' cy='11' rx='2.6' ry='3.3'/%3E%3Cellipse cx='9' cy='5.6' rx='2.7' ry='3.6'/%3E%3Cellipse cx='15' cy='5.6' rx='2.7' ry='3.6'/%3E%3Cellipse cx='19.4' cy='11' rx='2.6' ry='3.3'/%3E%3Cpath d='M12 11.5c-3.8 0-7 3.7-7 7 0 2.4 1.8 3.6 3.9 3.3 1.2-.2 2-.6 3.1-.6 1.1 0 1.9.4 3.1.6 2.1.3 3.9-.9 3.9-3.3 0-3.3-3.2-7-7-7z'/%3E%3C/svg%3E");
+}
+
+.dd-intro-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 15, 12, 0.66);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: dd-intro-fade var(--motion-default) both;
+}
+
+.dd-intro {
+    position: relative;
+    /* as wide as the film can be at this height, so it never gets bars at the sides */
+    width: min(1080px, 100%, (100vh - var(--iv-rest)) * 16 / 9 + 28px);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0 14px;
+    color: var(--iv-ink);
+    background: var(--iv-paper) repeating-linear-gradient(180deg, transparent 0 31px, color-mix(in srgb, var(--iv-ink) 4%, transparent) 31px 32px);
+    border-radius: 6px;
+    box-shadow: var(--iv-shadow);
+    animation: dd-intro-rise var(--motion-slow) both;
+}
+
+/* The art is cut flat along the bottom, so it rests on the card's edge. */
+.dd-intro-cat {
+    position: absolute;
+    right: 9%;
+    bottom: calc(100% - 1px);
+    width: var(--iv-cat);
+    height: auto;
+    pointer-events: none;
+}
+
+.dd-intro-tape {
+    position: absolute;
+    left: 28px;
+    top: -13px;
+    width: 104px;
+    height: 27px;
+    background: url("/soapbox/notes/washi-rose.webp") center / 100% 100% no-repeat;
+    transform: rotate(-3deg);
+    pointer-events: none;
+}
+
+.dd-intro-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 2px 10px;
+}
+
+.dd-intro-title {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--iv-note);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dd-intro-sep {
+    color: var(--iv-ox);
+}
+
+.dd-intro-runtime {
+    font-family: var(--iv-note);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--iv-ink-3);
+    font-variant-numeric: tabular-nums;
+}
+
+.dd-intro-close,
+.dd-intro-cta {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 4px 14px;
+    font-family: var(--iv-note);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--iv-ink);
+    background: var(--iv-paper);
+    border: 1.5px dashed var(--iv-line);
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color var(--motion-fast), color var(--motion-fast);
+}
+
+.dd-intro-close:hover,
+.dd-intro-cta:hover {
+    border-style: solid;
+    border-color: var(--iv-ox);
+    color: var(--iv-ox);
+}
+
+.dd-intro-close:focus-visible,
+.dd-intro-cta:focus-visible,
+.dd-intro-ctl:focus-visible,
+.dd-intro-bigplay:focus-visible,
+.dd-intro-seek:focus-visible {
+    outline: 2px solid var(--iv-ox);
+    outline-offset: 2px;
+}
+
+.dd-intro-player {
+    /* long words scroll under the film rather than squeeze it */
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.dd-intro-player:fullscreen {
+    justify-content: center;
+    background: var(--iv-paper-2);
+}
+
+.dd-intro-player:fullscreen .dd-intro-screen {
+    flex: 1;
+    max-height: none;
+    aspect-ratio: auto;
+}
+
+.dd-intro-player:fullscreen .dd-intro-controls {
+    padding-inline: 16px;
+}
+
+/* The film is pasted on like a photo. */
+.dd-intro-screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--iv-paper-2);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.dd-intro-screen video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.dd-intro-bigplay {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 76px;
+    height: 76px;
+    margin: -38px 0 0 -38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 4px;
+    color: var(--iv-ox);
+    background: var(--iv-paper);
+    border: 1.5px dashed var(--iv-ox);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.dd-intro-bigplay:hover {
+    background: var(--iv-ox);
+    color: var(--iv-on-ox);
+}
+
+.dd-intro-controls {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 6px;
+}
+
+.dd-intro-ctl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    color: var(--iv-ink-2);
+    background: transparent;
+    border: 1.5px dashed transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.dd-intro-ctl:hover {
+    color: var(--iv-ox);
+    border-color: var(--iv-line);
+}
+
+.dd-intro-clock {
+    flex-shrink: 0;
+    font-family: var(--iv-note);
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.dd-intro-clock span {
+    color: var(--iv-ink-3);
+}
+
+/* The seek bar: a stitched line, oxblood up to the playhead, and her paw on it. */
+.dd-intro-seek {
+    --iv-stitch: repeating-linear-gradient(to right, var(--iv-line) 0 7px, transparent 7px 12px);
+    flex: 1;
+    min-width: 60px;
+    height: 32px;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.dd-intro-seek::-webkit-slider-runnable-track {
+    height: 3px;
+    background: linear-gradient(var(--iv-ox), var(--iv-ox)) left / var(--seek, 0%) 100% no-repeat, var(--iv-stitch);
+}
+
+.dd-intro-seek::-moz-range-track {
+    height: 3px;
+    background: var(--iv-stitch);
+}
+
+.dd-intro-seek::-moz-range-progress {
+    height: 3px;
+    background: var(--iv-ox);
+}
+
+.dd-intro-seek::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    margin-top: -11px;
+    background: var(--iv-paw) center / contain no-repeat;
+    border: none;
+}
+
+.dd-intro-seek::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    background: var(--iv-paw) center / contain no-repeat;
+    border: none;
+}
+
+.dd-intro-foot {
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 2px 16px;
+    border-top: 1.5px dashed var(--iv-line);
+}
+
+.dd-intro-desc {
+    margin: 0;
+    color: var(--iv-ink-2);
+    font-family: var(--font-dm-sans), "DM Sans", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 112ch;
+}
+
+@media (max-width: 640px) {
+    .dd-intro-layer {
+        padding-inline: 12px;
+        padding-bottom: 12px;
+    }
+    .dd-intro {
+        padding-inline: 10px;
+    }
+    .dd-intro-title {
+        font-size: 23px;
+    }
+    /* the clock under the film already gives the length */
+    .dd-intro-runtime {
+        display: none;
+    }
+    .dd-intro-controls {
+        gap: 4px;
+    }
+    .dd-intro-foot {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+}
+
+/* Short windows give the height to the film. The words stay the dialog's description for screen readers. */
+@media (max-height: 700px) and (orientation: landscape) {
+    .dd-intro-layer {
+        --iv-rest: 235px;
+    }
+    .dd-intro-layer:has(.dd-intro-cta) {
+        --iv-rest: 305px;
+    }
+    .dd-intro-desc,
+    .dd-intro-foot:not(:has(.dd-intro-cta)) {
+        display: none;
+    }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+    .dd-intro-layer,
+    .dd-intro-layer:has(.dd-intro-cta) {
+        --iv-rest: 140px;
+        padding-block: 10px;
+    }
+    .dd-intro-cat,
+    .dd-intro-tape,
+    .dd-intro-foot {
+        display: none;
+    }
+    .dd-intro-bar {
+        padding-block: 6px;
+    }
+}
+
+@keyframes dd-intro-fade {
+    from { opacity: 0; }
+}
+
+@keyframes dd-intro-rise {
+    from { opacity: 0; transform: translateY(12px) rotate(-0.6deg) scale(0.985); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dd-intro-backdrop,
+    .dd-intro {
+        animation: none;
+    }
+}

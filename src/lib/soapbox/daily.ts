@@ -9,7 +9,7 @@
  * has been used up.
  */
 
-import { rng } from "@/lib/typewright/rng";
+import { rng } from "@/lib/soapbox/rng";
 import { ALL_CARDS } from "./cards";
 import { LANG_INFO } from "./langs";
 import { LANGS, type Lang } from "./types";
